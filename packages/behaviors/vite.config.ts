@@ -18,6 +18,8 @@ export default defineConfig({
         command:
           "node test/model.mjs && node test/native-flow.mjs && node --no-warnings test/browser.mjs",
         dependsOn: ["build", "@ghost-ds/recipes#build"],
+        // Tasks run in a clean environment: CHROME_PATH must be listed to reach the browser test.
+        cache: { env: ["CHROME_PATH"] },
       },
       // Recorded experiment: Zag.js machines without a DOM. Not part of the build.
       zag: { command: "node test/zag-no-dom.mjs", cache: false },

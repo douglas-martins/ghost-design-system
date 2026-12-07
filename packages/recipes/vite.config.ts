@@ -14,7 +14,13 @@ export default defineConfig({
         dependsOn: [{ task: "build", from: "devDependencies" }],
       },
       // Browser CSS vs recipe vs React Native for every combination, on the published output.
-      test: { command: "node test/equivalence.mjs", dependsOn: ["build"] },
+      // Tasks run in a clean environment: CHROME_PATH must be listed to reach the test (CI sets it).
+      // Tracked, because another Chrome can change the result.
+      test: {
+        command: "node test/equivalence.mjs",
+        dependsOn: ["build"],
+        cache: { env: ["CHROME_PATH"] },
+      },
     },
   },
   pack: {

@@ -78,3 +78,20 @@ test("createBehavior keeps state, reports emits and resets", () => {
 test("the listener is optional", () => {
   expect(createBehavior(behavior).send({ type: "PING" })).toEqual([{ name: "ping" }]);
 });
+
+test("every key of a condition and every exposed region must match", () => {
+  const options = { a: true, b: false };
+  expect(conditionHolds({ options: { a: true, b: true } }, {}, options)).toBe(false);
+  const exposes = { active: { press: "down", focus: "focused" } };
+  expect(interactionStates({ ...behavior, exposes }, { press: "down", focus: "blurred" })).toEqual(
+    [],
+  );
+});
+
+test("a state without transitions ignores every input", () => {
+  const regions = { press: { initial: "idle", states: { idle: {} } } };
+  expect(transition({ ...behavior, regions }, { press: "idle" }, { type: "DOWN" })).toEqual({
+    state: { press: "idle" },
+    emits: [],
+  });
+});

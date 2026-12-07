@@ -62,8 +62,9 @@ export function transition(
   const next: State = { ...state };
   const emits: Emit[] = [];
   for (const [name, region] of Object.entries(b.regions)) {
-    const list = region.states[state[name]]?.on?.[input.type] ?? [];
-    const t = list.find((x) => conditionHolds(x.when, state, opts, input));
+    const t = region.states[state[name]]?.on?.[input.type]?.find((x) =>
+      conditionHolds(x.when, state, opts, input),
+    );
     if (!t) continue;
     if (t.target) next[name] = t.target;
     if (t.emit && conditionHolds(b.emits[t.emit.name]?.when, state, opts, input))

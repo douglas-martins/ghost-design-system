@@ -1,5 +1,6 @@
 // Validates recipes against the recipe schema, the component spec and the token set.
 // Usage: node scripts/validate.mjs [recipesDir]
+import schema from "../schema/recipe.schema.json" with { type: "json" };
 import Ajv from "ajv/dist/2020.js";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -13,18 +14,17 @@ const pkgDir = (name) => __dirname_of(__toPath(import.meta.resolve(`${name}/pack
 
 const dir = "recipes";
 const SPECS = `${pkgDir("@ghost-ds/specs")}/components/`;
-const schema = JSON.parse(
-  readFileSync(new URL("../schema/recipe.schema.json", import.meta.url), "utf8"),
-);
-const validateSchema = new Ajv({ allErrors: true, strict: false }).compile(schema);
+const validateSchema = new Ajv({ allErrors: true }).compile(schema);
 const tokenTypes = loadTokenTypes();
 
 const valuesOf = (opt) => opt.values.map((v) => (typeof v === "string" ? v : v.value));
+// Stryker disable next-line StringLiteral: without an encoding, JSON.parse reads the buffer the same.
+const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const files = readdirSync(dir).filter((f) => f.endsWith(".recipe.json"));
 let problems = 0;
 
 for (const file of files) {
-  const recipe = JSON.parse(readFileSync(join(dir, file), "utf8"));
+  const recipe = readJson(join(dir, file));
   const errs = [];
   const warn = [];
 
@@ -43,9 +43,9 @@ for (const file of files) {
     report(file, errs, warn);
     continue;
   }
-  const spec = JSON.parse(readFileSync(specFile, "utf8"));
+  const spec = readJson(specFile);
   const options = spec.options ?? {};
-  const states = new Map((spec.states ?? []).map((s) => [s.name, s]));
+  const states = new Map(spec.states?.map((s) => [s.name, s]));
   const parts = new Map(spec.anatomy.map((p) => [p.name, p]));
   const styled = new Set();
 

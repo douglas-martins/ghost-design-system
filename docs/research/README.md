@@ -44,6 +44,7 @@ The spikes named in files 05 to 09 are now packages (`packages/*`, `tools/galler
 - `.claude/skills/component-behaviors/`: `/component-behaviors` skill with the behavior workflow, recipes for common changes and a reference (fields, inputs, invariant semantics, runtime API, BV rules).
 - `.claude/agents/behavior-designer.md`: subagent for behavior work and reviews; preloads the skill.
 - `.claude/skills/resolve-issue/`: `/resolve-issue <number>` (user-invoked only). Orchestrates a GitHub issue: plan, open questions, contract approval, layer agents in order, full checks, review (two fix rounds at most), report with friction. Adapted from uimed-vue (file 10).
+- `.claude/skills/open-pr/`: `/open-pr [issue…] [target]` (user-invoked only). Commits, pushes and opens a pull request from the template, after one preview and an explicit yes.
 - `.claude/agents/issue-planner.md`: read-only subagent that turns an issue into a tier and contract proposal per layer, with open questions and contract additions flagged.
 - `.claude/agents/docs-writer.md`: subagent that updates the hand-written docs (guide pages, nav and sidebar, package READMEs) from the package exports and data, never generated pages, then runs the docs build.
 - `.claude/agents/dependency-updater.md`: subagent for dependency updates (Dependabot pull requests, tools, actions, MCP, devcontainer): reads changelogs, compares generated outputs before and after, runs every check, recommends merge or hold. Adapted from uimed-vue.

@@ -1,14 +1,12 @@
 // Validates every components/*.spec.json against the JSON Schema, then against
 // Ghost rules that need cross-references a schema cannot express.
 // Usage: node scripts/validate.mjs [componentsDir]
+import schema from "../schema/component.schema.json" with { type: "json" };
 import Ajv from "ajv/dist/2020.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, basename } from "node:path";
 
 const dir = "components";
-const schema = JSON.parse(
-  readFileSync(new URL("../schema/component.schema.json", import.meta.url), "utf8"),
-);
 const validateSchema = new Ajv({ allErrors: true, strict: false }).compile(schema);
 
 // Canonical states. Interaction precedences follow Spectrum Design Data (hover 50, focus 60, down 70).
@@ -29,10 +27,10 @@ const valuesOf = (opt) => opt.values.map((v) => (typeof v === "string" ? v : v.v
 const camel = (kebab) => kebab.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 const propOptionFor = (state) => "is" + camel(state)[0].toUpperCase() + camel(state).slice(1);
 
+// Stryker disable next-line StringLiteral: without an encoding, JSON.parse reads the buffer the same.
+const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const files = readdirSync(dir).filter((f) => f.endsWith(".spec.json"));
-const specs = Object.fromEntries(
-  files.map((f) => [f, JSON.parse(readFileSync(join(dir, f), "utf8"))]),
-);
+const specs = Object.fromEntries(files.map((f) => [f, readJson(join(dir, f))]));
 const known = new Set(Object.values(specs).map((s) => s.name));
 let problems = 0;
 
@@ -48,9 +46,9 @@ for (const [file, spec] of Object.entries(specs)) {
   }
 
   const options = spec.options ?? {};
-  const states = new Map((spec.states ?? []).map((s) => [s.name, s]));
+  const states = new Map(spec.states?.map((s) => [s.name, s]));
   const parts = new Map(spec.anatomy.map((p) => [p.name, p]));
-  const slots = new Set((spec.slots ?? []).map((s) => s.name));
+  const slots = new Map(spec.slots?.map((s) => [s.name, s]));
 
   // GS-01 file name matches the component name.
   if (basename(file) !== `${spec.name}.spec.json`)
@@ -111,12 +109,12 @@ for (const [file, spec] of Object.entries(specs)) {
   }
 
   // GS-06 every slot is rendered by some part.
-  for (const s of slots)
-    if (!spec.anatomy.some((p) => p.slot === s))
-      errs.push(`GS-06 slot "${s}" is not rendered by any part`);
-  for (const s of spec.slots ?? [])
-    if (s.component && !known.has(s.component))
-      warn.push(`GS-06 slot "${s.name}" accepts component "${s.component}", which has no spec yet`);
+  for (const [name, { component }] of slots) {
+    if (!spec.anatomy.some((p) => p.slot === name))
+      errs.push(`GS-06 slot "${name}" is not rendered by any part`);
+    if (component && !known.has(component))
+      warn.push(`GS-06 slot "${name}" accepts component "${component}", which has no spec yet`);
+  }
 
   // GS-07 states: canonical names keep canonical trigger and precedence; custom names need a description;
   // every prop state is driven by a boolean option of the same name (disabled -> isDisabled).
@@ -147,7 +145,7 @@ for (const [file, spec] of Object.entries(specs)) {
     a11y.role.forEach((r) => checkCondition(`role "${r.role}"`, r.when));
   }
   a11y.keyboard.forEach((k) => checkCondition(`key "${k.key}"`, k.when));
-  (a11y.attributes ?? []).forEach((at) => checkCondition(`attribute "${at.name}"`, at.when));
+  a11y.attributes?.forEach((at) => checkCondition(`attribute "${at.name}"`, at.when));
   if (a11y.focus?.trap && !a11y.focus.restoreTo) errs.push("GS-08 a focus trap needs restoreTo");
 
   // GS-09 behavior rule ids are unique and share one prefix.

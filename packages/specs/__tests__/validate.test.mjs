@@ -259,3 +259,107 @@ test("a real spec broken in one place fails", async () => {
   editJson(join(COMPONENTS, "button.spec.json"), (s) => (s.states[0].precedence = 1));
   expect((await validate()).code).toBe(1);
 });
+
+test("prints each file with its problems and warnings, then the total", async () => {
+  const { output } = await validateOnly(
+    spec({
+      anatomy: [{ name: "container", description: "a", slot: "nope", component: "missing" }],
+    }),
+  );
+  expect(output).toBe(
+    [
+      "FAIL thing.spec.json (1 warning)",
+      '     GS-05 part "container" renders unknown slot "nope"',
+      '     warn GS-05 part "container" uses component "missing", which has no spec yet',
+      "\n1 problem(s) in 1 spec(s)",
+    ].join("\n"),
+  );
+  expect((await validateOnly(spec())).output).toBe("ok   thing.spec.json\n\nAll 1 spec(s) valid");
+});
+
+test("every schema error is reported", async () => {
+  const { output } = await validateOnly(spec({ tier: "other", status: "other" }));
+  expect(output).toContain("schema /tier");
+  expect(output).toContain("schema /status");
+});
+
+test("only spec files are read", async () => {
+  rmSync(COMPONENTS, { recursive: true });
+  writeJson(join(COMPONENTS, "thing.spec.json"), spec());
+  writeJson(join(COMPONENTS, "notes.json"), {});
+  expect((await validate()).code).toBe(0);
+});
+
+test.each(["disabled", "pending", "selected", "invalid", "read-only", "indeterminate", "open"])(
+  "the canonical state %s is driven by a prop",
+  async (name) => {
+    const { output } = await validateOnly(
+      spec({ states: [{ name, trigger: "interaction", precedence: 1 }] }),
+    );
+    expect(output).toContain(`GS-07 state "${name}" must have trigger "prop"`);
+  },
+);
+
+test("a canonical prop state may declare a precedence", async () => {
+  const { code } = await validateOnly(
+    spec({
+      options: { isDisabled: option("boolean", { default: false }) },
+      states: [{ name: "disabled", trigger: "prop", precedence: 10 }],
+    }),
+  );
+  expect(code).toBe(0);
+});
+
+test("is or has must start a boolean option name", async () => {
+  const { output } = await validateOnly(
+    spec({ options: { thisOpen: option("boolean", { default: false }) } }),
+  );
+  expect(output).toContain('GS-02 boolean option "thisOpen"');
+});
+
+test("a component with a spec and a slot without one raise no warning", async () => {
+  const { output } = await validateOnly(
+    spec({
+      slots: [{ name: "label", accepts: "text", description: "Label." }],
+      anatomy: [{ name: "container", description: "a", slot: "label", component: "thing" }],
+    }),
+  );
+  expect(output).not.toContain("warn");
+});
+
+test("keyboard conditions are checked", async () => {
+  const { accessibility } = spec();
+  const { output } = await validateOnly(
+    spec({
+      accessibility: {
+        ...accessibility,
+        keyboard: [{ key: "Enter", action: "Go.", when: { options: { nope: true } } }],
+      },
+    }),
+  );
+  expect(output).toContain('GS-04 key "Enter": unknown option "nope"');
+});
+
+test("a role list may have several conditional entries", async () => {
+  const { accessibility } = spec();
+  const when = { options: { isOn: true } };
+  const { code } = await validateOnly(
+    spec({
+      options: { isOn: option("boolean", { default: false }) },
+      accessibility: {
+        ...accessibility,
+        role: [{ role: "button" }, { role: "link", when }, { role: "switch", when }],
+      },
+    }),
+  );
+  expect(code).toBe(0);
+});
+
+test("rule id prefixes are compared whole", async () => {
+  const rules = [
+    { id: "THG-01", text: "a" },
+    { id: "TOG-02", text: "b" },
+  ];
+  const { output } = await validateOnly(spec({ behavior: { rules } }));
+  expect(output).toContain("GS-09 behavior rule ids must share one prefix");
+});

@@ -18,8 +18,10 @@ const abs = (p) => resolve(p instanceof URL ? fileURLToPath(p) : String(p));
 const within = (path, dir) => path === dir || path.startsWith(dir + sep);
 const isRemoved = (path) => [...state.removed].some((dir) => within(path, dir));
 const onDisk = (path) => !isRemoved(path) && real.existsSync(path);
-const missing = (path) =>
-  Object.assign(new Error(`ENOENT: no such file or directory, '${path}'`), { code: "ENOENT" });
+const failure = (code, message) => Object.assign(new Error(`${code}: ${message}`), { code });
+const missing = (path) => failure("ENOENT", `no such file or directory, '${path}'`);
+const isDirectory = (path) =>
+  state.dirs.has(path) || (onDisk(path) && real.statSync(path).isDirectory());
 
 function addDir(path) {
   for (let dir = path; dir !== dirname(dir); dir = dirname(dir)) state.dirs.add(dir);
@@ -52,12 +54,24 @@ export function writeFileSync(p, data) {
   addDir(dirname(path));
 }
 
-export function mkdirSync(p) {
-  addDir(abs(p));
+// Like Node, creating and removing fail without the options that allow them.
+export function mkdirSync(p, options) {
+  const path = abs(p);
+  if (!options?.recursive) {
+    if (existsSync(path)) throw failure("EEXIST", `file already exists, '${path}'`);
+    if (!existsSync(dirname(path))) throw missing(path);
+  }
+  addDir(path);
 }
 
-export function rmSync(p) {
+export function rmSync(p, options) {
   const path = abs(p);
+  if (!existsSync(path)) {
+    if (options?.force) return;
+    throw missing(path);
+  }
+  if (!options?.recursive && isDirectory(path))
+    throw failure("ERR_FS_EISDIR", `path is a directory, '${path}'`);
   for (const set of [state.files, state.dirs])
     for (const key of set.keys()) if (within(key, path)) set.delete(key);
   state.removed.add(path);
@@ -85,7 +99,7 @@ export function copyFileSync(from, to) {
 
 export function cpSync(from, to) {
   const source = abs(from);
-  mkdirSync(to);
+  mkdirSync(to, { recursive: true });
   for (const name of readdirSync(source, { recursive: true })) {
     const path = join(source, name);
     if (state.files.has(path) || (onDisk(path) && real.statSync(path).isFile()))

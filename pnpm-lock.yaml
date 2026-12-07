@@ -103,6 +103,27 @@ importers:
         specifier: ^1.9.0
         version: 1.9.0(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
 
+  packages/skill:
+    devDependencies:
+      '@ghost-ds/behaviors':
+        specifier: workspace:*
+        version: link:../behaviors
+      '@ghost-ds/docs':
+        specifier: workspace:*
+        version: link:../../docs
+      '@ghost-ds/recipes':
+        specifier: workspace:*
+        version: link:../recipes
+      '@ghost-ds/specs':
+        specifier: workspace:*
+        version: link:../specs
+      '@ghost-ds/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+      vite-plus:
+        specifier: ^1.9.0
+        version: 1.9.0(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+
   packages/specs:
     devDependencies:
       ajv:

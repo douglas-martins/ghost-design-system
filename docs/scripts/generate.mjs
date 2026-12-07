@@ -15,7 +15,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderComponent, valuesOf, esc } from "@ghost-ds/gallery/render";
+import { renderComponent, valuesOf, esc, GLYPHS } from "@ghost-ds/gallery/render";
 
 /** Folder of a workspace or installed package, found through its package name. */
 const pkgDir = (name) => dirname(fileURLToPath(import.meta.resolve(`${name}/package.json`)));
@@ -90,6 +90,41 @@ function demo(spec) {
   return `<div class="ghost-demo">\n${html}\n</div>`;
 }
 
+/** Indents rendered markup one element per line, with the demo glyphs replaced by comments. */
+function pretty(html) {
+  for (const [name, svg] of Object.entries(GLYPHS)) html = html.replaceAll(svg, `<!-- ${name} -->`);
+  const out = [];
+  let depth = 0;
+  for (const token of html.split(/(<\/?[a-z][^>]*>)/).filter(Boolean)) {
+    if (token.startsWith("</")) depth--;
+    const prev = out.at(-1);
+    // Keep `<tag>text</tag>` on one line.
+    if (
+      token.startsWith("</") &&
+      prev &&
+      !prev.trim().startsWith("<") &&
+      out.at(-2)?.trim().startsWith("<") &&
+      !out.at(-2).trim().startsWith("</")
+    ) {
+      out.pop();
+      out[out.length - 1] += prev.trim() + token;
+      continue;
+    }
+    out.push("  ".repeat(depth) + token);
+    if (token.startsWith("<") && !token.startsWith("</") && !token.startsWith("<!--")) depth++;
+  }
+  return out.join("\n");
+}
+
+function markup(spec) {
+  const defaults = Object.fromEntries(
+    Object.entries(spec.options ?? {})
+      .filter(([, o]) => "default" in o && o.type !== "boolean")
+      .map(([k, o]) => [k, o.default]),
+  );
+  return pretty(renderComponent(spec, fixtureFor(spec.name), defaults, []));
+}
+
 function usage(spec) {
   const n = spec.name;
   const P = n.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase());
@@ -105,7 +140,11 @@ function usage(spec) {
     "",
   ];
   lines.push(
-    "Add the class and set options as data attributes, as in the demo above. Light and dark follow the OS, or set `data-mode` on an ancestor.",
+    "Render this markup with your framework or plain HTML. Options are data attributes; hover, focus and pressed come from the CSS. Light and dark follow the OS, or set `data-mode` on an ancestor.",
+    "",
+    "```html",
+    markup(spec),
+    "```",
     "",
   );
   lines.push(
@@ -154,7 +193,8 @@ for (const spec of specs) {
   if (recipes.has(n)) {
     page.push("## Preview", "", demo(spec), "");
     page.push(
-      `Every option and state, in every brand and mode: ${brands.map((b) => `<a href="${base}gallery/${b}/${n}.html" target="_self">${b}</a>`).join(" · ")}`,
+      // An HTML block: the gallery is site-only, so the usage skill's references leave it out.
+      `<p class="ghost-gallery-links">Every option and state, in every brand and mode: ${brands.map((b) => `<a href="${base}gallery/${b}/${n}.html" target="_self">${b}</a>`).join(" · ")}</p>`,
       "",
     );
     page.push(usage(spec));

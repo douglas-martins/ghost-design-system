@@ -15,3 +15,6 @@ docs/.vitepress/theme/components.generated.css
 
 # Personal Claude Code overrides
 .claude/settings.local.json
+
+# Generated usage skill references (packages/skill)
+packages/skill/skills/*/references/

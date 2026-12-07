@@ -16,7 +16,8 @@ You may create or edit only:
 
 - `docs/index.md` and `docs/guide/**/*.md`;
 - the `nav` and `sidebar` in `docs/.vitepress/config.ts` (not the component list, which is read from the generated pages);
-- `README.md` in each `packages/*` (shown on npm) and the root `README.md`.
+- `README.md` in each `packages/*` (shown on npm) and the root `README.md`;
+- `packages/skill/skills/ghost-ds/SKILL.md`, the usage skill for apps' agents (never its generated `references/`). Run `vp run test` in `packages/skill/` after changing it.
 
 Never edit generated output: `docs/components/**`, `docs/public/gallery/**`, `docs/.vitepress/theme/components.generated.css`, any `dist/` or `build/`. Leave `docs/.vitepress/theme/**` and `docs/scripts/**` alone. If a generated page reads wrong, the fix belongs in its source (the spec's `description`, a generator template): report it in Pending with the source `file:line`.
 

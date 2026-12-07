@@ -14,14 +14,15 @@ Decisions and their reasons live in `docs/research/` (start at its `README.md`; 
 
 ## Layout
 
-| Path                 | Package               | What                                                                                      |
-| -------------------- | --------------------- | ----------------------------------------------------------------------------------------- |
-| `packages/tokens`    | `@ghost-ds/tokens`    | DTCG 2025.10 tokens, brands × modes, Terrazzo → CSS, web, native, JSON                    |
-| `packages/specs`     | `@ghost-ds/specs`     | Component contracts (JSON), schema, generated types and docs                              |
-| `packages/recipes`   | `@ghost-ds/recipes`   | Token rules per part/option/state → CSS classes and React Native resolvers                |
-| `packages/behaviors` | `@ghost-ds/behaviors` | State machines as data → DOM-free runtime for web and React Native                        |
-| `tools/gallery`      | private               | Every component × brand × mode × state; visual regression baselines                       |
-| `docs`               | private               | VitePress site; component pages generated from the packages; `research/` is not published |
+| Path                 | Package               | What                                                                                         |
+| -------------------- | --------------------- | -------------------------------------------------------------------------------------------- |
+| `packages/tokens`    | `@ghost-ds/tokens`    | DTCG 2025.10 tokens, brands × modes, Terrazzo → CSS, web, native, JSON                       |
+| `packages/specs`     | `@ghost-ds/specs`     | Component contracts (JSON), schema, generated types and docs                                 |
+| `packages/recipes`   | `@ghost-ds/recipes`   | Token rules per part/option/state → CSS classes and React Native resolvers                   |
+| `packages/behaviors` | `@ghost-ds/behaviors` | State machines as data → DOM-free runtime for web and React Native                           |
+| `packages/skill`     | `@ghost-ds/skill`     | Usage skill for apps' AI agents: hand-written `SKILL.md`, references generated from the docs |
+| `tools/gallery`      | private               | Every component × brand × mode × state; visual regression baselines                          |
+| `docs`               | private               | VitePress site; component pages generated from the packages; `research/` is not published    |
 
 Packages find each other by package name (`import.meta.resolve("@ghost-ds/specs/package.json")`), never by relative paths, so scripts work the same in the workspace and after publishing.
 
@@ -45,13 +46,14 @@ From the root:
 
 Inside a package folder, `vp run build` and `vp run test` do the same for that package and what it depends on.
 
-| Package   | `test` runs                                                                                  |
-| --------- | -------------------------------------------------------------------------------------------- |
-| tokens    | (build only: the lint enforces tier, naming and color rules)                                 |
-| specs     | (build only: schema plus GS-01 to GS-09)                                                     |
-| recipes   | Browser CSS = recipe = React Native for every combination (Chrome)                           |
-| behaviors | Exhaustive invariants with no DOM globals; behavior → recipe → tokens; Button vs real Chrome |
-| gallery   | Section screenshots vs `baselines/`; every case rendered                                     |
+| Package   | `test` runs                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| tokens    | (build only: the lint enforces tier, naming and color rules)                                             |
+| specs     | (build only: schema plus GS-01 to GS-09)                                                                 |
+| recipes   | Browser CSS = recipe = React Native for every combination (Chrome)                                       |
+| behaviors | Exhaustive invariants with no DOM globals; behavior → recipe → tokens; Button vs real Chrome             |
+| skill     | Every import path, CSS variable and link in the skill exists in this version; every spec has a reference |
+| gallery   | Section screenshots vs `baselines/`; every case rendered                                                 |
 
 Browser tests use `CHROME_PATH`, else `/usr/sbin/google-chrome-stable`, else Playwright's Chromium (`vpx playwright-core install chromium`).
 
@@ -68,6 +70,11 @@ Deliver in this order, each step with its own build passing:
 5. **Gallery and docs** need no code: pages appear from the data. Add `tools/gallery/fixtures/<name>.json` only for sample text or layout hints. Review visually (skill `visual-review`), then create its baselines.
 6. `vp check` and `vp run -r test` pass.
 
+## Usage skill
+
+- `packages/skill/skills/ghost-ds/SKILL.md` is what apps' AI agents read about Ghost. Update it in the same change when the packages, entry points, setup, CSS contract or usage rules change, and add an entry to its "Breaking changes" section for every breaking change (`!` commit). Its test fails when it names an import path, CSS variable or link that doesn't exist.
+- Its `references/` are generated from the docs guide pages, the generated component pages and the token CSS by the skill's build, and aren't committed. They leave out HTML blocks (live demos, gallery links) and `:::` markers, so anything apps need must be in a page's text or code blocks.
+
 ## Conventions
 
 - Code, specs, docs and skills are in English.
@@ -79,7 +86,7 @@ Deliver in this order, each step with its own build passing:
 ## Git workflow
 
 - Trunk-based: `main` is the only long-lived branch (`beta`/`alpha` for pre-releases). Short-lived branches named after their intention.
-- [Conventional Commits](https://www.conventionalcommits.org/), enforced by commitlint in the `commit-msg` hook and in CI. Scopes: `tokens`, `specs`, `recipes`, `behaviors`, `gallery`, `docs`, `root`.
+- [Conventional Commits](https://www.conventionalcommits.org/), enforced by commitlint in the `commit-msg` hook and in CI. Scopes: `tokens`, `specs`, `recipes`, `behaviors`, `skill`, `gallery`, `docs`, `root`.
 - Releases are automated by semantic-release: all `@ghost-ds/*` packages share one version. Don't hand-edit versions or changelogs.
 
 ## Claude Code

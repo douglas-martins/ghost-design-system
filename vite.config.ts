@@ -13,6 +13,7 @@ export default defineConfig({
       "**/build/**",
       "docs/.generated/**",
       "tools/gallery/baselines/**",
+      "packages/skill/skills/*/references/**",
       "pnpm-lock.yaml",
     ],
   },

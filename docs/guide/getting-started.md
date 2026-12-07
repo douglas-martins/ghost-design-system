@@ -60,3 +60,12 @@ const styles = buttonStyles(ghost.light, { variant: "primary" }, behavior.intera
 ```
 
 Each component page lists its inputs, states and events.
+
+## AI coding agents
+
+`@ghost-ds/skill` ships an agent skill with the same version as the other packages: setup, usage rules, and references generated from these docs (every component page and token variable). Install it as a dev dependency and link it into the app's Claude Code skills:
+
+```sh
+vp add -D @ghost-ds/skill
+mkdir -p .claude/skills && ln -s ../../node_modules/@ghost-ds/skill/skills/ghost-ds .claude/skills/ghost-ds
+```

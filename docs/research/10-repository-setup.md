@@ -49,6 +49,16 @@ Build pattern: each package's generators write to `build/`, then `vp pack` (tsdo
 
 Tasks live in each package's `vite.config.ts` (`run.tasks`) with `dependsOn` on the packages they read, so `vp run -r build` and `vp run -r test` run in dependency order with caching.
 
+## Usage skill for apps
+
+Adapted from uimed-vue's `skills/uimed-vue`. Decided 2026-12-07: a separate package, `@ghost-ds/skill`, because the references come from the docs pages, which depend on all four packages (shipping it inside `@ghost-ds/tokens` would create a build cycle).
+
+- `skills/ghost-ds/SKILL.md` is hand-written: packages, web and React Native rules, tiers, color, entry points, breaking changes.
+- `references/` are generated at build time and not committed: guide pages and component pages converted from the docs (HTML blocks and `:::` markers dropped, links rewritten to files), plus `token-variables.md` with every CSS variable and its value per brand and mode.
+- Component pages gained a markup code block (generated from the gallery renderer) so the web contract survives without the live demo.
+- The test checks every import path against the packages' `exports`, every CSS variable against the brand CSS, links, coverage of specs and guide pages, and the page conversion.
+- A peer dependency on the exact same `@ghost-ds/tokens` version keeps it in step. npm 7+ treats a peer mismatch as an install error, so apps upgrade all `@ghost-ds/*` packages together.
+
 ## Docs site
 
 `docs/scripts/generate.mjs` writes, from the built packages and with no per-component code:

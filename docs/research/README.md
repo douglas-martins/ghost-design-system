@@ -47,6 +47,7 @@ The spikes named in files 05 to 09 are now packages (`packages/*`, `tools/galler
 - `.claude/agents/issue-planner.md`: read-only subagent that turns an issue into a tier and contract proposal per layer, with open questions and contract additions flagged.
 - `.claude/agents/docs-writer.md`: subagent that updates the hand-written docs (guide pages, nav and sidebar, package READMEs) from the package exports and data, never generated pages, then runs the docs build.
 - `.claude/agents/dependency-updater.md`: subagent for dependency updates (Dependabot pull requests, tools, actions, MCP, devcontainer): reads changelogs, compares generated outputs before and after, runs every check, recommends merge or hold. Adapted from uimed-vue.
+- `packages/skill` (`@ghost-ds/skill`): the usage skill shipped to apps, adapted from uimed-vue (file 10). Not a Claude setting for this repo: apps link it into their own `.claude/skills/`.
 - `.claude/agents/code-reviewer.md`: read-only subagent that reviews a branch or pull request against the Ghost principles and layer rules and reports verified findings by severity.
 - `.mcp.json`: project MCP server `playwright` (headless Chrome, allowed only on `localhost:4173`). Approve it when Claude Code asks.
 - The rules are enforced by `packages/tokens/scripts/lint-tokens.mjs`, which runs first in each package's `vp run build`.

@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Runs this repository's pull request CI locally and summarizes failures with file and line. Default (quick) - package builds with their validators, lint and format, unit tests with 100% coverage. "full" adds the package test suites, the gallery and docs builds, the gallery visual test and commitlint. Use before committing (quick) and before opening a pull request (full).
+description: Runs this repository's pull request CI locally and summarizes failures with file and line. Default (quick) - package builds with their validators, lint and format, unit tests with 100% coverage. "full" adds the package test suites, the gallery and docs builds, the gallery visual test, commitlint and the mutation tests. Use before committing (quick) and before opening a pull request (full).
 argument-hint: "[quick|full] [target-branch]"
 allowed-tools:
   - Bash(vp --version)
@@ -12,6 +12,7 @@ allowed-tools:
   - Bash(vp run --filter @ghost-ds/gallery test)
   - Bash(vp run --filter @ghost-ds/docs build)
   - Bash(vp test run *)
+  - Bash(vp run test:mutations)
   - Bash(vpx commitlint *)
   - Bash(git merge-base *)
   - Bash(git fetch origin *)
@@ -44,6 +45,7 @@ Arguments: `$ARGUMENTS` (mode, empty means `quick`, then an optional target bran
 6. `vp run --filter @ghost-ds/docs build`: fails on dead links.
 7. `vp run --filter @ghost-ds/gallery test`: CI skips it, because the baselines only match on the machine that made them. When every screenshot differs in size on another machine, report ⚠ with the sizes. When the branch changes tokens, recipes, specs, fixtures or the gallery, report ❌ and look at `tools/gallery/dist/diffs/` (skill `visual-review`). Never update baselines.
 8. `vpx commitlint --from <base> --to HEAD --verbose`. Skip it when there are no commits since `<base>`.
+9. `vp run test:mutations`: last, because it takes minutes. It mutates the sources in place: don't edit files while it runs, and first save uncommitted work outside the repo (`git diff` to the scratchpad). If it is interrupted, follow "Mutation tests" in `AGENTS.md` before restoring anything. Report each surviving mutant with `file:line` and its replacement.
 
 Run the long steps with `timeout: 600000`. Don't stop at the first failure: run every step and report all of them, saying when one failed only because an earlier one did. A failed task stops the other tasks of the same command, so run each command above on its own.
 

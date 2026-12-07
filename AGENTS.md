@@ -42,6 +42,7 @@ From the root:
 - `vp run -r build` — build every package in dependency order (cached).
 - `vp run test` — unit tests of every package, with coverage. Fails below 100% of statements, branches, functions or lines. Needs no build.
 - `vp run -r test` — every test suite: the unit tests, then each package's checks on its built output.
+- `vp run test:mutations` — [Stryker](https://stryker-mutator.io/) mutation tests of the hand-written code. Fails when any mutant survives. Takes minutes; CI runs it.
 - `vp run --filter @ghost-ds/docs dev` — docs site at http://localhost:5173 (generates component pages first).
 - `vp run --filter @ghost-ds/gallery serve` — gallery at http://localhost:4173 (the only origin the Playwright MCP may open).
 
@@ -68,6 +69,24 @@ The generators and validators work when imported, so unit tests run them with `r
 Browser tests use `CHROME_PATH`, else `/usr/sbin/google-chrome-stable`, else Playwright's Chromium (`vpx playwright-core install chromium`).
 
 Gallery baselines depend on the machine's Chrome and fonts. They were created on the owner's Linux machine; regenerate them (`vp run test:update` in `tools/gallery`) after reviewing the screenshots, never to silence a real difference. CI skips the gallery test until baselines are generated in a pinned CI image.
+
+Generated text and data (types, docs, CSS, modules, the style and input vocabularies) are checked with snapshots (`__tests__/__snapshots__/`) of made-up components. Update one with `vp test run -u <test file>` only when the output change is intended, and read the diff.
+
+### Mutation tests
+
+Stryker changes the code in small ways ("mutants") and expects a unit test to fail for each. `stryker.config.json` lists what it mutates (the same files as coverage) and sets every threshold to 100. CI runs it as the last step of "Check and test".
+
+When a mutant survives, in this order:
+
+1. Add or sharpen a test. The report (`reports/mutation/mutation.html`; CI uploads it when the step fails) shows each mutant.
+2. If no test could tell the difference, simplify the code so the mutant can't exist.
+3. Only then exclude it, on the line above, with the reason: `// Stryker disable next-line <Mutator>: <why no test can see it>`.
+
+Never lower a threshold or exclude a file or a whole block to make the run pass.
+
+It mutates the files in place (a copy would resolve the workspace packages outside itself), so commit or save your work first. An interrupted run leaves the sources full of `stryMutAct_` calls, and its backups in `.stryker-tmp/` can be empty: check them before restoring from git, or uncommitted edits are lost.
+
+One mutant at a time, for a faster loop: `vpx stryker run --mutate <file>` (comma-separated files, no braces).
 
 ## Static analysis (SonarQube Cloud)
 
@@ -104,7 +123,7 @@ Deliver in this order, each step with its own build passing:
 ## Git workflow
 
 - Trunk-based: `main` is the only long-lived branch (`beta`/`alpha` for pre-releases). Short-lived branches named after their intention.
-- `main` is protected by the "Protect main" ruleset, with no bypass: every change reaches it through a pull request whose CI job ("Check and test", which includes the SonarQube Cloud quality gate) passes on a branch up to date with `main`, with every review thread resolved. No direct pushes, force pushes or deletion.
+- `main` is protected by the "Protect main" ruleset, with no bypass: every change reaches it through a pull request whose CI job ("Check and test", which includes the SonarQube Cloud quality gate and the mutation tests) passes on a branch up to date with `main`, with every review thread resolved. No direct pushes, force pushes or deletion.
 - Pull requests merge by rebase only, so `main` keeps a linear history of the branch's own commits, each already checked by commitlint (semantic-release reads them). Merged branches are deleted automatically.
 - [Conventional Commits](https://www.conventionalcommits.org/), enforced by commitlint in the `commit-msg` hook and in CI. Scopes: `tokens`, `specs`, `recipes`, `behaviors`, `skill`, `gallery`, `docs`, `root`.
 - Releases are automated by semantic-release: all `@ghost-ds/*` packages share one version. Commits with the `root` scope never release, whatever their type, so don't use it for a change apps receive. Don't hand-edit versions or changelogs.

@@ -127,6 +127,9 @@ for (const file of readdirSync("dist/native").filter(
             forcedPseudoClasses: cases[i].inter.map((s) => FORCE[s]),
           });
       }
+      // Forcing a state starts the recipe's CSS transitions; read styles only once they have finished,
+      // or a slow machine reads colors halfway between two states.
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
       const computed = await page.evaluate(
         ({ name, parts }) =>
           [...document.querySelectorAll(`.ghost-${name}`)].map((el) => {

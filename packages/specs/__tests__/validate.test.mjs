@@ -26,7 +26,7 @@ const spec = (changes = {}) => ({
 });
 
 async function validateOnly(data, file = "thing.spec.json") {
-  rmSync(COMPONENTS, { recursive: true });
+  rmSync(COMPONENTS, { recursive: true, force: true });
   writeJson(join(COMPONENTS, file), data);
   return validate();
 }
@@ -284,7 +284,7 @@ test("every schema error is reported", async () => {
 });
 
 test("only spec files are read", async () => {
-  rmSync(COMPONENTS, { recursive: true });
+  rmSync(COMPONENTS, { recursive: true, force: true });
   writeJson(join(COMPONENTS, "thing.spec.json"), spec());
   writeJson(join(COMPONENTS, "notes.json"), {});
   expect((await validate()).code).toBe(0);

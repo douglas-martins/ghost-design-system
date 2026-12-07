@@ -18,7 +18,7 @@ const items = (config) => config.themeConfig.sidebar["/components/"][0].items;
 
 test("lists the generated component pages in order", async () => {
   vi.stubEnv("DOCS_BASE", "/ghost/");
-  rmSync(COMPONENTS, { recursive: true });
+  rmSync(COMPONENTS, { recursive: true, force: true });
   for (const file of ["index.md", "text-field.md", "button.md", "note.txt"])
     writeFileSync(join(COMPONENTS, file), "");
   const config = await loadConfig();
@@ -33,7 +33,7 @@ test("lists the generated component pages in order", async () => {
 
 test("works before the pages are generated", async () => {
   vi.stubEnv("DOCS_BASE", undefined);
-  rmSync(COMPONENTS, { recursive: true });
+  rmSync(COMPONENTS, { recursive: true, force: true });
   const config = await loadConfig();
   expect(config.base).toBe("/");
   expect(items(config)).toHaveLength(1);

@@ -19,7 +19,7 @@ const markdown = (title) => `# ${title}\n\n> Generated from x.\n\n## Part\n\nTex
 
 function sources(specs) {
   for (const dir of [SPEC_DIR, FIXTURES, GALLERY, SPEC_DOCS, RECIPE_CSS, BEHAVIOR_DOCS, TOKENS_CSS])
-    rmSync(dir, { recursive: true });
+    rmSync(dir, { recursive: true, force: true });
   for (const spec of specs) {
     writeSpec(spec);
     writeFileSync(join(SPEC_DOCS, `${spec.name}.md`), markdown(spec.name));
@@ -135,7 +135,9 @@ test("reads only the files of each kind and starts from empty folders", async ()
   const { output } = await generate();
   expect(output).toBe("Docs: 1 component page(s), 0 recipe(s), 0 behavior(s), gallery missing");
   writeFileSync(join(DOCS, "components/old.md"), "");
+  writeFileSync(join(DOCS, "public/gallery/old.html"), "");
   await generate();
+  expect(existsSync(join(DOCS, "public/gallery/old.html"))).toBe(false);
   expect(existsSync(join(DOCS, "components/old.md"))).toBe(false);
   expect(existsSync(join(DOCS, "package.json"))).toBe(true);
 });

@@ -19,7 +19,7 @@ const base = { parts: { container: { background: "{thing.bg}", direction: "row" 
 const label = { parts: { label: { gap: "{thing.gap}" } } };
 
 async function validateOnly(data, { spec = thingSpec(), file = "thing.recipe.json" } = {}) {
-  rmSync(RECIPES, { recursive: true });
+  rmSync(RECIPES, { recursive: true, force: true });
   writeJson(join(RECIPES, file), data);
   writeSpec(spec);
   writeThingTokens();
@@ -169,7 +169,7 @@ test("every schema error is reported", async () => {
 });
 
 test("only recipe files are read", async () => {
-  rmSync(RECIPES, { recursive: true });
+  rmSync(RECIPES, { recursive: true, force: true });
   writeJson(join(RECIPES, "thing.recipe.json"), recipe([base, label]));
   writeJson(join(RECIPES, "notes.json"), {});
   writeSpec(thingSpec());

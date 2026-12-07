@@ -12,7 +12,8 @@ const TOKENS_CSS = join(ROOT, "packages/tokens/dist/css");
 const build = () => runScript(() => import("../scripts/build.mjs"));
 
 function sources(specs, styled) {
-  for (const dir of [SPEC_DIR, RECIPE_CSS, TOKENS_CSS, FIXTURES]) rmSync(dir, { recursive: true });
+  for (const dir of [SPEC_DIR, RECIPE_CSS, TOKENS_CSS, FIXTURES])
+    rmSync(dir, { recursive: true, force: true });
   specs.forEach((s) => writeSpec(s));
   for (const name of styled) writeFileSync(join(RECIPE_CSS, `${name}.preview.css`), `.${name}{}`);
   writeFileSync(join(RECIPE_CSS, "notes.css"), "");
@@ -77,7 +78,7 @@ test("uses the fixture's row axis, or one default row without an enum", async ()
 });
 
 test("asks for the packages to be built first", async () => {
-  rmSync(RECIPE_CSS, { recursive: true });
+  rmSync(RECIPE_CSS, { recursive: true, force: true });
   await expect(build()).rejects.toThrow("Run `vp run build` in the gallery");
 });
 

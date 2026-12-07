@@ -28,17 +28,7 @@ Never use `--no-verify`, `--amend` after a failed hook, `--force` pushes, `git a
 5. `main` only accepts branches that are up to date. If `git log HEAD..origin/<target>` is not empty, say so and plan a rebase before the checks. If the branch was already pushed, a rebase needs a force push: stop and ask the user.
 6. With an existing branch, run `gh pr list --head <branch>`; if it already has an open pull request, show it and only offer to commit and push to it.
 7. Search for duplicates with `gh pr list --state all --search "<term>"` once per key term (one or two words, from the issues or the changes) and show the matches that matter.
-8. Run what CI runs, once, right before the preview, and keep the results:
-
-   ```sh
-   vp check
-   vp run test
-   vp run --filter "./packages/*" test
-   vp run --filter @ghost-ds/gallery build
-   vp run --filter @ghost-ds/docs build
-   ```
-
-   Then run the gallery's visual test (`vp run --filter @ghost-ds/gallery test`), which CI skips: it only matches on the machine that made the baselines. Never update baselines here. If a CI command fails, report it and ask before going on.
+8. Run the `verify` skill with `full <target>` once, right before the preview, and keep the results. If a step is ❌, report it and ask before going on.
 
 9. Offer to run the `code-reviewer` subagent.
 

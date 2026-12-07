@@ -1,0 +1,59 @@
+---
+name: verify
+description: Runs this repository's pull request CI locally and summarizes failures with file and line. Default (quick) - package builds with their validators, lint and format, unit tests with 100% coverage. "full" adds the package test suites, the gallery and docs builds, the gallery visual test and commitlint. Use before committing (quick) and before opening a pull request (full).
+argument-hint: "[quick|full] [target-branch]"
+allowed-tools:
+  - Bash(vp --version)
+  - Bash(vp check)
+  - Bash(vp run test)
+  - Bash(vp run --filter "./packages/*" build)
+  - Bash(vp run --filter "./packages/*" test)
+  - Bash(vp run --filter @ghost-ds/gallery build)
+  - Bash(vp run --filter @ghost-ds/gallery test)
+  - Bash(vp run --filter @ghost-ds/docs build)
+  - Bash(vp test run *)
+  - Bash(vpx commitlint *)
+  - Bash(git merge-base *)
+  - Bash(git fetch origin *)
+  - Bash(gh pr view *)
+---
+
+`AGENTS.md` is already in your context and is the source of truth ("Commands", "Static analysis", "Git workflow"). This skill mirrors the "Check and test" job of `.github/workflows/ci.yml`, so failures show up before CI does. If the two disagree, follow the workflow and say that this skill is out of date.
+
+Arguments: `$ARGUMENTS` (mode, empty means `quick`, then an optional target branch).
+
+## 1. Pre-check
+
+1. Run `vp --version`. If it fails, stop and ask the user to install Vite+ or open the devcontainer.
+2. `full` only:
+   - Target branch: the second argument; else the base of the branch's open pull request (`gh pr view --json baseRefName`); else `main`. If `git log --oneline origin/main..HEAD` lists commits that are already on another remote branch (`git branch -r --contains <sha>`) and there is no pull request, the branch is probably stacked: ask for the target.
+   - Run `git fetch origin <target>`. If it fails, go on with the local `origin/<target>` and say in the report that it may be stale. Then `git merge-base origin/<target> HEAD` gives `<base>`.
+
+## 2. Steps
+
+`quick` (default), in this order:
+
+1. `vp check`: lint and format.
+2. `vp run --filter "./packages/*" build`: the token lint and the spec, recipe and behavior validators run here.
+3. `vp run test`: unit tests, which fail below 100% coverage.
+
+`full`: the steps of `quick`, then:
+
+4. `vp run --filter "./packages/*" test`: the checks on built output (they need Chrome; see `AGENTS.md` for `CHROME_PATH`).
+5. `vp run --filter @ghost-ds/gallery build`.
+6. `vp run --filter @ghost-ds/docs build`: fails on dead links.
+7. `vp run --filter @ghost-ds/gallery test`: CI skips it, because the baselines only match on the machine that made them. When every screenshot differs in size on another machine, report ⚠ with the sizes. When the branch changes tokens, recipes, specs, fixtures or the gallery, report ❌ and look at `tools/gallery/dist/diffs/` (skill `visual-review`). Never update baselines.
+8. `vpx commitlint --from <base> --to HEAD --verbose`. Skip it when there are no commits since `<base>`.
+
+Run the long steps with `timeout: 600000`. Don't stop at the first failure: run every step and report all of them, saying when one failed only because an earlier one did. A failed task stops the other tasks of the same command, so run each command above on its own.
+
+## 3. Report
+
+- A table with each step, ✅, ⚠ or ❌ and its duration.
+- For each failure, the minimal excerpt with `file:line`, without stack traces. A dead link names only the file: find the line with `grep -n` on the link target. A formatting error names only the file: report it and suggest `vp check --fix`.
+- Uncovered lines and branches, with the command that reproduces them (`vp test run --coverage <folder>`). The coverage table truncates paths: get the full ones with `vp test run --coverage --coverage.reporter=json-summary` and the entries under 100% in `coverage/coverage-summary.json`.
+- The suggested next step, e.g. which layer agent (`token-architect`, `spec-author`, `recipe-designer`, `behavior-designer`, `docs-writer`) owns a failure.
+
+Don't fix anything yourself.
+
+SonarQube (`vp run sonar`) is out of scope: it needs a token and sends the code to the server. Remind the user that CI runs it and that its quality gate must pass.

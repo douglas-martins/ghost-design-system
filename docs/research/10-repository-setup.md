@@ -107,7 +107,8 @@ A new component appears on the site once its spec (and recipe, behavior) exists.
 - Done 2026-12-07: public repository `douglas-martins/ghost-design-system`, docs on GitHub Pages, npm organization `@ghost-ds`, `NPM_TOKEN` secret (granular, `@ghost-ds` scope only, read and write, bypass 2FA, expires in 90 days or less: rotate it before then).
 - Decided 2026-12-07: no npm release yet (formats are 0.1, only Button is full tier). Commits stay `chore`/`docs` until then; consider a `beta` branch for a first `1.0.0-beta.1` to test the pipeline.
 - After the first release, switch to npm trusted publishing (OIDC from GitHub Actions, no token): it can only be configured for packages that already exist on npm.
-- The first CD run passed (no release, docs deployed). CI (`ci.yml`) runs on pull requests and has not run yet.
+- The first CD run passed (no release, docs deployed). CI (`ci.yml`) runs on pull requests.
+- Decided 2026-12-07: `main` is protected by a repository ruleset ("Protect main", no bypass actors). Changes reach it only through pull requests whose "Check and test" job passes (lint, tests, builds and the SonarQube Cloud quality gate) on a branch up to date with `main`; review threads must be resolved; no approvals are required (one maintainer). Merge by rebase only, with linear history, so semantic-release reads the commits commitlint checked (a squash commit would take the unchecked pull request title). Force pushes and deletion are blocked; merged branches are deleted. semantic-release only pushes tags, which the branch ruleset doesn't cover.
 - A repo `.npmrc` sets `lockfile=true` because a user-level `package-lock=false` stopped pnpm writing `pnpm-lock.yaml`. npm prints an "Unknown project config lockfile" warning; pnpm reads it.
 - CI skips the gallery visual test until baselines are made in a pinned CI image (fonts and Chrome differ per machine).
 - Tests are plain Node scripts, not Vitest.

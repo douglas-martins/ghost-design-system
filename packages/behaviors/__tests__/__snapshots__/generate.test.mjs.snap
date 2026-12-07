@@ -1,0 +1,236 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generates the typed module and the docs page > docs 1`] = `
+"# Thing behavior
+
+Generated from \`thing.behavior.json\`. Do not edit.
+
+Presses.
+
+## Region \`press\`
+
+\`\`\`mermaid
+stateDiagram-v2
+  [*] --> idle
+  idle --> down: PRESS_START [isDisabled=false]
+  idle --> idle: POINTER_LEAVE
+  down --> idle: PRESS_END [inside=true, in press.down] / press
+  down --> down: PRESS_END / change
+\`\`\`
+
+| From | Input | Condition | To | Emits |
+|---|---|---|---|---|
+| idle | PRESS_START | isDisabled=false | down |  |
+| idle | POINTER_LEAVE | (always) | idle |  |
+| down | PRESS_END | inside=true, in press.down | idle | press |
+| down | PRESS_END | (always) | (stays) | change {"isOn":true} |
+
+## Emit guards
+
+| Event | Only when |
+|---|---|
+| press | isDisabled=false |
+| change | (always) |
+
+## Interaction states for the recipe
+
+| Spec state | Shown while |
+|---|---|
+| pressed | press.down |
+
+## Spec coverage
+
+| Spec item | How |
+|---|---|
+| THG-01 | Tested: never emits press on PRESS_END when a=1 |
+| keyboard:Enter | Tested: always enters press.down |
+| THG-02 | Tested: never enters press.down |
+| THG-03 | Tested: always emits press |
+| keyboard:Space | Not modeled: Platform code. |
+
+## Input bindings
+
+| Input | Web | React Native |
+|---|---|---|
+| PRESS_START | pointerdown with the primary button | Pressable onPressIn |
+| POINTER_LEAVE | pointerleave | Pressable onHoverOut |
+| PRESS_END | pointerup anywhere; inside is true when released over the part where the press started | Pressable onPressOut; inside is true when onPress follows |
+"
+`;
+
+exports[`generates the typed module and the docs page > module 1`] = `
+"// Generated from thing.behavior.json and thing.spec.json. Do not edit.
+import { createBehavior, transition, interactionStates, initialState, type CompiledBehavior } from './runtime.ts';
+
+export const thingBehavior: CompiledBehavior = {
+  "component": "thing",
+  "defaults": {
+    "variant": "plain",
+    "isDisabled": false
+  },
+  "regions": {
+    "press": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "on": {
+            "PRESS_START": [
+              {
+                "target": "down",
+                "when": {
+                  "options": {
+                    "isDisabled": false
+                  }
+                }
+              }
+            ],
+            "POINTER_LEAVE": [
+              {
+                "target": "idle"
+              }
+            ]
+          }
+        },
+        "down": {
+          "on": {
+            "PRESS_END": [
+              {
+                "target": "idle",
+                "when": {
+                  "payload": {
+                    "inside": true
+                  },
+                  "in": {
+                    "press": "down"
+                  }
+                },
+                "emit": {
+                  "name": "press"
+                }
+              },
+              {
+                "emit": {
+                  "name": "change",
+                  "payload": {
+                    "isOn": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "emits": {
+    "press": {
+      "when": {
+        "options": {
+          "isDisabled": false
+        }
+      }
+    },
+    "change": {}
+  },
+  "exposes": {
+    "pressed": {
+      "press": "down"
+    }
+  }
+};
+
+/** Abstract inputs Thing reacts to. Platform code turns DOM or React Native events into these. */
+export type ThingInput =
+  | { type: 'PRESS_START'; pointer: 'mouse' | 'touch' | 'pen'; part?: 'container' | 'label' | 'close' }
+  | { type: 'POINTER_LEAVE' }
+  | { type: 'PRESS_END'; inside: true | false; part?: 'container' | 'label' | 'close' };
+export type ThingEmit =
+  | { name: 'press' }
+  | { name: 'change'; payload: { isOn: boolean } };
+export type ThingState = {
+  press: 'idle' | 'down';
+};
+
+/** Stateful helper: send inputs, read interactionStates() for the recipe, receive emitted events. */
+export const createThingBehavior = (onEmit?: (e: ThingEmit) => void) => createBehavior(thingBehavior, onEmit as any);
+export { transition, interactionStates, initialState };
+"
+`;
+
+exports[`handles a behavior and spec with nothing optional > docs 1`] = `
+"# Thing behavior
+
+Generated from \`thing.behavior.json\`. Do not edit.
+
+
+
+## Region \`press\`
+
+\`\`\`mermaid
+stateDiagram-v2
+  [*] --> idle
+  idle --> idle: PRESS_END
+\`\`\`
+
+| From | Input | Condition | To | Emits |
+|---|---|---|---|---|
+| idle | PRESS_END | (always) | idle |  |
+
+## Spec coverage
+
+| Spec item | How |
+|---|---|
+
+## Input bindings
+
+| Input | Web | React Native |
+|---|---|---|
+| PRESS_END | pointerup anywhere; inside is true when released over the part where the press started | Pressable onPressOut; inside is true when onPress follows |
+"
+`;
+
+exports[`handles a behavior and spec with nothing optional > module 1`] = `
+"// Generated from thing.behavior.json and thing.spec.json. Do not edit.
+import { createBehavior, transition, interactionStates, initialState, type CompiledBehavior } from './runtime.ts';
+
+export const thingBehavior: CompiledBehavior = {
+  "component": "thing",
+  "defaults": {
+    "variant": "plain",
+    "isDisabled": false
+  },
+  "regions": {
+    "press": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "on": {
+            "PRESS_END": [
+              {
+                "target": "idle"
+              }
+            ]
+          }
+        },
+        "off": {}
+      }
+    }
+  },
+  "emits": {},
+  "exposes": {}
+};
+
+/** Abstract inputs Thing reacts to. Platform code turns DOM or React Native events into these. */
+export type ThingInput =
+  | { type: 'PRESS_END'; inside: true | false; part?: never };
+export type ThingEmit =
+  never;
+export type ThingState = {
+  press: 'idle' | 'off';
+};
+
+/** Stateful helper: send inputs, read interactionStates() for the recipe, receive emitted events. */
+export const createThingBehavior = (onEmit?: (e: ThingEmit) => void) => createBehavior(thingBehavior, onEmit as any);
+export { transition, interactionStates, initialState };
+"
+`;

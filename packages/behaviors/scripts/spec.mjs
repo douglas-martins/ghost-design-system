@@ -13,6 +13,7 @@ export const valuesOf = (opt) =>
   opt.type === "boolean"
     ? [false, true]
     : (opt.values ?? []).map((v) => (typeof v === "string" ? v : v.value));
+// Stryker disable next-line StringLiteral: without an encoding, JSON.parse reads the buffer the same.
 export const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 export const behaviorFiles = () =>
   readdirSync(BEHAVIORS).filter((f) => f.endsWith(".behavior.json"));

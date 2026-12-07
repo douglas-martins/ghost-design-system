@@ -43,6 +43,10 @@ The spikes named in files 05 to 09 are now packages (`packages/*`, `tools/galler
 - `.claude/rules/component-behaviors.md`: loads when behavior files are touched. Enforced by `packages/behaviors/scripts/validate.mjs`, the model test and the Chrome comparison.
 - `.claude/skills/component-behaviors/`: `/component-behaviors` skill with the behavior workflow, recipes for common changes and a reference (fields, inputs, invariant semantics, runtime API, BV rules).
 - `.claude/agents/behavior-designer.md`: subagent for behavior work and reviews; preloads the skill.
+- `.claude/skills/resolve-issue/`: `/resolve-issue <number>` (user-invoked only). Orchestrates a GitHub issue: plan, open questions, contract approval, layer agents in order, full checks, review (two fix rounds at most), report with friction. Adapted from uimed-vue (file 10).
+- `.claude/agents/issue-planner.md`: read-only subagent that turns an issue into a tier and contract proposal per layer, with open questions and contract additions flagged.
+- `.claude/agents/docs-writer.md`: subagent that updates the hand-written docs (guide pages, nav and sidebar, package READMEs) from the package exports and data, never generated pages, then runs the docs build.
+- `.claude/agents/code-reviewer.md`: read-only subagent that reviews a branch or pull request against the Ghost principles and layer rules and reports verified findings by severity.
 - `.mcp.json`: project MCP server `playwright` (headless Chrome, allowed only on `localhost:4173`). Approve it when Claude Code asks.
 - The rules are enforced by `packages/tokens/scripts/lint-tokens.mjs`, which runs first in each package's `vp run build`.
 

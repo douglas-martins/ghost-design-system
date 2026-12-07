@@ -12,3 +12,6 @@ tools/gallery/dist/
 docs/components/
 docs/public/gallery/
 docs/.vitepress/theme/components.generated.css
+
+# Personal Claude Code overrides
+.claude/settings.local.json

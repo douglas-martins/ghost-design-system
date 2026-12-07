@@ -73,9 +73,11 @@ A new component appears on the site once its spec (and recipe, behavior) exists.
 
 ## Open items
 
-- The GitHub repository does not exist yet; git is initialized with no commits.
-- The npm organization `@ghost-ds` must be created and an `NPM_TOKEN` secret added before the first release.
-- CI and CD workflows have not run yet.
+- Done 2026-12-07: public repository `douglas-martins/ghost-design-system`, docs on GitHub Pages, npm organization `@ghost-ds`, `NPM_TOKEN` secret (granular, `@ghost-ds` scope only, read and write, bypass 2FA, expires in 90 days or less: rotate it before then).
+- Decided 2026-12-07: no npm release yet (formats are 0.1, only Button is full tier). Commits stay `chore`/`docs` until then; consider a `beta` branch for a first `1.0.0-beta.1` to test the pipeline.
+- After the first release, switch to npm trusted publishing (OIDC from GitHub Actions, no token): it can only be configured for packages that already exist on npm.
+- The first CD run passed (no release, docs deployed). CI (`ci.yml`) runs on pull requests and has not run yet.
+- A repo `.npmrc` sets `lockfile=true` because a user-level `package-lock=false` stopped pnpm writing `pnpm-lock.yaml`. npm prints an "Unknown project config lockfile" warning; pnpm reads it.
 - CI skips the gallery visual test until baselines are made in a pinned CI image (fonts and Chrome differ per machine).
 - Tests are plain Node scripts, not Vitest.
 - pnpm prints "Failed to create bin … vite/vitest" warnings caused by the Vite+ overrides; builds and tests are unaffected.

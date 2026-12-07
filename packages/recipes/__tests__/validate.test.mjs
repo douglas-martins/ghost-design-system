@@ -144,3 +144,76 @@ test("works with a spec that has no options or states", async () => {
   const { code } = await validateOnly(recipe([base, label]), { spec });
   expect(code).toBe(0);
 });
+
+test("prints each file with its problems and warnings, then the total", async () => {
+  const { output } = await validateOnly(
+    recipe([{ parts: { nope: { gap: "{thing.gap}" } } }, base]),
+  );
+  expect(output).toBe(
+    [
+      "FAIL thing.recipe.json (1 warning)",
+      '     RC-04 rule 1: part "nope" is not in the spec anatomy',
+      '     warn RC-08 part "label" has no styles',
+      "\n1 problem(s) in 1 recipe(s)",
+    ].join("\n"),
+  );
+  expect((await validateOnly(recipe([base, label]))).output).toBe(
+    "ok   thing.recipe.json\n\nAll 1 recipe(s) valid",
+  );
+});
+
+test("every schema error is reported", async () => {
+  const { output } = await validateOnly({ component: "thing", recipeVersion: 1, rules: [] });
+  expect(output).toContain("schema /recipeVersion");
+  expect(output).toContain("schema /rules");
+});
+
+test("only recipe files are read", async () => {
+  rmSync(RECIPES, { recursive: true });
+  writeJson(join(RECIPES, "thing.recipe.json"), recipe([base, label]));
+  writeJson(join(RECIPES, "notes.json"), {});
+  writeSpec(thingSpec());
+  writeThingTokens();
+  expect((await validate()).code).toBe(0);
+});
+
+const focusSpec = thingSpec({
+  states: [{ name: "focus-visible", trigger: "interaction", precedence: 60 }],
+});
+const focused = { states: ["focus-visible"] };
+const ring = { ringColor: "{thing.bg}", ringWidth: "{thing.size}" };
+
+test.each([
+  ["a ring outside focus-visible", [{ parts: { container: ring } }]],
+  ["a ring color only", [{ when: focused, parts: { container: { ringColor: "{thing.bg}" } } }]],
+  ["a ring width only", [{ when: focused, parts: { container: { ringWidth: "{thing.size}" } } }]],
+  [
+    "a focus rule without a ring",
+    [{ when: focused, parts: base.parts }, { parts: { container: ring } }],
+  ],
+])("RC-07 is not satisfied by %s", async (_, rules) => {
+  const { output } = await validateOnly(recipe([base, label, ...rules]), { spec: focusSpec });
+  expect(output).toContain("RC-07");
+});
+
+test("RC-07 needs the ring on only one part", async () => {
+  const rule = { when: focused, parts: { container: ring, label: label.parts.label } };
+  const { output } = await validateOnly(recipe([base, label, rule]), { spec: focusSpec });
+  expect(output).not.toContain("RC-07");
+});
+
+test("RC-09 compares every option and strength, and numbers distant rules", async () => {
+  const on = (options) => ({ when: { options }, parts: base.parts });
+  const { output } = await validateOnly(
+    recipe([
+      base,
+      on({ variant: "loud", isDisabled: true }),
+      on({ variant: "plain", isDisabled: true }),
+      on({ variant: "loud", isDisabled: true }),
+    ]),
+  );
+  expect(output).toContain("rules 2 and 4 both set container.background");
+  expect(output).not.toContain("rules 2 and 3");
+  // The first rule is weaker than the others, so their order is not a surprise.
+  expect(output).not.toContain("rules 1 and");
+});

@@ -32,7 +32,7 @@ jobs:
           run-install: true
 
       - name: Build packages
-        run: vp run --filter ./packages build
+        run: vp run --filter "./packages/*" build
 
       # One version for every @ghost-ds package (config in the root package.json).
       - name: Semantic Release

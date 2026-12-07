@@ -11,7 +11,7 @@ import { fileURLToPath as __toPath } from "node:url";
 /** Folder of a workspace or installed package, found through its package name. */
 const pkgDir = (name) => __dirname_of(__toPath(import.meta.resolve(`${name}/package.json`)));
 
-const dir = process.argv[2] ?? "recipes";
+const dir = "recipes";
 const SPECS = `${pkgDir("@ghost-ds/specs")}/components/`;
 const schema = JSON.parse(
   readFileSync(new URL("../schema/recipe.schema.json", import.meta.url), "utf8"),

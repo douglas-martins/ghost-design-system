@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, basename } from "node:path";
 import { greenProblem, BANNED_NAMES } from "./color-policy.mjs";
 
-const dir = process.argv[2] ?? "tokens";
+const dir = "tokens";
 const errors = [];
 
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -23,10 +23,18 @@ function* tokens(node, path = []) {
   }
 }
 
-const aliases = (value) =>
-  JSON.stringify(value)
-    .match(/\{[^}"]+\}/g)
-    ?.map((a) => a.slice(1, -1)) ?? [];
+/** Alias paths (`{color.accent.default}`) anywhere in a token value. */
+const aliases = (value) => {
+  const text = JSON.stringify(value);
+  const found = [];
+  for (let start = text.indexOf("{"); start !== -1; start = text.indexOf("{", start + 1)) {
+    const end = text.indexOf("}", start);
+    if (end === -1) break;
+    const inner = text.slice(start + 1, end);
+    if (inner && !/[{"]/.test(inner)) found.push(inner);
+  }
+  return found;
+};
 
 // Paths each tier may not reference. Brand-varying primitives stay behind the semantic tier.
 const BRAND_PRIMITIVES = /^(palette\.(primary|neutral)|font\.family\.(sans|display)|shape)\./;

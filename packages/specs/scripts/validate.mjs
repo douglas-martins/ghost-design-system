@@ -5,7 +5,7 @@ import Ajv from "ajv/dist/2020.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, basename } from "node:path";
 
-const dir = process.argv[2] ?? "components";
+const dir = "components";
 const schema = JSON.parse(
   readFileSync(new URL("../schema/component.schema.json", import.meta.url), "utf8"),
 );

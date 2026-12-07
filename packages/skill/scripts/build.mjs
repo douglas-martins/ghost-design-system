@@ -63,10 +63,12 @@ const names = [
     readdirSync(CSS_DIR)
       .filter((f) => f.endsWith(".css"))
       .flatMap((f) =>
-        [...readFileSync(join(CSS_DIR, f), "utf8").matchAll(/^\s*--([\w-]+):/gm)].map((m) => m[1]),
+        [...readFileSync(join(CSS_DIR, f), "utf8").matchAll(/^[ \t]*--([\w-]+):/gm)].map(
+          (m) => m[1],
+        ),
       ),
   ),
-].sort();
+].sort((a, b) => a.localeCompare(b));
 const shorthand = (n) => names.some((other) => other.startsWith(`${n}-font-`));
 const groups = Map.groupBy(names, (n) => n.split("-")[0]);
 const cell = (v, n) =>

@@ -30,9 +30,10 @@ const attrFor = (o) => `data-${kebab(o.replace(/^(is|has)(?=[A-Z])/, "")).replac
 const valuesOf = (o) => (o.values ?? []).map((v) => (typeof v === "string" ? v : v.value));
 const lookup = (obj, path) => path.split(".").reduce((n, k) => n?.[k], obj);
 const subsets = (arr) => arr.reduce((acc, x) => acc.concat(acc.map((s) => [...s, x])), [[]]);
-const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
-const px = (v) => parseFloat(v);
-const ms = (v) => (String(v).endsWith("ms") ? parseFloat(v) : parseFloat(v) * 1000);
+const rgb = (hex) =>
+  `rgb(${[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
+const px = (v) => Number.parseFloat(v);
+const ms = (v) => (String(v).endsWith("ms") ? Number.parseFloat(v) : Number.parseFloat(v) * 1000);
 const family = (v) => String(v).split(",")[0].replace(/["']/g, "").trim();
 const near = (a, b) => Math.abs(a - b) < 0.01;
 

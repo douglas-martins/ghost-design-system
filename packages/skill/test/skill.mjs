@@ -77,7 +77,7 @@ const listed = new Set(
 );
 for (const css of readdirSync(join(TOKENS, "dist/css"))) {
   const defined = new Set(
-    [...read(join(TOKENS, "dist/css", css)).matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]),
+    [...read(join(TOKENS, "dist/css", css)).matchAll(/^[ \t]*(--[\w-]+):/gm)].map((m) => m[1]),
   );
   for (const v of listed)
     check(defined.has(v), `token-variables.md: ${v} is not defined in ${css}`);

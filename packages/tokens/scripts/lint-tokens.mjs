@@ -8,6 +8,7 @@ import { greenProblem, BANNED_NAMES } from "./color-policy.mjs";
 const dir = "tokens";
 const errors = [];
 
+// Stryker disable next-line StringLiteral: without an encoding, JSON.parse reads the buffer the same.
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));
 const jsonFiles = (sub) =>
   readdirSync(join(dir, sub))
@@ -24,17 +25,8 @@ function* tokens(node, path = []) {
 }
 
 /** Alias paths (`{color.accent.default}`) anywhere in a token value. */
-const aliases = (value) => {
-  const text = JSON.stringify(value);
-  const found = [];
-  for (let start = text.indexOf("{"); start !== -1; start = text.indexOf("{", start + 1)) {
-    const end = text.indexOf("}", start);
-    if (end === -1) break;
-    const inner = text.slice(start + 1, end);
-    if (inner && !/[{"]/.test(inner)) found.push(inner);
-  }
-  return found;
-};
+const aliases = (value) =>
+  [...JSON.stringify(value).matchAll(/\{([^{}"]+)\}/g)].map(([, path]) => path);
 
 // Paths each tier may not reference. Brand-varying primitives stay behind the semantic tier.
 const BRAND_PRIMITIVES = /^(palette\.(primary|neutral)|font\.family\.(sans|display)|shape)\./;
@@ -62,7 +54,7 @@ function lintFile(file, tier) {
         errors.push(`${file}: "${id}" uses "${seg}": Ghost never uses green or its variants`);
     }
     // Color policy: no green-family values anywhere, in any tier.
-    for (const hex of JSON.stringify(value).match(/#[0-9a-fA-F]{6}\b/g) ?? []) {
+    for (const [hex] of JSON.stringify(value).matchAll(/#[0-9a-fA-F]{6}\b/g)) {
       const problem = greenProblem(hex);
       if (problem) errors.push(`${file}: "${id}" ${problem}`);
     }
@@ -89,10 +81,10 @@ function sameShape(sub, tier) {
   return files.length;
 }
 
-jsonFiles("foundation").forEach((f) => lintFile(f, "foundation"));
+jsonFiles("foundation").forEach((f) => lintFile(f));
 jsonFiles("semantic").forEach((f) => lintFile(f, "semantic"));
 jsonFiles("component").forEach((f) => lintFile(f, "component"));
-const brands = sameShape("brand", "brand");
+const brands = sameShape("brand");
 const modes = sameShape("mode", "mode");
 
 if (errors.length) {

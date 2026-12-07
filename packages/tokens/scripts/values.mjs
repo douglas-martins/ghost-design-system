@@ -36,7 +36,6 @@ export function toWeb(type, value) {
     case "color":
       return hex(value);
     case "dimension":
-      return `${value.value}${value.unit}`;
     case "duration":
       return `${value.value}${value.unit}`;
     case "fontFamily":

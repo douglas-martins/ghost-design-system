@@ -37,6 +37,7 @@ export function loadTokenTypes() {
   files.push(join(TOKENS_DIR, "mode", "light.tokens.json"));
 
   const raw = new Map();
+  // Stryker disable next-line StringLiteral: without an encoding, JSON.parse reads the buffer the same.
   for (const f of files) walk(JSON.parse(readFileSync(f, "utf8")), [], undefined, raw);
 
   const typeOf = (path, seen = new Set()) => {

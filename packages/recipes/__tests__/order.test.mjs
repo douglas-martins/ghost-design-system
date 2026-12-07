@@ -36,3 +36,9 @@ test("sortRules puts the weakest first and keeps file order for ties", () => {
     "pressed",
   ]);
 });
+
+test("a precedence of 0 still beats none", () => {
+  const r = (...precedence) => ({ conditions: 2, precedence });
+  expect(compareRank(r(70), r(70, 0))).toBeLessThan(0);
+  expect(compareRank(r(70, 0), r(70))).toBeGreaterThan(0);
+});

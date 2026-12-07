@@ -1,7 +1,6 @@
 // Turns a docs page into a skill reference: keeps text, tables and code examples, and leaves out
 // what only renders on the site (frontmatter, HTML blocks such as live demos and gallery links,
 // and the ::: container markers). Links between pages point to the reference files.
-// Ported from uimed-vue's src/skills.ts.
 
 /** HTML elements without a closing tag. */
 const VOID = new Set([

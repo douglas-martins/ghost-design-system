@@ -1,3 +1,6 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/typescript-node
+// Feature versions are pinned in devcontainer-lock.json.
 {
   "name": "Ghost design system",
   "image": "mcr.microsoft.com/devcontainers/typescript-node:4-24-trixie",
@@ -11,12 +14,20 @@
         "VoidZero.vite-plus-extension-pack",
         "streetsidesoftware.code-spell-checker",
         "ms-playwright.playwright",
-        "anthropic.claude-code"
-      ]
+        "anthropic.claude-code",
+        "SonarSource.sonarlint-vscode"
+      ],
+      "settings": {
+        "cSpell.language": "en",
+        "markdown.extension.preview.autoShowPreviewToSide": false
+      }
     }
   },
-  "postCreateCommand": {
-    "install": "vp install && vpx playwright-core install --with-deps chromium",
-    "setup": "vp env setup"
-  }
+
+  // Use 'postCreateCommand' to run commands after the container is created.
+  // One ordered command (the object form runs its commands in parallel):
+  // - CI=true: the repo and its node_modules are shared with the host, which installed from another
+  //   pnpm store, so pnpm reinstalls node_modules and needs no terminal to confirm it.
+  // - Chromium for the browser tests.
+  "postCreateCommand": "vp env setup && CI=true vp install && vpx playwright-core install --with-deps chromium"
 }

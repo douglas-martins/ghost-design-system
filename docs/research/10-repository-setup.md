@@ -70,6 +70,16 @@ Adapted from uimed-vue, which runs `@sonar/scan` in CI with `sonar-project.prope
 - Read-only SonarQube MCP for agents (decided 2026-12-07): Docker image `sonarsource/sonarqube-mcp`, pinned, `SONARQUBE_READ_ONLY=true`, toolsets `issues, quality-gates, rules, measures, security-hotspots`, token from the developer's `SONAR_TOKEN` environment variable. `code-reviewer` uses it; the public REST API is the fallback. Evaluation: useful but not essential, because the project is public and its API needs no token.
 - Later option: SonarSource's secretless GitHub Actions authentication (OIDC, `SonarSource/sonarqube-auth-action`) would remove the `SONAR_TOKEN` secret.
 
+## Devcontainer
+
+Aligned with uimed-vue's working devcontainer on 2026-12-07, after a crash left the cached VS Code server in the `vscode` Docker volume truncated (empty `product.json`; removing that folder fixed the connection):
+
+- Same image, features and `devcontainer-lock.json` as uimed-vue (helpers4 `vite-plus` 1.0.7, `github-cli` 1.1.2). A fresh lock had resolved newer feature versions.
+- pnpm's store stays inside the repo (`.pnpm-store/`, ignored by git), as in uimed-vue.
+- Differences kept, each tested with the Dev Containers CLI: one ordered `postCreateCommand` (the object form runs in parallel); `CI=true vp install`, because the repo's `node_modules` is shared with the host, which installed from another pnpm store, and pnpm refuses to reinstall without a terminal; Chromium for the browser tests; SonarLint instead of the Vue and Portuguese extensions.
+- In the container, `vp run --filter "./packages/*" test` (what CI runs) passes. The gallery test fails there, as on any machine other than the one that made the baselines; when it fails inside `vp run -r test`, Vite+ stops the other running tasks, which shows as exit code 137 in the behaviors browser test.
+- Switching between host and container reinstalls `node_modules` (on the host: `vp install`, confirming the reinstall).
+
 ## Docs site
 
 `docs/scripts/generate.mjs` writes, from the built packages and with no per-component code:

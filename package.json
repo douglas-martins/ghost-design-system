@@ -37,7 +37,13 @@
       [
         "@semantic-release/commit-analyzer",
         {
-          "preset": "conventionalcommits"
+          "preset": "conventionalcommits",
+          "releaseRules": [
+            {
+              "scope": "root",
+              "release": false
+            }
+          ]
         }
       ],
       [

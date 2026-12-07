@@ -1,4 +1,4 @@
-import { cssVar, isTokenRef, nativeMap, refPath, toCss } from "../scripts/props.mjs";
+import { PROPS, cssVar, isTokenRef, nativeMap, refPath, toCss } from "../scripts/props.mjs";
 
 test("recognises token references", () => {
   expect(isTokenRef("{a.b-c}")).toBe(true);
@@ -32,4 +32,28 @@ test("maps properties to React Native and leaves platform ones out", () => {
   expect(map.justifyContent.keyword.between).toEqual({ justifyContent: "space-between" });
   expect(map.width.keyword.fill).toEqual({ alignSelf: "stretch" });
   expect(map.ringColor).toBeUndefined();
+});
+
+test("a token reference is the whole value", () => {
+  expect(isTokenRef("x{a}")).toBe(false);
+  expect(isTokenRef("{a}x")).toBe(false);
+  expect(isTokenRef(["{a}"])).toBe(false);
+});
+
+// The vocabulary is what recipes can say and what apps receive: any change to it must be on purpose.
+test("every property and keyword maps to the same CSS", () => {
+  const css = Object.fromEntries(
+    Object.entries(PROPS).map(([prop, def]) => [
+      prop,
+      def.keywords
+        ? Object.fromEntries(Object.keys(def.keywords).map((k) => [k, toCss(prop, k)]))
+        : toCss(prop, "{a.b}"),
+    ]),
+  );
+  expect(css).toMatchSnapshot();
+});
+
+test("every property takes the same token type and maps to the same React Native", () => {
+  expect(Object.fromEntries(Object.entries(PROPS).map(([p, d]) => [p, d.token]))).toMatchSnapshot();
+  expect(nativeMap()).toMatchSnapshot();
 });

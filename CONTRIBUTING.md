@@ -10,7 +10,10 @@
    vp check
    vp run -r test
    vp run --filter @ghost-ds/docs build
+   vp run test:mutations
    ```
+
+   A surviving mutant fails the pull request: see [Mutation tests](AGENTS.md#mutation-tests).
 
 6. Visual changes: review the gallery (`vp run --filter @ghost-ds/gallery serve`), then update baselines with `vp run test:update` in `tools/gallery` and say so in the pull request.
 

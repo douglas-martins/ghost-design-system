@@ -26,7 +26,7 @@ Adopted, adapted to a multi-package, framework-neutral repo:
 
 Left out:
 
-- **Stryker mutation testing.** Ghost's tests are generated-exhaustive (equivalence, invariants, Chrome comparison), not unit tests over hand-written code. Revisit if hand-written runtime code grows. SonarQube Cloud was adopted later: see [Static analysis](#static-analysis-sonarqube-cloud).
+- **Stryker mutation testing and SonarQube Cloud.** Left out at first; both added later, see [Mutation tests](#mutation-tests-issue-41) and [Static analysis](#static-analysis-sonarqube-cloud).
 - **Vitest and coverage.** Left out at first; added later, see [Tests and coverage](#tests-and-coverage-issue-3).
 - **Everything Vue-specific** (SFC components, `vue-tsc`, component demos in `.vue`, plugin install pattern, Vue Test Utils). Saved in Claude's memory (`uimed-vue-vue-patterns`) for a possible future Vue adapter package, which would live outside the neutral packages.
 
@@ -79,6 +79,21 @@ Decided 2026-12-07: 100% coverage of the hand-written code, and every test insid
 - The generators and validators run on import, so the tests import them against a virtual file system (`__tests__/support/virtual-fs.mjs`) instead of changing them to export functions.
 - The checks on built output (equivalence, behavior model, Chrome comparison, native flow, skill, visual) stay plain Node scripts, moved from `test/` to `__tests__/`.
 - Root `devDependencies` also name `vite` (the Vite+ build): without it, pnpm installs the real `vite` as a peer of `@vitest/coverage-v8`, despite the override.
+
+## Mutation tests ([issue #41](https://github.com/douglas-martins/ghost-design-system/issues/41))
+
+Decided 2026-12-07: Stryker is a quality gate, and a pull request fails when any mutant survives (`high`, `low` and `break` at 100). This reverses the first decision. It was made when Ghost's tests were only the generated-exhaustive ones; since issue #3 the hand-written code has unit tests, and 100% coverage only shows that lines run, not that a test would notice them changing. Writing the tests to this gate found real defects: a demo markup indenter that could glue lines together, and a gallery server that served sibling folders of `dist`.
+
+- Mutated: what coverage measures. Package scripts and runtimes, the Terrazzo config, the gallery scripts (`serve.mjs` included), the docs generator, VitePress config and theme.
+- Left out: `vite.config.ts` files (task wiring), tests and generated output.
+- Runner: `@stryker-mutator/vitest-runner`, which runs only the tests that cover each mutant. The browser suites and gallery screenshots are not part of the run; unit tests cover the same code.
+- `inPlace`, because Stryker's sandbox copy resolves workspace packages outside the copy. Tests stub `process.cwd()` instead of `process.chdir()`, which worker threads lack. The virtual file system refuses the writes, copies and removals Node would refuse, so mutated options can't pass unnoticed.
+- A mutant no test can see is removed by simplifying the code when possible; otherwise one `Stryker disable next-line <Mutator>: <reason>`. Most are the `"utf8"` argument before `JSON.parse`.
+- Snapshots of made-up components pin generated text and data.
+- CI: last step of "Check and test", already required by the ruleset, so the ruleset is unchanged. The HTML report is uploaded when it fails. Not in CD: `main` only takes commits that passed it.
+- No incremental mode: Stryker tracks changes to source and test files, not to snapshots, fixtures or test helpers, so it could reuse stale results.
+- Cost: about 3,400 mutants. 3 minutes with 11 workers; 5 minutes with 3 workers, what a 4-core runner gets, measured on the same 12-core machine, so CI is likely slower.
+- The tests must pass on a fresh checkout, where no build folder exists: a test that expects output to be removed creates a stale file first.
 
 ## Devcontainer
 

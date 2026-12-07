@@ -98,14 +98,8 @@ function pretty(html) {
   for (const token of html.split(/(<\/?[a-z][^>]*>)/).filter(Boolean)) {
     if (token.startsWith("</")) depth--;
     const prev = out.at(-1);
-    // Keep `<tag>text</tag>` on one line.
-    if (
-      token.startsWith("</") &&
-      prev &&
-      !prev.trim().startsWith("<") &&
-      out.at(-2)?.trim().startsWith("<") &&
-      !out.at(-2).trim().startsWith("</")
-    ) {
+    // Keep `<tag>text</tag>` on one line. A closing tag always follows something, and a tag precedes any text.
+    if (token.startsWith("</") && !prev.trim().startsWith("<") && !out.at(-2).includes("</")) {
       out.pop();
       out[out.length - 1] += prev.trim() + token;
       continue;
@@ -167,8 +161,9 @@ function usage(spec) {
   return lines.join("\n");
 }
 
-rmSync(join(DOCS, "components"), { recursive: true, force: true });
-mkdirSync(join(DOCS, "components"), { recursive: true });
+const PAGES = join(DOCS, "components");
+rmSync(PAGES, { recursive: true, force: true });
+mkdirSync(PAGES);
 
 for (const spec of specs) {
   const n = spec.name;
@@ -207,7 +202,7 @@ for (const spec of specs) {
       section(read(join(BEHAVIORS, "dist/docs", `${n}.behavior.md`))),
       "",
     );
-  writeFileSync(join(DOCS, "components", `${n}.md`), page.join("\n") + "\n");
+  writeFileSync(join(PAGES, `${n}.md`), page.join("\n") + "\n");
 }
 
 const rows = specs.map(
@@ -215,7 +210,7 @@ const rows = specs.map(
     `| [${s.displayName ?? s.name}](./${s.name}) | ${s.tier} | ${s.status} | ${recipes.has(s.name) ? "yes" : "not yet"} | ${behaviors.has(s.name) ? "yes" : "not yet"} |`,
 );
 writeFileSync(
-  join(DOCS, "components", "index.md"),
+  join(PAGES, "index.md"),
   [
     "# Components",
     "",
@@ -239,10 +234,11 @@ writeFileSync(
   ].join("\n"),
 );
 
-rmSync(join(DOCS, "public/gallery"), { recursive: true, force: true });
+const SITE_GALLERY = join(DOCS, "public/gallery");
+rmSync(SITE_GALLERY, { recursive: true, force: true });
 if (existsSync(join(GALLERY, "dist")))
-  cpSync(join(GALLERY, "dist"), join(DOCS, "public/gallery"), { recursive: true });
+  cpSync(join(GALLERY, "dist"), SITE_GALLERY, { recursive: true });
 
 console.log(
-  `Docs: ${specs.length} component page(s), ${recipes.size} recipe(s), ${behaviors.size} behavior(s), gallery ${existsSync(join(DOCS, "public/gallery")) ? "copied" : "missing"}`,
+  `Docs: ${specs.length} component page(s), ${recipes.size} recipe(s), ${behaviors.size} behavior(s), gallery ${existsSync(SITE_GALLERY) ? "copied" : "missing"}`,
 );

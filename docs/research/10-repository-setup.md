@@ -26,7 +26,7 @@ Adopted, adapted to a multi-package, framework-neutral repo:
 
 Left out:
 
-- **SonarCloud and Stryker mutation testing.** Ghost's tests are generated-exhaustive (equivalence, invariants, Chrome comparison), not unit tests over hand-written code. Revisit if hand-written runtime code grows.
+- **Stryker mutation testing.** Ghost's tests are generated-exhaustive (equivalence, invariants, Chrome comparison), not unit tests over hand-written code. Revisit if hand-written runtime code grows. SonarQube Cloud was adopted later: see [Static analysis](#static-analysis-sonarqube-cloud).
 - **Vitest and coverage.** The suites are plain Node scripts today. Moving them to Vitest (bundled with Vite+) is an open item, not a blocker.
 - **Everything Vue-specific** (SFC components, `vue-tsc`, component demos in `.vue`, plugin install pattern, Vue Test Utils). Saved in Claude's memory (`uimed-vue-vue-patterns`) for a possible future Vue adapter package, which would live outside the neutral packages.
 

@@ -16,13 +16,13 @@ export default defineConfig({
       // Exhaustive invariants (no DOM globals), behavior → recipe → tokens, then real Chrome.
       test: {
         command:
-          "node test/model.mjs && node test/native-flow.mjs && node --no-warnings test/browser.mjs",
+          "node __tests__/model.mjs && node __tests__/native-flow.mjs && node --no-warnings __tests__/browser.mjs",
         dependsOn: ["build", "@ghost-ds/recipes#build"],
         // Tasks run in a clean environment: CHROME_PATH must be listed to reach the browser test.
         cache: { env: ["CHROME_PATH"] },
       },
       // Recorded experiment: Zag.js machines without a DOM. Not part of the build.
-      zag: { command: "node test/zag-no-dom.mjs", cache: false },
+      zag: { command: "node __tests__/zag-no-dom.mjs", cache: false },
     },
   },
   pack: {

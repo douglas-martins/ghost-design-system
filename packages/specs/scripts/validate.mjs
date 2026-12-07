@@ -25,7 +25,7 @@ const CANONICAL = {
   open: { trigger: "prop" },
 };
 
-const valuesOf = (opt) => (opt.values ?? []).map((v) => (typeof v === "string" ? v : v.value));
+const valuesOf = (opt) => opt.values.map((v) => (typeof v === "string" ? v : v.value));
 const camel = (kebab) => kebab.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 const propOptionFor = (state) => "is" + camel(state)[0].toUpperCase() + camel(state).slice(1);
 

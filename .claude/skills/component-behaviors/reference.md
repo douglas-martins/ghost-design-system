@@ -1,6 +1,6 @@
 # Behavior reference (format 0.1)
 
-Source of truth is the code; update this file when it changes: `packages/behaviors/scripts/inputs.mjs`, `runtime.ts`, `validate.mjs`, `test/model.mjs`.
+Source of truth is the code; update this file when it changes: `packages/behaviors/scripts/inputs.mjs`, `runtime.ts`, `validate.mjs`, `__tests__/model.mjs`.
 
 ## Fields
 
@@ -69,8 +69,8 @@ For every reachable state × option combination × input, an invariant applies w
 
 ## Tests
 
-- `test/model.mjs`: also fails on unreachable region states, transitions that never run, a mutated input state, and any read of a DOM global.
-- `test/browser.mjs`: Button in Chrome; compares interaction states with `:hover`, `:active`, `:focus-visible` and press emits with `click` events, after every step. Scripted scenarios catch what random sequences miss.
-- `test/native-flow.mjs`: behavior → interaction states → recipe native styles → token values.
+- `__tests__/model.mjs`: also fails on unreachable region states, transitions that never run, a mutated input state, and any read of a DOM global.
+- `__tests__/browser.mjs`: Button in Chrome; compares interaction states with `:hover`, `:active`, `:focus-visible` and press emits with `click` events, after every step. Scripted scenarios catch what random sequences miss.
+- `__tests__/native-flow.mjs`: behavior → interaction states → recipe native styles → token values.
 
 Chrome facts encoded in Button: a key press on a mouse-focused button turns on focus-visible; keyboard focus keeps the ring during a mouse press; Space shows pressed and clicks on release; Enter clicks on key down; a press dragged out and released does not click.

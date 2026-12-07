@@ -3,7 +3,7 @@ paths:
   - "**/*.behavior.json"
   - "**/behavior.schema.json"
   - "**/behaviors/scripts/*"
-  - "**/behaviors/test/*"
+  - "**/behaviors/__tests__/*"
 ---
 
 # Component behavior rules
@@ -17,5 +17,5 @@ Format and reasoning: `docs/research/09-behavior-format.md` (decision D5 in file
 - Every spec behavior rule and keyboard key is covered by an invariant, or listed in `notModeled` with the reason it needs platform code (focus moves, focus trap, inert background, labels). Never drop a rule silently (BV-07).
 - `exposes` lists exactly the spec's interaction states; the recipe reads them on platforms without CSS pseudo-classes.
 - Controlled components never change their own value or open state; they emit a request (`openChange`) and the owner decides.
-- Do not add Zag.js or any other behavior library as a Ghost dependency. `test/zag-no-dom.mjs` is a recorded experiment only.
+- Do not add Zag.js or any other behavior library as a Ghost dependency. `__tests__/zag-no-dom.mjs` is a recorded experiment only.
 - Never edit `dist/`. After any change run `vp run test` in `packages/behaviors/` (it builds first) (validate, generate, model test, native flow, Chrome comparison) and report the check and step counts. A failing check is fixed in the behavior, spec or runtime, never by loosening an invariant or a test.

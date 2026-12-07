@@ -9,7 +9,7 @@ updates:
       include: scope
     groups:
       vite-plus:
-        patterns: ["vite-plus", "vitepress"]
+        patterns: ["vite-plus", "vitepress", "vite", "@vitest/coverage-v8"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -18,7 +18,7 @@ Behavior package: `packages/behaviors/`.
 - Validator (schema plus BV-01 to BV-09): `scripts/validate.mjs`
 - Generator: `scripts/generate.mjs` → `dist/runtime.ts`, `dist/<c>.behavior.ts`, `dist/docs/<c>.behavior.md`
 - Runtime source: `scripts/runtime.ts`
-- Tests: `test/model.mjs` (exhaustive invariants, no DOM globals), `test/browser.mjs` (Button vs real Chrome), `test/native-flow.mjs` (behavior → recipe → tokens)
+- Tests: `__tests__/model.mjs` (exhaustive invariants, no DOM globals), `__tests__/browser.mjs` (Button vs real Chrome), `__tests__/native-flow.mjs` (behavior → recipe → tokens)
 
 Inputs from other packages: specs in `packages/specs/components/`; for the native flow test, the built token and recipe packages.
 
@@ -42,7 +42,7 @@ Reference (format fields, inputs, runtime API, BV rules, invariant semantics): [
 4. Map each spec interaction state in `exposes`.
 5. Add an invariant for each spec rule and keyboard key, or a `notModeled` entry. The validator lists what is missing (BV-07).
 6. Controlled components (value or open state owned by the app): emit a request event, never change the option.
-7. If the component is pressable on the web, add scripted scenarios to `test/browser.mjs` (it covers Button today; generalize the harness when a second component needs it).
+7. If the component is pressable on the web, add scripted scenarios to `__tests__/browser.mjs` (it covers Button today; generalize the harness when a second component needs it).
 
 ### Cover a new spec rule
 
@@ -60,7 +60,7 @@ Only when no existing input fits.
 
 1. Add it to `INPUTS` in `scripts/inputs.mjs` with finite payload values (or `'anatomy'` for a part), `web` and `native` bindings.
 2. Allow it in nothing else: the schema accepts any upper-case name, the validator checks the vocabulary.
-3. Map the DOM event in the harness of `test/browser.mjs` and add scripted scenarios.
+3. Map the DOM event in the harness of `__tests__/browser.mjs` and add scripted scenarios.
 4. Update the input table in `reference.md` and file 09.
 
 ### Time-based behavior (long press, delays, auto-dismiss)

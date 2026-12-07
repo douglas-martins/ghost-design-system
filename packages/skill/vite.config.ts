@@ -9,7 +9,7 @@ export default defineConfig({
         command: "node scripts/build.mjs",
         dependsOn: ["@ghost-ds/docs#generate"],
       },
-      test: { command: "node test/skill.mjs", dependsOn: ["build"] },
+      test: { command: "node __tests__/skill.mjs", dependsOn: ["build"] },
     },
   },
 });

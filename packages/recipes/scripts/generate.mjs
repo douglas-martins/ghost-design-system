@@ -26,7 +26,7 @@ writeFileSync(
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 const attrFor = (option) =>
   `data-${kebab(option.replace(/^(is|has)(?=[A-Z])/, "")).replace(/^-/, "")}`;
-const valuesOf = (opt) => (opt.values ?? []).map((v) => (typeof v === "string" ? v : v.value));
+const valuesOf = (opt) => opt.values.map((v) => (typeof v === "string" ? v : v.value));
 
 for (const file of readdirSync("recipes").filter((f) => f.endsWith(".recipe.json"))) {
   const recipe = JSON.parse(readFileSync(join("recipes", file), "utf8"));

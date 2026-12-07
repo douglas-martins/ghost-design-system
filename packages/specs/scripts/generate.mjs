@@ -10,14 +10,12 @@ mkdirSync(`${out}/types`, { recursive: true });
 mkdirSync(`${out}/docs`, { recursive: true });
 
 const pascal = (s) => s.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase());
-const valuesOf = (opt) => (opt.values ?? []).map((v) => (typeof v === "string" ? { value: v } : v));
+const valuesOf = (opt) => opt.values.map((v) => (typeof v === "string" ? { value: v } : v));
 const cond = (c) =>
-  !c
-    ? ""
-    : [
-        ...Object.entries(c.options ?? {}).map(([k, v]) => `${k} is ${v}`),
-        ...(c.states ?? []).map((s) => `${s}`),
-      ].join(" and ");
+  [
+    ...Object.entries(c.options ?? {}).map(([k, v]) => `${k} is ${v}`),
+    ...(c.states ?? []).map((s) => `${s}`),
+  ].join(" and ");
 const cell = (s) => String(s ?? "").replace(/\|/g, "\\|");
 
 function types(spec) {

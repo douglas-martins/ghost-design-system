@@ -13,7 +13,7 @@ Gallery package: `tools/gallery/`.
 - `scripts/build.mjs`: builds `dist/` from specs, recipe preview CSS and token CSS. No component list: every spec appears.
 - `fixtures/<component>.json`: optional hints (slot text, matrix row axis, hidden options).
 - `scripts/serve.mjs`: static server on `http://localhost:4173` (127.0.0.1 only).
-- `test/visual.mjs`: screenshots each light/dark section, compares with `baselines/`, checks that every case in `cases.json` is rendered.
+- `__tests__/visual.mjs`: screenshots each light/dark section, compares with `baselines/`, checks that every case in `cases.json` is rendered.
 - `dist/cases.json`: every case with its id, page, brand, mode, options and states. Read it to find a case instead of guessing.
 - `.mcp.json` (project root): the `playwright` MCP server, headless Chrome, allowed only on localhost:4173.
 

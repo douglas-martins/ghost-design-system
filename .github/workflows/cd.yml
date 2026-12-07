@@ -34,6 +34,9 @@ jobs:
       - name: Build packages
         run: vp run --filter "./packages/*" build
 
+      - name: Unit tests and coverage
+        run: vp run test
+
       # SonarQube Cloud: analyzes the branch (the baseline pull requests compare against) and stops
       # the release when the quality gate fails.
       - name: Static analysis

@@ -1,0 +1,261 @@
+import { rmSync } from "node:fs";
+import { join } from "node:path";
+import { editJson, pathFrom, runScript, writeJson } from "../../../__tests__/support/script.mjs";
+
+const PACKAGE = pathFrom(import.meta.url, "../");
+const COMPONENTS = join(PACKAGE, "components");
+
+const validate = () => runScript(() => import("../scripts/validate.mjs"), { cwd: PACKAGE });
+
+/** The smallest valid spec; tests break one thing at a time. */
+const spec = (changes = {}) => ({
+  name: "thing",
+  displayName: "Thing",
+  description: "A thing.",
+  category: "actions",
+  tier: "full",
+  specVersion: "0.1",
+  status: "draft",
+  anatomy: [{ name: "container", description: "Surface." }],
+  accessibility: {
+    role: "button",
+    accessibleName: { required: true, from: ["label"] },
+    keyboard: [],
+  },
+  ...changes,
+});
+
+async function validateOnly(data, file = "thing.spec.json") {
+  rmSync(COMPONENTS, { recursive: true });
+  writeJson(join(COMPONENTS, file), data);
+  return validate();
+}
+
+const option = (type, extra) => ({ type, description: "An option.", ...extra });
+
+test("the real specs are valid", async () => {
+  const { code, output } = await validate();
+  expect(code).toBe(0);
+  expect(output).toMatch(/All \d+ spec\(s\) valid/);
+});
+
+test("a minimal spec is valid", async () => {
+  expect((await validateOnly(spec())).code).toBe(0);
+});
+
+test("schema errors stop the other checks", async () => {
+  const { code, output } = await validateOnly({ name: "thing" });
+  expect(code).toBe(1);
+  expect(output).toContain("FAIL thing.spec.json");
+  expect(output).toContain("schema / must have required property");
+});
+
+test("schema errors name the failing path", async () => {
+  const { output } = await validateOnly(spec({ tier: "other" }));
+  expect(output).toContain("schema /tier");
+});
+
+test.each([
+  ["GS-01 file must be named thing.spec.json", spec(), "other.spec.json"],
+  [
+    'GS-02 boolean option "open" must start with is or has',
+    spec({ options: { open: option("boolean", { default: false }) } }),
+  ],
+  [
+    'GS-03 "size" default "xl" is not one of its values',
+    spec({ options: { size: option("enum", { values: ["sm", "md"], default: "xl" }) } }),
+  ],
+  [
+    'GS-03 "isOn" default must be true or false',
+    spec({ options: { isOn: option("boolean", { default: "yes" }) } }),
+  ],
+  ['GS-03 optional option "text" needs a default', spec({ options: { text: option("string") } })],
+  [
+    "GS-05 anatomy part names must be unique",
+    spec({
+      anatomy: [
+        { name: "container", description: "a" },
+        { name: "container", description: "b" },
+      ],
+    }),
+  ],
+  [
+    'GS-05 part "container" cannot be required and conditional',
+    spec({
+      options: { isOn: option("boolean", { default: false }) },
+      anatomy: [
+        {
+          name: "container",
+          description: "a",
+          required: true,
+          presentWhen: { options: { isOn: true } },
+        },
+      ],
+    }),
+  ],
+  [
+    'GS-05 part "container" renders unknown slot "nope"',
+    spec({ anatomy: [{ name: "container", description: "a", slot: "nope" }] }),
+  ],
+  [
+    'GS-05 part "container" contains unknown part "nope"',
+    spec({ anatomy: [{ name: "container", description: "a", contains: ["nope"] }] }),
+  ],
+  [
+    'GS-05 part "label" has two parents: "container" and "icon"',
+    spec({
+      anatomy: [
+        { name: "container", description: "a", contains: ["label"] },
+        { name: "icon", description: "b", contains: ["label"] },
+        { name: "label", description: "c" },
+      ],
+    }),
+  ],
+  [
+    'GS-06 slot "label" is not rendered by any part',
+    spec({ slots: [{ name: "label", accepts: "text", description: "Label." }] }),
+  ],
+  [
+    'GS-07 state "hover" must have trigger "interaction"',
+    spec({
+      options: { isHover: option("boolean", { default: false }) },
+      states: [{ name: "hover", trigger: "prop" }],
+    }),
+  ],
+  [
+    'GS-07 state "hover" must have precedence 50',
+    spec({ states: [{ name: "hover", trigger: "interaction", precedence: 1 }] }),
+  ],
+  [
+    'GS-07 custom state "glowing" needs a description',
+    spec({ states: [{ name: "glowing", trigger: "interaction", precedence: 10 }] }),
+  ],
+  [
+    'GS-07 interaction state "glowing" needs a precedence',
+    spec({ states: [{ name: "glowing", trigger: "interaction", description: "Glows." }] }),
+  ],
+  [
+    'GS-07 prop state "read-only" needs a boolean option "isReadOnly"',
+    spec({ states: [{ name: "read-only", trigger: "prop" }] }),
+  ],
+  [
+    'GS-08 role list needs exactly one entry without "when"',
+    spec({
+      accessibility: {
+        role: [{ role: "button" }, { role: "link" }],
+        accessibleName: { required: true, from: ["label"] },
+        keyboard: [],
+      },
+    }),
+  ],
+  [
+    "GS-08 a focus trap needs restoreTo",
+    spec({
+      accessibility: {
+        role: "dialog",
+        accessibleName: { required: true, from: ["title"] },
+        keyboard: [],
+        focus: { trap: true },
+      },
+    }),
+  ],
+  [
+    "GS-09 behavior rule ids must be unique",
+    spec({
+      behavior: {
+        rules: [
+          { id: "THG-01", text: "a" },
+          { id: "THG-01", text: "b" },
+        ],
+      },
+    }),
+  ],
+  [
+    "GS-09 behavior rule ids must share one prefix",
+    spec({
+      behavior: {
+        rules: [
+          { id: "THG-01", text: "a" },
+          { id: "OTH-02", text: "b" },
+        ],
+      },
+    }),
+  ],
+])("reports %s", async (message, data, file) => {
+  const { code, output } = await validateOnly(data, file);
+  expect(output).toContain(message);
+  expect(code).toBe(1);
+});
+
+test("GS-04 checks every kind of condition", async () => {
+  const when = (options, states) => ({
+    ...(options ? { options } : {}),
+    ...(states ? { states } : {}),
+  });
+  const { output } = await validateOnly(
+    spec({
+      options: {
+        size: option("enum", { values: ["sm", "md"], default: "sm" }),
+        isOn: option("boolean", { default: false }),
+        text: option("string", { default: "" }),
+      },
+      anatomy: [
+        { name: "container", description: "a", presentWhen: when({ nope: true }) },
+        { name: "icon", description: "b", presentWhen: when({ size: "xl" }, ["nope"]) },
+      ],
+      accessibility: {
+        role: [{ role: "button" }, { role: "link", when: when({ isOn: "yes" }) }],
+        accessibleName: { required: false, from: ["label"] },
+        keyboard: [{ key: "Enter", action: "Go.", when: when({ text: "any", isOn: true }) }],
+        attributes: [{ name: "aria-busy", value: "true", when: when(undefined, ["gone"]) }],
+      },
+    }),
+  );
+  expect(output).toContain('GS-04 part "container": unknown option "nope"');
+  expect(output).toContain('GS-04 part "icon": "xl" is not a value of "size"');
+  expect(output).toContain('GS-04 part "icon": unknown state "nope"');
+  expect(output).toContain('GS-04 role "link": "isOn" must be compared to true or false');
+  expect(output).toContain('GS-04 attribute "aria-busy": unknown state "gone"');
+  expect(output).not.toContain('key "Enter"');
+});
+
+test("components without a spec are warnings, not errors", async () => {
+  const withWarnings = (parts) =>
+    spec({
+      slots: [{ name: "actions", accepts: "component", component: "ghost-part", description: "a" }],
+      anatomy: [{ name: "container", description: "a", slot: "actions" }, ...parts],
+    });
+  const one = await validateOnly(
+    spec({ anatomy: [{ name: "container", description: "a", component: "missing" }] }),
+  );
+  expect(one.code).toBe(0);
+  expect(one.output).toContain("(1 warning)");
+  const two = await validateOnly(
+    withWarnings([{ name: "close", description: "b", component: "missing" }]),
+  );
+  expect(two.code).toBe(0);
+  expect(two.output).toContain("(2 warnings)");
+  expect(two.output).toContain('GS-06 slot "actions" accepts component "ghost-part"');
+});
+
+test("accepts custom and prop states that follow the rules", async () => {
+  const { code } = await validateOnly(
+    spec({
+      options: {
+        isDisabled: option("boolean", { default: false }),
+        label: option("string", { required: true }),
+        count: option("number", { default: 1 }),
+      },
+      states: [
+        { name: "disabled", trigger: "prop" },
+        { name: "glowing", trigger: "interaction", precedence: 10, description: "Glows." },
+      ],
+    }),
+  );
+  expect(code).toBe(0);
+});
+
+test("a real spec broken in one place fails", async () => {
+  editJson(join(COMPONENTS, "button.spec.json"), (s) => (s.states[0].precedence = 1));
+  expect((await validate()).code).toBe(1);
+});

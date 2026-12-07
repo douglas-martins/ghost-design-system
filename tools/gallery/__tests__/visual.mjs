@@ -1,7 +1,7 @@
 // Visual regression for the gallery. Screenshots every [data-section] of every page and compares
 // it with baselines/ using pixelmatch. Also checks that each page renders every case in cases.json.
-//   node test/visual.mjs            compare (missing baselines are created and reported)
-//   node test/visual.mjs --update   rewrite all baselines (after an intended visual change)
+//   node __tests__/visual.mjs            compare (missing baselines are created and reported)
+//   node __tests__/visual.mjs --update   rewrite all baselines (after an intended visual change)
 // Chrome path: CHROME_PATH env, default /usr/sbin/google-chrome-stable.
 import { chromium } from "playwright-core";
 import pixelmatch from "pixelmatch";
@@ -91,6 +91,8 @@ console.log(
 );
 if (problems.length) {
   console.error(problems.map((x) => `FAIL ${x}`).join("\n"));
-  console.error("Intended change? Review dist/screens and run `node test/visual.mjs --update`.");
+  console.error(
+    "Intended change? Review dist/screens and run `node __tests__/visual.mjs --update`.",
+  );
   process.exit(1);
 }

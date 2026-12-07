@@ -19,7 +19,7 @@ Recipe package: `packages/recipes/`.
 - Validator (schema plus RC-01 to RC-09): `scripts/validate.mjs`
 - Generator: `scripts/generate.mjs` → `dist/css/<c>.css`, `dist/css/<c>.preview.css`, `dist/native/<c>.ts`
 - Native runtime: `scripts/runtime.ts` (copied to `dist/native/`)
-- Equivalence test: `test/equivalence.mjs` (has its own independent `NATIVE_KEYS` table)
+- Equivalence test: `__tests__/equivalence.mjs` (has its own independent `NATIVE_KEYS` table)
 
 Inputs from other packages:
 
@@ -68,7 +68,7 @@ Reference tables (vocabulary, rule strength, CSS contract, native API, RC rules)
 Only when a look cannot be expressed with the existing properties.
 
 1. Add it to `PROPS` in `scripts/props.mjs`: token type or keywords, CSS properties, React Native keys (or `native: null` with a comment saying which platform code handles it).
-2. Add the same native keys to `NATIVE_KEYS` in `test/equivalence.mjs`. This table is written by hand on purpose: it catches a wrong generated mapping.
+2. Add the same native keys to `NATIVE_KEYS` in `__tests__/equivalence.mjs`. This table is written by hand on purpose: it catches a wrong generated mapping.
 3. Allow it in `schema/recipe.schema.json`.
 4. Add it to the vocabulary table in `reference.md` and to `docs/research/07-recipe-format.md`.
 5. Build and confirm the check count grew.

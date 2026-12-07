@@ -107,7 +107,7 @@ Deliver in this order, each step with its own build passing:
 - `main` is protected by the "Protect main" ruleset, with no bypass: every change reaches it through a pull request whose CI job ("Check and test", which includes the SonarQube Cloud quality gate) passes on a branch up to date with `main`, with every review thread resolved. No direct pushes, force pushes or deletion.
 - Pull requests merge by rebase only, so `main` keeps a linear history of the branch's own commits, each already checked by commitlint (semantic-release reads them). Merged branches are deleted automatically.
 - [Conventional Commits](https://www.conventionalcommits.org/), enforced by commitlint in the `commit-msg` hook and in CI. Scopes: `tokens`, `specs`, `recipes`, `behaviors`, `skill`, `gallery`, `docs`, `root`.
-- Releases are automated by semantic-release: all `@ghost-ds/*` packages share one version. Don't hand-edit versions or changelogs.
+- Releases are automated by semantic-release: all `@ghost-ds/*` packages share one version. Commits with the `root` scope never release, whatever their type, so don't use it for a change apps receive. Don't hand-edit versions or changelogs.
 
 ## Claude Code
 

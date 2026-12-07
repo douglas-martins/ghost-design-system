@@ -34,7 +34,7 @@ Never use `--no-verify`, `--amend` after a failed hook, `--force` pushes, `git a
 
 ## 2. Draft
 
-- **Commits**: list the commits already in `origin/<target>..HEAD` (they're part of the pull request), then group the changed files into new commits with Conventional Commits messages in English, with a scope from `AGENTS.md`, and say which release each type triggers (`fix` patch, `feat` minor, `chore`, `docs`, `ci` and `test` none). Pull requests merge by rebase, so every commit lands on the target as it is: each one must make sense on its own. Group by file: when one file mixes unrelated changes, put it in the commit that fits best and mention the other change in the commit body (no interactive `git add -p`). Use `!` and `BREAKING CHANGE:` only when the user explicitly confirms it.
+- **Commits**: list the commits already in `origin/<target>..HEAD` (they're part of the pull request), then group the changed files into new commits with Conventional Commits messages in English, with a scope from `AGENTS.md`, and say which release each type triggers (`fix` patch, `feat` minor, `chore`, `docs`, `ci` and `test` none, and nothing with the `root` scope). Pull requests merge by rebase, so every commit lands on the target as it is: each one must make sense on its own. Group by file: when one file mixes unrelated changes, put it in the commit that fits best and mention the other change in the commit body (no interactive `git add -p`). Use `!` and `BREAKING CHANGE:` only when the user explicitly confirms it.
 - **Title**: the message of the commit that best sums up the pull request.
 - **Description**, in English, from `.github/PULL_REQUEST_TEMPLATE.md`:
   - "What and why": what the pull request does and why, with one `Closes #<number>` per resolved issue;

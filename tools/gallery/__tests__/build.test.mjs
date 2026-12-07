@@ -58,6 +58,10 @@ test("builds a page per brand and styled component, with every case", async () =
   expect(read("index.html")).toContain("no recipe yet");
   expect(existsSync(join(OUT, "css/thing.preview.css"))).toBe(true);
   expect(existsSync(join(OUT, "tokens/nova.css"))).toBe(true);
+  expect(read("ghost/thing.html")).toMatchSnapshot("page");
+  expect(read("index.html")).toMatchSnapshot("index");
+  expect(read("gallery.css")).toMatchSnapshot("page chrome");
+  expect(cases).toMatchSnapshot("cases");
 });
 
 test("uses the fixture's row axis, or one default row without an enum", async () => {
@@ -75,4 +79,29 @@ test("uses the fixture's row axis, or one default row without an enum", async ()
 test("asks for the packages to be built first", async () => {
   rmSync(RECIPE_CSS, { recursive: true });
   await expect(build()).rejects.toThrow("Run `vp run build` in the gallery");
+});
+
+test("reads only spec files and the component's fixture, from an empty dist", async () => {
+  sources([thingSpec()], ["thing"]);
+  writeJson(join(SPEC_DIR, "notes.json"), {});
+  writeJson(join(FIXTURES, "other.json"), {});
+  rmSync(OUT, { recursive: true, force: true });
+  const { output } = await build();
+  expect(output).toContain("0 spec(s) without a recipe");
+  expect(read("cases.json").endsWith("}\n")).toBe(true);
+});
+
+test("rows follow the first enum, and only prop states add columns", async () => {
+  const thing = thingSpec({
+    options: {
+      isHover: { type: "boolean", default: false },
+      variant: { type: "enum", values: ["plain", "loud"], default: "plain" },
+    },
+    states: [{ name: "hover", trigger: "interaction", precedence: 50 }],
+  });
+  sources([thing], ["thing"]);
+  await build();
+  const page = read("ghost/thing.html");
+  expect(page).toContain('<th scope="row">variant=loud</th>');
+  expect(page.match(/<div class="cap">hover<\/div>/g)).toHaveLength(4);
 });

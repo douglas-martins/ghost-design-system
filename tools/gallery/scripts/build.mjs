@@ -31,12 +31,15 @@ for (const dir of [RECIPE_CSS, TOKENS_CSS]) {
     );
 }
 
+// Stryker disable next-line StringLiteral: without an encoding, JSON.parse reads the buffer the same.
+const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+
 const brands = readdirSync(TOKENS_CSS)
   .filter((f) => f.endsWith(".css"))
   .map((f) => f.replace(".css", ""));
 const specs = readdirSync(SPECS)
   .filter((f) => f.endsWith(".spec.json"))
-  .map((f) => JSON.parse(readFileSync(join(SPECS, f), "utf8")));
+  .map((f) => readJson(join(SPECS, f)));
 const styled = new Set(
   readdirSync(RECIPE_CSS)
     .filter((f) => f.endsWith(".preview.css"))
@@ -45,7 +48,7 @@ const styled = new Set(
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, "tokens"), { recursive: true });
-mkdirSync(join(OUT, "css"), { recursive: true });
+mkdirSync(join(OUT, "css"));
 brands.forEach((b) => copyFileSync(join(TOKENS_CSS, `${b}.css`), join(OUT, "tokens", `${b}.css`)));
 styled.forEach((c) =>
   copyFileSync(join(RECIPE_CSS, `${c}.preview.css`), join(OUT, "css", `${c}.preview.css`)),
@@ -59,10 +62,10 @@ function layout(spec, fixture) {
       .filter(([, o]) => "default" in o)
       .map(([k, o]) => [k, o.default]),
   );
-  const interaction = (spec.states ?? [])
-    .filter((s) => s.trigger === "interaction")
-    .map((s) => s.name);
-  const propStates = (spec.states ?? [])
+  // Stryker disable next-line ArrayDeclaration: a placeholder has no trigger, so both filters drop it.
+  const states = spec.states ?? [];
+  const interaction = states.filter((s) => s.trigger === "interaction").map((s) => s.name);
+  const propStates = states
     .filter((s) => s.trigger === "prop" && options[propOption(s.name)]?.type === "boolean")
     .map((s) => s.name);
   const rowAxis =
@@ -105,11 +108,10 @@ function layout(spec, fixture) {
 const cases = [];
 const pages = [];
 for (const brand of brands) {
-  mkdirSync(join(OUT, brand), { recursive: true });
+  mkdirSync(join(OUT, brand));
   for (const spec of specs.filter((s) => styled.has(s.name))) {
-    const fixture = existsSync(join(FIXTURES, `${spec.name}.json`))
-      ? JSON.parse(readFileSync(join(FIXTURES, `${spec.name}.json`), "utf8"))
-      : {};
+    const fixtureFile = join(FIXTURES, `${spec.name}.json`);
+    const fixture = existsSync(fixtureFile) ? readJson(fixtureFile) : {};
     const rows = layout(spec, fixture);
     const page = `/${brand}/${spec.name}.html`;
     const sections = MODES.map((mode) => {
@@ -118,7 +120,7 @@ for (const brand of brands) {
           const cells = row.cells.map((cell) => {
             // The id names the option the cell shows, plus anything else that differs from the defaults.
             const named = Object.entries(cell.opts).filter(
-              ([k, v]) => k === cell.shows || v !== spec.options[k]?.default,
+              ([k, v]) => k === cell.shows || v !== spec.options[k].default,
             );
             const id = [
               spec.name,

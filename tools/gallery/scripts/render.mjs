@@ -20,16 +20,17 @@ export const GLYPHS = {
 export function renderComponent(spec, fixture, opts, interaction) {
   const options = spec.options ?? {};
   const active = new Set(interaction);
-  for (const s of spec.states ?? [])
+  spec.states?.forEach((s) => {
     if (s.trigger === "prop" && opts[propOption(s.name)] === true) active.add(s.name);
+  });
   const parts = new Map(spec.anatomy.map((p) => [p.name, p]));
-  const children = new Set(spec.anatomy.flatMap((p) => p.contains ?? []));
+  const children = new Set(spec.anatomy.flatMap((p) => p.contains));
   const shown = (p) =>
     !p.presentWhen ||
     (Object.entries(p.presentWhen.options ?? {}).every(([k, v]) => opts[k] === v) &&
       (p.presentWhen.states ?? []).every((s) => active.has(s)));
   const slotContent = (name) => {
-    const slot = (spec.slots ?? []).find((s) => s.name === name);
+    const slot = spec.slots?.find((s) => s.name === name);
     if (fixture.slots?.[name] !== undefined) return esc(fixture.slots[name]);
     if (slot?.accepts === "icon") return GLYPHS.icon;
     if (slot?.accepts === "text") return esc(spec.displayName);

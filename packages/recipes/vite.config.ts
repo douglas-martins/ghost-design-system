@@ -17,7 +17,7 @@ export default defineConfig({
       // Tasks run in a clean environment: CHROME_PATH must be listed to reach the test (CI sets it).
       // Tracked, because another Chrome can change the result.
       test: {
-        command: "node test/equivalence.mjs",
+        command: "node __tests__/equivalence.mjs",
         dependsOn: ["build"],
         cache: { env: ["CHROME_PATH"] },
       },

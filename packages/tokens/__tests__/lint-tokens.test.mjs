@@ -1,0 +1,94 @@
+import { rmSync } from "node:fs";
+import { join } from "node:path";
+import { pathFrom, runScript, writeJson } from "../../../__tests__/support/script.mjs";
+
+const PACKAGE = pathFrom(import.meta.url, "../");
+const TOKENS = join(PACKAGE, "tokens");
+
+const lint = () => runScript(() => import("../scripts/lint-tokens.mjs"), { cwd: PACKAGE });
+
+const token = ($value) => ({ $value });
+const file = (tier, name) => join(TOKENS, tier, `${name}.tokens.json`);
+
+/** Replaces the token sources with one small file per tier, plus what a test adds. */
+function fixtures(files = {}) {
+  rmSync(TOKENS, { recursive: true });
+  const base = {
+    "foundation/base": { space: { sm: token("4px") }, $description: "ignored" },
+    "semantic/base": { color: { gap: token("{space.sm}") } },
+    "component/button": { button: { bg: token("{color.gap}") } },
+    "brand/a": { shape: { radius: token("4px") } },
+    "mode/light": { color: { bg: token("#ffffff") } },
+    ...files,
+  };
+  for (const [path, data] of Object.entries(base))
+    writeJson(join(TOKENS, `${path}.tokens.json`), data);
+}
+
+test("the real tokens pass", async () => {
+  const { code, output } = await lint();
+  expect(code).toBe(0);
+  expect(output).toMatch(/Token lint: ok \(\d+ brands, \d+ modes\)/);
+});
+
+test("small valid sources pass, and braces that are not aliases are ignored", async () => {
+  fixtures({
+    "foundation/odd": {
+      odd: { a: token("{unclosed"), b: token("{}"), c: token({ x: 1 }), d: token("{space.sm}") },
+    },
+  });
+  expect((await lint()).code).toBe(0);
+});
+
+test.each([
+  [
+    "semantic tokens must not use palette colors",
+    "semantic/base",
+    { color: { x: token("{palette.primary.500}") } },
+  ],
+  ["mode files hold colors only", "mode/light", { color: { bg: token("{shape.radius}") } }],
+  [
+    "component tokens must reference color.* semantics",
+    "component/button",
+    { button: { bg: token("{palette.primary.500}") } },
+  ],
+  [
+    "component tokens must reference semantic tokens, not brand primitives",
+    "component/button",
+    { button: { radius: token("{shape.radius}") } },
+  ],
+  [
+    'segment "bigGap" must be lowercase kebab-case',
+    "foundation/base",
+    { space: { bigGap: token("1px") } },
+  ],
+  [
+    'uses "teal": Ghost never uses green',
+    "foundation/base",
+    { palette: { teal: token("#ff0000") } },
+  ],
+  ["is in the green family", "foundation/base", { palette: { x: token("#00ff00") } }],
+])("reports: %s", async (message, path, data) => {
+  fixtures({ [path]: data });
+  const { code, output } = await lint();
+  expect(output).toContain(message);
+  expect(code).toBe(1);
+});
+
+test("brands and modes must define the same paths", async () => {
+  fixtures({
+    "brand/b": { shape: { other: token("1px") } },
+    "mode/dark": { color: { bg: token("#000000") } },
+  });
+  const { code, output } = await lint();
+  expect(code).toBe(1);
+  expect(output).toContain("brand/a.tokens.json: missing 1 path(s)");
+  expect(output).toContain("brand/b.tokens.json: missing 1 path(s)");
+  expect(output).not.toContain("mode/");
+});
+
+test("only token files are read", async () => {
+  fixtures();
+  writeJson(file("foundation", "notes").replace(".tokens.json", ".md"), "not a token file");
+  expect((await lint()).code).toBe(0);
+});

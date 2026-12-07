@@ -28,7 +28,7 @@ Interaction states are shown statically with `data-preview="hover"` and the prev
 
 ## Visual regression
 
-`node test/visual.mjs` screenshots each `[data-section]` (4 today), compares it pixel by pixel with `baselines/` (pixelmatch), and checks that every case in `cases.json` is rendered on its page. Transitions and the caret are disabled for stable shots. Any difference fails and writes a diff image to `dist/diffs/`. `--update` rewrites baselines after a reviewed change; a missing baseline is created and reported.
+`node __tests__/visual.mjs` screenshots each `[data-section]` (4 today), compares it pixel by pixel with `baselines/` (pixelmatch), and checks that every case in `cases.json` is rendered on its page. Transitions and the caret are disabled for stable shots. Any difference fails and writes a diff image to `dist/diffs/`. `--update` rewrites baselines after a reviewed change; a missing baseline is created and reported.
 
 Mutation check: setting one `border-radius` to 0 in the preview CSS failed all 4 sections (1,131 to 2,356 pixels).
 

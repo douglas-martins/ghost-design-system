@@ -19,7 +19,7 @@ const schema = JSON.parse(
 const validateSchema = new Ajv({ allErrors: true, strict: false }).compile(schema);
 const tokenTypes = loadTokenTypes();
 
-const valuesOf = (opt) => (opt.values ?? []).map((v) => (typeof v === "string" ? v : v.value));
+const valuesOf = (opt) => opt.values.map((v) => (typeof v === "string" ? v : v.value));
 const files = readdirSync(dir).filter((f) => f.endsWith(".recipe.json"));
 let problems = 0;
 

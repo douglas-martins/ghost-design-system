@@ -74,7 +74,7 @@ When several rules set the same property on the same part ([`scripts/order.mjs`]
 
 ## Test results
 
-[`test/equivalence.mjs`](../../packages/recipes/test/equivalence.mjs) renders every combination in headless Chrome: 144 option combinations × 8 interaction-state sets = 1,152 buttons, for each of 2 brands × 2 modes. Hover, focus-visible and pressed are forced through Chrome DevTools. Half the cases omit default attributes, and dark mode is set on an inner element, not the page root.
+[`__tests__/equivalence.mjs`](../../packages/recipes/__tests__/equivalence.mjs) renders every combination in headless Chrome: 144 option combinations × 8 interaction-state sets = 1,152 buttons, for each of 2 brands × 2 modes. Hover, focus-visible and pressed are forced through Chrome DevTools. Half the cases omit default attributes, and dark mode is set on an inner element, not the page root.
 
 - **A. Browser CSS = recipe resolution**, for every property including web-only ones (focus ring, transition, no outline when not focused, opacity 1 when not disabled).
 - **B. React Native styles = browser CSS**, for every shared property, and native produces every key it must (checked against a list written independently of the generator).
@@ -95,7 +95,7 @@ Screenshots and visual review moved to the gallery package (file 08). For it, th
 - **Native focus rings and transitions** are deliberately not generated. They need platform code.
 - **Pending** only adds the spinner part. Hiding the icon and keeping the label readable (BTN-02) is implementation work.
 - **Icons** take `foreground` as their color. Web SVG icons should use `currentColor`.
-- **`pnpm test` fails here** because pnpm's test shortcut starts Corepack, which tries to download another pnpm version. `pnpm build` and `node test/equivalence.mjs` work.
+- **`pnpm test` fails here** because pnpm's test shortcut starts Corepack, which tries to download another pnpm version. `pnpm build` and `node __tests__/equivalence.mjs` work.
 
 ## Suggested next step
 

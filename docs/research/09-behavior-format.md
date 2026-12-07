@@ -4,7 +4,7 @@ Recorded 2026-12-07. Spike: [`packages/behaviors/`](../../packages/behaviors/). 
 
 ## Zag.js without a DOM (tested)
 
-`test/zag-no-dom.mjs` runs Zag 1.49.0 machines (`@zag-js/vanilla`) in Node, which has no `document` or `window`. That is the closest check to React Native available here. A probe records every DOM global read.
+`__tests__/zag-no-dom.mjs` runs Zag 1.49.0 machines (`@zag-js/vanilla`) in Node, which has no `document` or `window`. That is the closest check to React Native available here. A probe records every DOM global read.
 
 | Machine  | State changes | Side effects                                                                      | `connect()` output          |
 | -------- | ------------- | --------------------------------------------------------------------------------- | --------------------------- |
@@ -102,9 +102,9 @@ Decided: behavior is **neutral data** (`<component>.behavior.json`), like recipe
 
 `pnpm build` in `packages/behaviors/` runs everything below.
 
-- **Model test** (`test/model.mjs`): every reachable state × every option combination × every possible input. Button: 12 states × 144 option sets × 43 inputs. Dialog: 1 state × 24 option sets × 58 inputs. **105,117 invariant checks passed.** The test also checks that every region state is reachable and every transition runs at least once, that `transition` does not mutate its input, and that **the runtime reads no DOM global**.
-- **Browser test** (`test/browser.mjs`): Playwright drives a native `<button>` in Chrome with a real mouse and keyboard. A test-only harness turns DOM events into Ghost inputs. After every step, the machine's states are compared with `:hover`, `:active` and `:focus-visible`, and press emits with `click` events. 7 scripted and 50 random sequences (10 of them disabled). **1,029 steps match Chrome.**
-- **Native flow** (`test/native-flow.mjs`): React Native-style callbacks go to behavior inputs, then interaction states, then `buttonStyles()` from the recipe, then native token values. 7 checks pass: pressed shows `bg-active`, release emits press, disabled cancels the pressed look, and nothing is emitted while disabled.
+- **Model test** (`__tests__/model.mjs`): every reachable state × every option combination × every possible input. Button: 12 states × 144 option sets × 43 inputs. Dialog: 1 state × 24 option sets × 58 inputs. **105,117 invariant checks passed.** The test also checks that every region state is reachable and every transition runs at least once, that `transition` does not mutate its input, and that **the runtime reads no DOM global**.
+- **Browser test** (`__tests__/browser.mjs`): Playwright drives a native `<button>` in Chrome with a real mouse and keyboard. A test-only harness turns DOM events into Ghost inputs. After every step, the machine's states are compared with `:hover`, `:active` and `:focus-visible`, and press emits with `click` events. 7 scripted and 50 random sequences (10 of them disabled). **1,029 steps match Chrome.**
+- **Native flow** (`__tests__/native-flow.mjs`): React Native-style callbacks go to behavior inputs, then interaction states, then `buttonStyles()` from the recipe, then native token values. 7 checks pass: pressed shows `bg-active`, release emits press, disabled cancels the pressed look, and nothing is emitted while disabled.
 - **Mutation check:** I planted 5 bugs, and each was caught.
   - Space emitting on key down, and pointer focus showing the ring: caught by both the model test and Chrome.
   - No focus-visible after a key press following a mouse focus, and press emitted on a release outside: caught only by Chrome. These are browser semantics, not spec rules.

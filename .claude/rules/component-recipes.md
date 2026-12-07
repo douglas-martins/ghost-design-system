@@ -3,7 +3,7 @@ paths:
   - "**/*.recipe.json"
   - "**/recipe.schema.json"
   - "**/recipes/scripts/*"
-  - "**/recipes/test/*"
+  - "**/recipes/__tests__/*"
 ---
 
 # Component recipe rules

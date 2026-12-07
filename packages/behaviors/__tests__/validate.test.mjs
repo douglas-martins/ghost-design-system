@@ -1,0 +1,197 @@
+import { rmSync } from "node:fs";
+import { join } from "node:path";
+import { thingSpec, writeSpec } from "../../../__tests__/support/fixtures.mjs";
+import { pathFrom, runScript, writeJson } from "../../../__tests__/support/script.mjs";
+
+const PACKAGE = pathFrom(import.meta.url, "../");
+const BEHAVIORS = join(PACKAGE, "behaviors");
+
+const validate = () => runScript(() => import("../scripts/validate.mjs"), { cwd: PACKAGE });
+
+const behavior = (changes = {}) => ({
+  component: "thing",
+  behaviorVersion: "0.1",
+  regions: {
+    press: {
+      initial: "idle",
+      states: {
+        idle: { on: { PRESS_START: [{ target: "down" }] } },
+        down: {
+          on: {
+            PRESS_END: [
+              { target: "idle", emit: { name: "press" }, when: { in: { press: "down" } } },
+            ],
+          },
+        },
+      },
+    },
+  },
+  emits: { press: { when: { options: { isDisabled: false } } } },
+  exposes: { hover: { press: "idle" }, pressed: { press: "down" } },
+  invariants: [{ covers: "THG-01", on: "PRESS_END", never: { emit: "press" } }],
+  notModeled: [{ covers: "keyboard:Enter", reason: "Handled by the platform." }],
+  ...changes,
+});
+
+async function validateOnly(data, { spec = thingSpec(), file = "thing.behavior.json" } = {}) {
+  rmSync(BEHAVIORS, { recursive: true });
+  writeJson(join(BEHAVIORS, file), data);
+  writeSpec(spec);
+  return validate();
+}
+
+/** A behavior whose single region has these transitions on PRESS_START. */
+const withTransitions = (list, changes) =>
+  behavior({
+    regions: {
+      press: { initial: "idle", states: { idle: { on: { PRESS_START: list } }, down: {} } },
+    },
+    ...changes,
+  });
+
+test("the real behaviors are valid", async () => {
+  const { code, output } = await validate();
+  expect(code).toBe(0);
+  expect(output).toMatch(/All \d+ behavior\(s\) valid/);
+});
+
+test("a correct behavior is valid", async () => {
+  const { code, output } = await validateOnly(behavior());
+  expect(output).not.toContain("warn");
+  expect(code).toBe(0);
+});
+
+test("schema errors stop the other checks", async () => {
+  const root = await validateOnly({ component: "thing" });
+  expect(root.code).toBe(1);
+  expect(root.output).toContain("schema / must have required property");
+  const nested = await validateOnly(behavior({ regions: {} }));
+  expect(nested.output).toContain("schema /regions");
+});
+
+test("BV-01 needs the right file name and an existing spec", async () => {
+  const { output } = await validateOnly(behavior({ component: "ghost-town" }));
+  expect(output).toContain("BV-01 file must be named ghost-town.behavior.json");
+  expect(output).toContain('BV-01 no spec found for "ghost-town"');
+});
+
+test("BV-02 and BV-04 check conditions", async () => {
+  const { output } = await validateOnly(
+    withTransitions([
+      { target: "down", when: { options: { nope: true } } },
+      { target: "down", when: { options: { variant: "quiet" } } },
+      { target: "down", when: { options: { isDisabled: "yes" } } },
+      { target: "down", when: { options: { text: "any" }, payload: { key: "Enter" } } },
+      { target: "down", when: { payload: { pointer: "foot" } } },
+      { target: "down", when: { payload: { part: "nope" } } },
+      { target: "down", when: { payload: { part: "label" } } },
+      { target: "down", when: { in: { press: "gone" } } },
+    ]),
+  );
+  expect(output).toContain('option "nope" is not in the spec');
+  expect(output).toContain('"quiet" is not a value of "variant"');
+  expect(output).toContain('"yes" is not a value of "isDisabled"');
+  expect(output).toContain('payload "key" is not part of PRESS_START');
+  expect(output).toContain('payload pointer="foot" is not allowed');
+  expect(output).toContain('payload part="nope" is not allowed');
+  expect(output).not.toContain('payload part="label"');
+  expect(output).toContain('"press.gone" is not a region state');
+});
+
+test("a guard may use the payload of any input", async () => {
+  const { output } = await validateOnly(
+    behavior({ emits: { press: { when: { payload: { pointer: "mouse", color: "red" } } } } }),
+  );
+  expect(output).toContain('emits.press: payload "color" is not part of any input');
+  expect(output).not.toContain('payload "pointer"');
+});
+
+test("BV-02 and BV-03 check inputs, initial states and targets", async () => {
+  const { output } = await validateOnly(
+    behavior({
+      regions: {
+        press: {
+          initial: "gone",
+          states: { idle: { on: { SHOUT: [{ target: "nowhere" }] } }, down: {} },
+        },
+      },
+    }),
+  );
+  expect(output).toContain('region "press": initial "gone" is not a state');
+  expect(output).toContain('"SHOUT" is not in the input vocabulary');
+  expect(output).toContain('target "nowhere" is not a state of "press"');
+});
+
+test("BV-05 emits only spec events with their payload", async () => {
+  const { output } = await validateOnly(
+    withTransitions(
+      [
+        { when: { options: { isDisabled: true } }, emit: { name: "explode" } },
+        { when: { options: { isDisabled: true } }, emit: { name: "press", payload: { x: "y" } } },
+        { emit: { name: "change", payload: { isOn: true } } },
+      ],
+      { emits: { press: {}, bang: {} } },
+    ),
+  );
+  expect(output).toContain('"explode" is not an event in the spec');
+  expect(output).toContain('payload "x" is not in the spec event "press"');
+  expect(output).toContain('"change" has no entry in emits');
+  expect(output).toContain("emits.bang: not an event in the spec");
+});
+
+test("BV-09 warns about unreachable transitions", async () => {
+  const { code, output } = await validateOnly(
+    withTransitions([{ target: "down" }, { target: "idle" }]),
+  );
+  expect(code).toBe(0);
+  expect(output).toContain("(1 warning)");
+  expect(output).toContain("BV-09 press.idle on PRESS_START[1]: unreachable");
+});
+
+test("counts several warnings", async () => {
+  const unguarded = { emit: { name: "press" } };
+  const { output } = await validateOnly(withTransitions([unguarded, unguarded], { emits: {} }));
+  expect(output).toContain("(3 warnings)");
+});
+
+test("BV-06 exposes exactly the spec's interaction states", async () => {
+  const { output } = await validateOnly(
+    behavior({ exposes: { disabled: { press: "idle" }, hover: { press: "gone" } } }),
+  );
+  expect(output).toContain('spec interaction state "pressed" is not exposed');
+  expect(output).toContain('exposes "disabled", which is not an interaction state');
+  expect(output).toContain('exposes "hover": "press.gone" is not a region state');
+});
+
+test("BV-07 and BV-08 check invariants and coverage", async () => {
+  const { output } = await validateOnly(
+    behavior({
+      invariants: [
+        { covers: "THG-99", on: "SHOUT", always: { emit: "explode" } },
+        { covers: "keyboard:Enter", never: { enter: { press: "gone" } } },
+      ],
+      notModeled: undefined,
+    }),
+  );
+  expect(output).toContain('"SHOUT" is not an input');
+  expect(output).toContain('"explode" is not a spec event');
+  expect(output).toContain('"press.gone" is not a region state');
+  expect(output).toContain('spec "THG-01" has no invariant');
+  expect(output).toContain('"THG-99" is not a rule id or keyboard key');
+});
+
+test("works with a spec that has no options, parts, states, events or keys", async () => {
+  const spec = thingSpec({
+    options: undefined,
+    anatomy: undefined,
+    states: undefined,
+    behavior: undefined,
+    accessibility: undefined,
+  });
+  const { code } = await validateOnly(
+    withTransitions([{ target: "down" }], { emits: {}, exposes: {}, invariants: [] }),
+    { spec },
+  );
+  // notModeled still names a key the spec no longer has.
+  expect(code).toBe(1);
+});

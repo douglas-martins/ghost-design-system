@@ -33,6 +33,10 @@ jobs:
 
       # Builds every package first (task graph). The gallery's pixel baselines are tied to the
       # machine that made them, so it is skipped here until they are generated in a pinned image.
+      # Unit tests with 100% coverage; the report goes to SonarQube Cloud below.
+      - name: Unit tests and coverage
+        run: vp run test
+
       - name: Test packages
         run: vp run --filter "./packages/*" test
 

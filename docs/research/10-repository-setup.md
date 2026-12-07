@@ -27,7 +27,7 @@ Adopted, adapted to a multi-package, framework-neutral repo:
 Left out:
 
 - **Stryker mutation testing.** Ghost's tests are generated-exhaustive (equivalence, invariants, Chrome comparison), not unit tests over hand-written code. Revisit if hand-written runtime code grows. SonarQube Cloud was adopted later: see [Static analysis](#static-analysis-sonarqube-cloud).
-- **Vitest and coverage.** The suites are plain Node scripts today. Moving them to Vitest (bundled with Vite+) is an open item, not a blocker.
+- **Vitest and coverage.** Left out at first; added later, see [Tests and coverage](#tests-and-coverage-issue-3).
 - **Everything Vue-specific** (SFC components, `vue-tsc`, component demos in `.vue`, plugin install pattern, Vue Test Utils). Saved in Claude's memory (`uimed-vue-vue-patterns`) for a possible future Vue adapter package, which would live outside the neutral packages.
 
 ## Layout
@@ -65,10 +65,20 @@ Adapted from uimed-vue, which runs `@sonar/scan` in CI with `sonar-project.prope
 
 - Project `douglas-martins_ghost-design-system` in organization `douglas-martins` (public). It started with Automatic Analysis; CI-based analysis replaces it, so Automatic Analysis must be turned off in the project's Administration → Analysis Method.
 - `vp run sonar` (root task, `@sonar/scan`) runs it with the `SONAR_TOKEN` secret: in CI on every pull request (skipped for forks, which get no secrets) and in CD on `main`, `beta`, `alpha` before semantic-release, so a failing gate stops a release.
-- Coverage is excluded (`sonar.coverage.exclusions=**/*`): the tests are Node scripts without a coverage report. Decided 2026-12-07; tracked in [issue #3](https://github.com/douglas-martins/ghost-design-system/issues/3), to solve with the move to Vitest.
+- Coverage was excluded at first, because the tests produced no report; it is measured now (below).
 - The first automatic analysis found 17 issues, all in scripts, tests and workflows; all fixed before switching (sort comparators, regexes without backtracking, `Number.parse*`, no command-line paths, no `http://` URL, actions pinned to commit SHAs).
 - Read-only SonarQube MCP for agents (decided 2026-12-07): Docker image `sonarsource/sonarqube-mcp`, pinned, `SONARQUBE_READ_ONLY=true`, toolsets `issues, quality-gates, rules, measures, security-hotspots`, token from the developer's `SONAR_TOKEN` environment variable. `code-reviewer` uses it; the public REST API is the fallback. Evaluation: useful but not essential, because the project is public and its API needs no token.
 - Later option: SonarSource's secretless GitHub Actions authentication (OIDC, `SonarSource/sonarqube-auth-action`) would remove the `SONAR_TOKEN` secret.
+
+## Tests and coverage ([issue #3](https://github.com/douglas-martins/ghost-design-system/issues/3))
+
+Decided 2026-12-07: 100% coverage of the hand-written code, and every test inside a `__tests__/` folder.
+
+- Unit tests (`__tests__/*.test.mjs`) run with Vitest from the root (`vp run test`), with a 100% threshold. CI and CD run them before the SonarQube Cloud analysis, which reads `coverage/lcov.info`.
+- Measured: package scripts and runtimes, the Terrazzo config, the gallery scripts, the docs generator, VitePress config and theme. Not measured: `vite.config.ts` files.
+- The generators and validators run on import, so the tests import them against a virtual file system (`__tests__/support/virtual-fs.mjs`) instead of changing them to export functions.
+- The checks on built output (equivalence, behavior model, Chrome comparison, native flow, skill, visual) stay plain Node scripts, moved from `test/` to `__tests__/`.
+- Root `devDependencies` also name `vite` (the Vite+ build): without it, pnpm installs the real `vite` as a peer of `@vitest/coverage-v8`, despite the override.
 
 ## Devcontainer
 
@@ -133,5 +143,4 @@ A new component appears on the site once its spec (and recipe, behavior) exists.
 - Decided 2026-12-07: `main` is protected by a repository ruleset ("Protect main", no bypass actors). Changes reach it only through pull requests whose "Check and test" job passes (lint, tests, builds and the SonarQube Cloud quality gate) on a branch up to date with `main`; review threads must be resolved; no approvals are required (one maintainer). Merge by rebase only, with linear history, so semantic-release reads the commits commitlint checked (a squash commit would take the unchecked pull request title). Force pushes and deletion are blocked; merged branches are deleted. semantic-release only pushes tags, which the branch ruleset doesn't cover.
 - A repo `.npmrc` sets `lockfile=true` because a user-level `package-lock=false` stopped pnpm writing `pnpm-lock.yaml`. npm prints an "Unknown project config lockfile" warning; pnpm reads it.
 - CI skips the gallery visual test until baselines are made in a pinned CI image (fonts and Chrome differ per machine).
-- Tests are plain Node scripts, not Vitest.
 - pnpm prints "Failed to create bin … vite/vitest" warnings caused by the Vite+ overrides; builds and tests are unaffected.

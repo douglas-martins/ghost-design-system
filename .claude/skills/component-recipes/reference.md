@@ -88,4 +88,4 @@ Disabled cancels interaction states: with `isDisabled`, hover, focus-visible and
 
 ## Equivalence test
 
-`test/equivalence.mjs` renders every option × state combination for every brand and mode in Chrome (states forced with CDP `CSS.forcePseudoState`), reads computed styles, and compares them with the recipe resolved by the native runtime. It checks that every vocabulary property maps to the expected native keys (hand-written `NATIVE_KEYS`).
+`__tests__/equivalence.mjs` renders every option × state combination for every brand and mode in Chrome (states forced with CDP `CSS.forcePseudoState`), reads computed styles, and compares them with the recipe resolved by the native runtime. It checks that every vocabulary property maps to the expected native keys (hand-written `NATIVE_KEYS`).

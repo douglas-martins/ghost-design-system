@@ -40,11 +40,21 @@ From the root:
 
 - `vp check` — lint and format check (`vp check --fix` to format). Runs on staged files before every commit.
 - `vp run -r build` — build every package in dependency order (cached).
-- `vp run -r test` — every test suite (builds first).
+- `vp run test` — unit tests of every package, with coverage. Fails below 100% of statements, branches, functions or lines. Needs no build.
+- `vp run -r test` — every test suite: the unit tests, then each package's checks on its built output.
 - `vp run --filter @ghost-ds/docs dev` — docs site at http://localhost:5173 (generates component pages first).
 - `vp run --filter @ghost-ds/gallery serve` — gallery at http://localhost:4173 (the only origin the Playwright MCP may open).
 
-Inside a package folder, `vp run build` and `vp run test` do the same for that package and what it depends on.
+Inside a package folder, `vp run build` and `vp run test` do the same for that package and what it depends on (not the unit tests, which run from the root).
+
+### Tests
+
+All tests live in `__tests__/` folders:
+
+- `*.test.mjs` are unit tests (Vitest, bundled with Vite+; `describe`, `test`, `expect` and `vi` are globals). They run from the root with coverage, and every hand-written script and module must stay at 100%. Add tests in the same change as the code.
+- The other files are the checks on built output that each package's `test` task runs (below).
+
+The generators and validators work when imported, so unit tests run them with `runScript` (`__tests__/support/`) on a virtual file system: reads fall through to the real files, writes never reach the disk.
 
 | Package   | `test` runs                                                                                              |
 | --------- | -------------------------------------------------------------------------------------------------------- |
@@ -61,7 +71,7 @@ Gallery baselines depend on the machine's Chrome and fonts. They were created on
 
 ## Static analysis (SonarQube Cloud)
 
-Project `douglas-martins_ghost-design-system` (public). `sonar-project.properties` configures it; `vp run sonar` runs it (needs `SONAR_TOKEN`). CI analyzes every pull request and CD analyzes `main`, `beta` and `alpha` before releasing; both fail when the quality gate fails. Coverage is excluded until the tests produce a report ([issue #3](https://github.com/douglas-martins/ghost-design-system/issues/3)).
+Project `douglas-martins_ghost-design-system` (public). `sonar-project.properties` configures it; `vp run sonar` runs it (needs `SONAR_TOKEN`). CI analyzes every pull request and CD analyzes `main`, `beta` and `alpha` before releasing; both fail when the quality gate fails. Coverage comes from the unit tests (`vp run test` writes `coverage/lcov.info`); only the `vite.config.ts` files are excluded.
 
 Write code that avoids the rules that already failed here: give `sort()` a compare function (S2871); avoid regular expressions with overlapping quantifiers, such as `^\s*` with the `m` flag (S8786); use `Number.parseInt` and `Number.parseFloat` (S7773); don't build file paths from command-line arguments (S8707); no `http://` URLs in code (S5332); pin GitHub Actions to a full commit SHA with the tag in a comment (S7637).
 

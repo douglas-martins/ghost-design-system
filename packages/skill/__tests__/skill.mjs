@@ -4,12 +4,11 @@
 //   - every CSS variable in token-variables.md exists in each brand's CSS, and the reverse;
 //   - every spec has a component reference and every guide page a guide reference;
 //   - SKILL.md names every published package, and links between files resolve;
-//   - no site-only markup (HTML blocks, ::: markers) leaked into the references;
-//   - the page conversion keeps text and code and drops HTML blocks (unit cases).
+//   - no site-only markup (HTML blocks, ::: markers) leaked into the references.
+// The page conversion has unit tests in reference.test.mjs.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { toReference } from "../scripts/reference.mjs";
 
 const pkgDir = (name) => dirname(fileURLToPath(import.meta.resolve(`${name}/package.json`)));
 const SKILL = fileURLToPath(new URL("../skills/ghost-ds/", import.meta.url));
@@ -126,26 +125,6 @@ for (const f of files.filter((f) => f.startsWith(REFS))) {
       `${rel(f)}: site-only markup left: ${line.trim().slice(0, 60)}`,
     );
   }
-}
-
-// 6. Conversion unit cases.
-const cases = [
-  ["---\ntitle: X\n---\n\n# X\n\nText.\n", "# X\n\nText.\n"],
-  ['# A\n\n<div class="d">\n  <span>x</span>\n</div>\n\nAfter.\n', "# A\n\nAfter.\n"],
-  ['<p>one <a href="/g">g</a></p>\nKept.\n', "Kept.\n"],
-  ["```html\n<div>code</div>\n```\n", "```html\n<div>code</div>\n```\n"],
-  ["::: code-group\n```sh\nx\n```\n:::\n", "```sh\nx\n```\n"],
-  ["# A\n\n## Preview\n\n<div>\n</div>\n\n## Use\n\nText.\n", "# A\n\n## Use\n\nText.\n"],
-  ["See [tokens](/guide/tokens#tiers).\n", "See [tokens](../guide/tokens.md#tiers).\n"],
-  ["See [button](./button) and [all](./).\n", "See [button](./button.md) and [all](./index.md).\n"],
-  ['<button onclick="a > b">\nx\n</button>\nKept.\n', "Kept.\n"],
-];
-for (const [input, expected] of cases) {
-  const got = toReference(input, "components/page.md");
-  check(
-    got === expected,
-    `toReference(${JSON.stringify(input)}) gave ${JSON.stringify(got)}, expected ${JSON.stringify(expected)}`,
-  );
 }
 
 if (errors.length) {

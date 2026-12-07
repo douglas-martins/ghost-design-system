@@ -1,0 +1,25 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`writes the references from the docs pages and token outputs > token variables 1`] = `
+"# Token variables
+
+Every CSS custom property in \`@ghost-ds/tokens/css/<brand>.css\`, with its resolved value per brand and mode (\`ghost-light\`). The same paths exist in the web and React Native objects (\`tokens.light.button.primary.bg\`).
+
+In app CSS, use the semantic variables (\`--color-*\`, \`--space-*\`, \`--radius-*\`, \`--text-*\`…). Component variables (\`--button-*\`) belong to that component's recipe.
+
+## color
+
+| Variable | ghost-light |
+|---|---|
+| \`--color-bg\` | \`#fff\` |
+| \`--color-list\` | \`a, b\\|c\` |
+| \`--color-only-css\` | — |
+
+## text
+
+| Variable | ghost-light |
+|---|---|
+| \`--text-body\` | \`font\` shorthand of the variables below |
+| \`--text-body-font-size\` | \`16px\` |
+"
+`;

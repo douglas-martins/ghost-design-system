@@ -1,6 +1,7 @@
 // Turns a docs page into a skill reference: keeps text, tables and code examples, and leaves out
 // what only renders on the site (frontmatter, HTML blocks such as live demos and gallery links,
 // and the ::: container markers). Links between pages point to the reference files.
+import { posix } from "node:path";
 
 /** HTML elements without a closing tag. */
 const VOID = new Set([
@@ -57,24 +58,17 @@ export function referencePath(target, fromSitePath) {
   const hash = target.indexOf("#");
   const path = hash === -1 ? target : target.slice(0, hash);
   const anchor = hash === -1 ? "" : target.slice(hash);
-  const fromDir = fromSitePath.slice(0, fromSitePath.lastIndexOf("/") + 1);
-  const abs = path.startsWith("/") ? path : new URL(path, `http://x/${fromDir}`).pathname;
+  const abs = path.startsWith("/") ? path : new URL(path, `http://x/${fromSitePath}`).pathname;
   const last = abs.slice(abs.lastIndexOf("/") + 1);
   if (last.includes(".") && !last.endsWith(".md")) return undefined;
   const file = abs.endsWith("/") ? `${abs}index.md` : last.endsWith(".md") ? abs : `${abs}.md`;
-  return { file: file.replace(/^\//, ""), anchor };
+  return { file: file.slice(1), anchor };
 }
 
 /** Relative link from one reference file to another. */
 function relative(fromFile, toFile) {
-  const from = fromFile.split("/").slice(0, -1);
-  const to = toFile.split("/");
-  while (from.length && to.length > 1 && from[0] === to[0]) {
-    from.shift();
-    to.shift();
-  }
-  const up = from.map(() => "..");
-  return (up.length ? up.join("/") + "/" : "./") + to.join("/");
+  const path = posix.relative(posix.dirname(fromFile), toFile);
+  return path.startsWith("..") ? path : `./${path}`;
 }
 
 /**

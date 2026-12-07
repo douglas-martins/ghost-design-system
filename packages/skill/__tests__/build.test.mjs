@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathFrom, runScript, writeJson } from "../../../__tests__/support/script.mjs";
 
@@ -30,7 +30,7 @@ function sources() {
 test("writes the references from the docs pages and token outputs", async () => {
   sources();
   const { output } = await build();
-  expect(output).toContain("2 reference page(s), 5 token variable(s) in 1 brand/mode set(s)");
+  expect(output).toBe("Skill: 2 reference page(s), 5 token variable(s) in 1 brand/mode set(s)");
   expect(existsSync(join(REFS, "guide/tokens.md"))).toBe(true);
   expect(existsSync(join(REFS, "guide/image.png"))).toBe(false);
   const table = readFileSync(join(REFS, "token-variables.md"), "utf8");
@@ -40,9 +40,32 @@ test("writes the references from the docs pages and token outputs", async () => 
   expect(table).toContain("| `--text-body` | `font` shorthand of the variables below |");
   expect(table).toContain("| `--text-body-font-size` | `16px` |");
   expect(table).not.toContain("--ignored");
+  expect(table).toMatchSnapshot("token variables");
 });
 
 test("asks for the docs to be generated first", async () => {
   rmSync(join(DOCS, "components"), { recursive: true });
   await expect(build()).rejects.toThrow("run the docs generate task first");
+});
+
+test("starts without old references, reads nested pages and sorts sets and variables", async () => {
+  sources();
+  rmSync(REFS, { recursive: true, force: true });
+  rmSync(join(DIST, "json"), { recursive: true });
+  mkdirSync(join(DOCS, "guide/more"));
+  writeFileSync(join(DOCS, "guide/more/deep.md"), "# Deep\n\nText.\n");
+  writeJson(join(DIST, "json/nova-light.json"), { color: { b: "2" } });
+  writeJson(join(DIST, "json/ghost-light.json"), { color: { b: "1" } });
+  writeFileSync(
+    join(DIST, "css/ghost.css"),
+    "  --color-b: 1;\n  /* not --a-note: */\n  --color-a: 1;\n",
+  );
+  const { output } = await build();
+  expect(output).toBe("Skill: 3 reference page(s), 2 token variable(s) in 2 brand/mode set(s)");
+  expect(existsSync(join(REFS, "guide/more/deep.md"))).toBe(true);
+  const table = readFileSync(join(REFS, "token-variables.md"), "utf8");
+  expect(table).toContain("(`ghost-light`, `nova-light`)");
+  expect(table).toContain(
+    "| Variable | ghost-light | nova-light |\n|---|---|---|\n| `--color-a` | — | — |\n| `--color-b` | `1` | `2` |",
+  );
 });

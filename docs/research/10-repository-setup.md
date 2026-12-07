@@ -80,6 +80,28 @@ Aligned with uimed-vue's working devcontainer on 2026-12-07, after a crash left 
 - In the container, `vp run --filter "./packages/*" test` (what CI runs) passes. The gallery test fails there, as on any machine other than the one that made the baselines; when it fails inside `vp run -r test`, Vite+ stops the other running tasks, which shows as exit code 137 in the behaviors browser test.
 - Switching between host and container reinstalls `node_modules` (on the host: `vp install`, confirming the reinstall).
 
+### Container does not connect: empty VS Code server ([issue #4](https://github.com/douglas-martins/ghost-design-system/issues/4))
+
+The container starts, then VS Code logs `Error reading shell environment`, `Container server terminated early` and `SyntaxError: Unexpected end of JSON input`.
+
+Cause, outside the repo: Dev Containers unpacks the VS Code server into the shared `vscode` Docker volume without flushing it to disk, and later reuses the folder if it exists, without checking its content. On 2026-12-07 the server was unpacked at 19:08:22–28 UTC and ran; WSL then stopped uncleanly within seconds (the Docker disk needed journal recovery on the next boot). Windows did not restart. All 3,663 files were left with their names and dates but no content.
+
+The devcontainer runs `sync` before `postCreateCommand` and on every attach. This shortens the time in which a stop can lose the server; it does not remove it.
+
+Check (a healthy server has only a few empty files):
+
+```bash
+docker run --rm -v vscode:/v:ro alpine sh -c 'for d in /v/vscode-server/bin/*/*; do echo "$(find $d -type f -size 0 | wc -l) empty of $(find $d -type f | wc -l)  $d"; done'
+```
+
+Fix: delete the broken folder (`<commit>` is the one the check shows), then run **Dev Containers: Rebuild Container**. The rebuild matters when the stop also interrupted `postCreateCommand`, which does not run again on the same container.
+
+```bash
+docker run --rm -v vscode:/v alpine rm -rf /v/vscode-server/bin/linux-x64/<commit>
+```
+
+To keep the server out of the shared volume, turn off `dev.containers.cacheVolume` in the VS Code user settings (a repository cannot set it). A broken copy then goes away with a rebuild, but each new container downloads or copies the server again.
+
 ## Docs site
 
 `docs/scripts/generate.mjs` writes, from the built packages and with no per-component code:

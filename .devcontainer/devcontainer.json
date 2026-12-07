@@ -26,8 +26,14 @@
 
   // Use 'postCreateCommand' to run commands after the container is created.
   // One ordered command (the object form runs its commands in parallel):
+  // - sync: see postAttachCommand; flushes the new server before the heavy install starts.
   // - CI=true: the repo and its node_modules are shared with the host, which installed from another
   //   pnpm store, so pnpm reinstalls node_modules and needs no terminal to confirm it.
   // - Chromium for the browser tests.
-  "postCreateCommand": "vp env setup && CI=true vp install && vpx playwright-core install --with-deps chromium"
+  "postCreateCommand": "sync && vp env setup && CI=true vp install && vpx playwright-core install --with-deps chromium",
+
+  // VS Code unpacks its server into a shared Docker volume without flushing it to disk, and later
+  // reuses the folder if it exists. If WSL stops uncleanly just after, every file in it is left empty
+  // and the container no longer connects (docs/research/10-repository-setup.md, Devcontainer).
+  "postAttachCommand": "sync"
 }

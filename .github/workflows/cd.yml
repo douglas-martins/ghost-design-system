@@ -44,7 +44,7 @@ jobs:
       # One version for every @ghost-ds package (config in the root package.json).
       - name: Semantic Release
         id: release
-        uses: cycjimmy/semantic-release-action@b12c8f6015dc215fe37bc154d4ad456dd3833c90 # v6
+        uses: cycjimmy/semantic-release-action@ad51787758d9654d5a75150a89a6fa9b3ccef95e # v6
         with:
           extra_plugins: |
             @semantic-release/exec

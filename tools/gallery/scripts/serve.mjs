@@ -2,7 +2,7 @@
 // Usage: node scripts/serve.mjs [port]   (default 4173, bound to 127.0.0.1 only)
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, join, normalize, resolve, sep } from "node:path";
 
 const ROOT = resolve("dist");
 const PORT = Number(process.argv[2] ?? process.env.PORT ?? 4173);
@@ -19,7 +19,8 @@ createServer(async (req, res) => {
   let path = decodeURIComponent((req.url ?? "/").split(/[?#]/)[0]);
   if (path.endsWith("/")) path += "index.html";
   const file = normalize(join(ROOT, path));
-  if (!file.startsWith(ROOT)) return res.writeHead(403).end();
+  // The separator keeps out sibling folders whose name starts the same, such as dist-old.
+  if (!file.startsWith(ROOT + sep)) return res.writeHead(403).end();
   try {
     const body = await readFile(file);
     res

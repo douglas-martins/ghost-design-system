@@ -77,3 +77,22 @@ test("refuses paths outside dist and reports missing files", async () => {
   expect((await get("/..%2f..%2fpackage.json")).status).toBe(403);
   expect(await get("/nope.html")).toMatchObject({ status: 404 });
 });
+
+test.each([
+  ["html", "text/html; charset=utf-8"],
+  ["json", "application/json"],
+  ["png", "image/png"],
+  ["svg", "image/svg+xml"],
+  ["js", "text/javascript"],
+])("serves .%s as %s", async (extension, type) => {
+  await start();
+  server.files.set(resolve(PACKAGE, `dist/file.${extension}`), "x");
+  expect((await get(`/file.${extension}`)).headers["content-type"]).toBe(type);
+});
+
+test("refuses a sibling folder whose name starts like dist", async () => {
+  await start();
+  server.files.set(resolve(PACKAGE, "dist-old/secret.txt"), "x");
+  expect((await get("/..%2fdist-old%2fsecret.txt")).status).toBe(403);
+  expect((await get("/nope")).body).toBe("Not found. Run `node scripts/build.mjs` first?");
+});

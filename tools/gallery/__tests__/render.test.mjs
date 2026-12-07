@@ -12,6 +12,7 @@ test("naming and escaping helpers", () => {
   expect(kebab("iconPosition")).toBe("icon-position");
   expect(attrFor("isFullWidth")).toBe("data-full-width");
   expect(attrFor("hasIcon")).toBe("data-icon");
+  expect(attrFor("basisSize")).toBe("data-basis-size");
   expect(valuesOf({ values: ["a", { value: "b" }] })).toEqual(["a", "b"]);
   expect(valuesOf({})).toEqual([]);
   expect(esc('<a href="x">&</a>')).toBe("&lt;a href=&quot;x&quot;>&amp;&lt;/a>");
@@ -100,5 +101,31 @@ test("renders parts nested inside other parts once", () => {
   };
   expect(renderComponent(nested, {}, {}, [])).toContain(
     '<span class="ghost-card__header"><span class="ghost-card__mark"></span></span></div>',
+  );
+});
+
+test("joins nested parts, root parts and preview states, and leaves hidden ones out", () => {
+  const card = {
+    name: "card",
+    options: { title: { type: "string" } },
+    states: [{ name: "hover", trigger: "interaction" }],
+    anatomy: [
+      { name: "container", contains: ["a"] },
+      { name: "a", contains: ["b", "c"] },
+      { name: "b" },
+      { name: "c" },
+      { name: "ghost", presentWhen: { states: ["hover"] } },
+      { name: "d" },
+      { name: "e" },
+    ],
+    accessibility: { role: "group" },
+  };
+  const part = (name, inner = "") => `<span class="ghost-card__${name}">${inner}</span>`;
+  // An interaction state is only active in preview, never because of an option.
+  expect(renderComponent(card, {}, { title: "", isHover: true }, [])).toBe(
+    `<div class="ghost-card" role="group" data-title="">${part("a", part("b") + part("c"))}${part("d")}${part("e")}</div>`,
+  );
+  expect(renderComponent(card, {}, {}, ["hover", "pressed"])).toContain(
+    'data-preview="hover pressed"',
   );
 });

@@ -1,0 +1,245 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`every property and keyword maps to the same CSS 1`] = `
+{
+  "alignItems": {
+    "center": {
+      "align-items": "center",
+    },
+    "end": {
+      "align-items": "flex-end",
+    },
+    "start": {
+      "align-items": "flex-start",
+    },
+    "stretch": {
+      "align-items": "stretch",
+    },
+  },
+  "background": {
+    "background-color": "var(--a-b)",
+  },
+  "borderColor": {
+    "border-color": "var(--a-b)",
+  },
+  "borderWidth": {
+    "border-width": "var(--a-b)",
+  },
+  "direction": {
+    "column": {
+      "flex-direction": "column",
+    },
+    "row": {
+      "flex-direction": "row",
+    },
+    "row-reverse": {
+      "flex-direction": "row-reverse",
+    },
+  },
+  "foreground": {
+    "color": "var(--a-b)",
+  },
+  "gap": {
+    "gap": "var(--a-b)",
+  },
+  "justifyContent": {
+    "between": {
+      "justify-content": "space-between",
+    },
+    "center": {
+      "justify-content": "center",
+    },
+    "end": {
+      "justify-content": "flex-end",
+    },
+    "start": {
+      "justify-content": "flex-start",
+    },
+  },
+  "minHeight": {
+    "min-height": "var(--a-b)",
+  },
+  "opacity": {
+    "opacity": "var(--a-b)",
+  },
+  "paddingX": {
+    "padding-left": "var(--a-b)",
+    "padding-right": "var(--a-b)",
+  },
+  "radius": {
+    "border-radius": "var(--a-b)",
+  },
+  "ringColor": {
+    "outline-color": "var(--a-b)",
+  },
+  "ringOffset": {
+    "outline-offset": "var(--a-b)",
+  },
+  "ringWidth": {
+    "outline-style": "solid",
+    "outline-width": "var(--a-b)",
+  },
+  "size": {
+    "height": "var(--a-b)",
+    "width": "var(--a-b)",
+  },
+  "text": {
+    "font-family": "var(--a-b-font-family)",
+    "font-size": "var(--a-b-font-size)",
+    "font-weight": "var(--a-b-font-weight)",
+    "letter-spacing": "var(--a-b-letter-spacing)",
+    "line-height": "var(--a-b-line-height)",
+  },
+  "transitionDuration": {
+    "transition-duration": "var(--a-b)",
+  },
+  "width": {
+    "auto": {
+      "display": "inline-flex",
+      "width": "auto",
+    },
+    "fill": {
+      "display": "flex",
+      "width": "100%",
+    },
+  },
+}
+`;
+
+exports[`every property takes the same token type and maps to the same React Native 1`] = `
+{
+  "alignItems": undefined,
+  "background": "color",
+  "borderColor": "color",
+  "borderWidth": "dimension",
+  "direction": undefined,
+  "foreground": "color",
+  "gap": "dimension",
+  "justifyContent": undefined,
+  "minHeight": "dimension",
+  "opacity": "number",
+  "paddingX": "dimension",
+  "radius": "dimension",
+  "ringColor": "color",
+  "ringOffset": "dimension",
+  "ringWidth": "dimension",
+  "size": "dimension",
+  "text": "typography",
+  "transitionDuration": "duration",
+  "width": undefined,
+}
+`;
+
+exports[`every property takes the same token type and maps to the same React Native 2`] = `
+{
+  "alignItems": {
+    "keyword": {
+      "center": {
+        "alignItems": "center",
+      },
+      "end": {
+        "alignItems": "flex-end",
+      },
+      "start": {
+        "alignItems": "flex-start",
+      },
+      "stretch": {
+        "alignItems": "stretch",
+      },
+    },
+  },
+  "background": {
+    "token": [
+      "backgroundColor",
+    ],
+  },
+  "borderColor": {
+    "token": [
+      "borderColor",
+    ],
+  },
+  "borderWidth": {
+    "token": [
+      "borderWidth",
+    ],
+  },
+  "direction": {
+    "keyword": {
+      "column": {
+        "flexDirection": "column",
+      },
+      "row": {
+        "flexDirection": "row",
+      },
+      "row-reverse": {
+        "flexDirection": "row-reverse",
+      },
+    },
+  },
+  "foreground": {
+    "token": [
+      "color",
+    ],
+  },
+  "gap": {
+    "token": [
+      "gap",
+    ],
+  },
+  "justifyContent": {
+    "keyword": {
+      "between": {
+        "justifyContent": "space-between",
+      },
+      "center": {
+        "justifyContent": "center",
+      },
+      "end": {
+        "justifyContent": "flex-end",
+      },
+      "start": {
+        "justifyContent": "flex-start",
+      },
+    },
+  },
+  "minHeight": {
+    "token": [
+      "minHeight",
+    ],
+  },
+  "opacity": {
+    "token": [
+      "opacity",
+    ],
+  },
+  "paddingX": {
+    "token": [
+      "paddingHorizontal",
+    ],
+  },
+  "radius": {
+    "token": [
+      "borderRadius",
+    ],
+  },
+  "size": {
+    "token": [
+      "width",
+      "height",
+    ],
+  },
+  "text": {
+    "typography": true,
+  },
+  "width": {
+    "keyword": {
+      "auto": {
+        "alignSelf": "auto",
+      },
+      "fill": {
+        "alignSelf": "stretch",
+      },
+    },
+  },
+}
+`;

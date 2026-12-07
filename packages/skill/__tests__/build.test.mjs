@@ -11,7 +11,7 @@ const build = () => runScript(() => import("../scripts/build.mjs"));
 
 function sources() {
   for (const dir of [join(DOCS, "guide"), join(DOCS, "components"), DIST])
-    rmSync(dir, { recursive: true });
+    rmSync(dir, { recursive: true, force: true });
   writeFileSync(join(DOCS, "guide/tokens.md"), "# Tokens\n\nText.\n");
   writeFileSync(join(DOCS, "guide/image.png"), "");
   writeFileSync(join(DOCS, "components/button.md"), "# Button\n\nText.\n");
@@ -44,14 +44,15 @@ test("writes the references from the docs pages and token outputs", async () => 
 });
 
 test("asks for the docs to be generated first", async () => {
-  rmSync(join(DOCS, "components"), { recursive: true });
+  rmSync(join(DOCS, "components"), { recursive: true, force: true });
   await expect(build()).rejects.toThrow("run the docs generate task first");
 });
 
 test("starts without old references, reads nested pages and sorts sets and variables", async () => {
   sources();
-  rmSync(REFS, { recursive: true, force: true });
-  rmSync(join(DIST, "json"), { recursive: true });
+  mkdirSync(REFS, { recursive: true });
+  writeFileSync(join(REFS, "old.md"), "");
+  rmSync(join(DIST, "json"), { recursive: true, force: true });
   mkdirSync(join(DOCS, "guide/more"));
   writeFileSync(join(DOCS, "guide/more/deep.md"), "# Deep\n\nText.\n");
   writeJson(join(DIST, "json/nova-light.json"), { color: { b: "2" } });
@@ -62,10 +63,17 @@ test("starts without old references, reads nested pages and sorts sets and varia
   );
   const { output } = await build();
   expect(output).toBe("Skill: 3 reference page(s), 2 token variable(s) in 2 brand/mode set(s)");
+  expect(existsSync(join(REFS, "old.md"))).toBe(false);
   expect(existsSync(join(REFS, "guide/more/deep.md"))).toBe(true);
   const table = readFileSync(join(REFS, "token-variables.md"), "utf8");
   expect(table).toContain("(`ghost-light`, `nova-light`)");
   expect(table).toContain(
     "| Variable | ghost-light | nova-light |\n|---|---|---|\n| `--color-a` | — | — |\n| `--color-b` | `1` | `2` |",
   );
+});
+
+test("works without earlier references", async () => {
+  sources();
+  rmSync(REFS, { recursive: true, force: true });
+  expect((await build()).code).toBe(0);
 });

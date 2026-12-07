@@ -46,7 +46,7 @@ test("resolves types from groups and alias chains", () => {
 
 test("reads every tier, one brand and the light mode", () => {
   const brand = join(TOKENS_DIR, "brand");
-  rmSync(brand, { recursive: true });
+  rmSync(brand, { recursive: true, force: true });
   writeJson(join(brand, "notes.json"), { fromNotes: { $value: 1 } });
   writeJson(join(brand, "a.tokens.json"), { fromBrand: { $type: "number", $value: 1 } });
   for (const [tier, name] of [

@@ -1,4 +1,4 @@
-import { readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { thingSpec, writeSpec } from "../../../__tests__/support/fixtures.mjs";
 import { pathFrom, runScript, writeJson } from "../../../__tests__/support/script.mjs";
@@ -9,7 +9,7 @@ const RECIPES = join(PACKAGE, "recipes");
 const read = (path) => readFileSync(join(PACKAGE, "build", path), "utf8");
 
 async function generate(rules, spec = thingSpec()) {
-  rmSync(RECIPES, { recursive: true });
+  rmSync(RECIPES, { recursive: true, force: true });
   writeJson(join(RECIPES, "thing.recipe.json"), { component: "thing", rules });
   writeSpec(spec);
   return runScript(() => import("../scripts/generate.mjs"), { cwd: PACKAGE });
@@ -90,11 +90,21 @@ test("names a data attribute after each option and a selector for each interacti
 });
 
 test("reads only recipe files", async () => {
-  rmSync(RECIPES, { recursive: true });
+  rmSync(RECIPES, { recursive: true, force: true });
   writeJson(join(RECIPES, "notes.json"), {});
   const { code, output } = await runScript(() => import("../scripts/generate.mjs"), {
     cwd: PACKAGE,
   });
   expect(code).toBe(0);
   expect(output).toBe("");
+});
+
+test("removes the earlier build", async () => {
+  const stale = join(PACKAGE, "build/old.css");
+  mkdirSync(join(PACKAGE, "build"), { recursive: true });
+  writeFileSync(stale, "");
+  rmSync(join(PACKAGE, "recipes"), { recursive: true, force: true });
+  mkdirSync(join(PACKAGE, "recipes"));
+  await runScript(() => import("../scripts/generate.mjs"), { cwd: PACKAGE });
+  expect(existsSync(stale)).toBe(false);
 });

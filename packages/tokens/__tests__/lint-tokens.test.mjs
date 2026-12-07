@@ -11,7 +11,7 @@ const token = ($value) => ({ $value });
 
 /** Replaces the token sources with one small file per tier, plus what a test adds. */
 function fixtures(files = {}) {
-  rmSync(TOKENS, { recursive: true });
+  rmSync(TOKENS, { recursive: true, force: true });
   const base = {
     "foundation/base": { space: { sm: token("4px") }, $description: "ignored" },
     "semantic/base": { color: { gap: token("{space.sm}") } },

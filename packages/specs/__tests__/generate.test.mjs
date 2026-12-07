@@ -21,7 +21,7 @@ test("writes types and docs for the real specs", async () => {
 });
 
 test("handles a spec with every optional section left out", async () => {
-  rmSync(COMPONENTS, { recursive: true });
+  rmSync(COMPONENTS, { recursive: true, force: true });
   writeJson(join(COMPONENTS, "bare.spec.json"), {
     name: "bare",
     displayName: "Bare",
@@ -42,7 +42,7 @@ test("handles a spec with every optional section left out", async () => {
 });
 
 test("describes the less common shapes of a spec", async () => {
-  rmSync(COMPONENTS, { recursive: true });
+  rmSync(COMPONENTS, { recursive: true, force: true });
   writeJson(join(COMPONENTS, "odd.spec.json"), {
     name: "odd",
     displayName: "Odd",
@@ -85,7 +85,7 @@ test("describes the less common shapes of a spec", async () => {
 
 /** Writes these specs in place of the real ones and generates them. */
 async function generateOnly(...specs) {
-  rmSync(COMPONENTS, { recursive: true });
+  rmSync(COMPONENTS, { recursive: true, force: true });
   for (const s of specs) writeJson(join(COMPONENTS, `${s.name}.spec.json`), s);
   return generate();
 }
@@ -185,7 +185,7 @@ test.each([everything, minimal])("types and docs of $name", async (spec) => {
 
 test("reads only spec files, counts them and starts from an empty dist", async () => {
   await generate();
-  rmSync(COMPONENTS, { recursive: true });
+  rmSync(COMPONENTS, { recursive: true, force: true });
   writeJson(join(COMPONENTS, "bare.spec.json"), minimal);
   writeJson(join(COMPONENTS, "notes.json"), {});
   const { output } = await generate();
@@ -195,7 +195,7 @@ test("reads only spec files, counts them and starts from an empty dist", async (
 
 test("creates the output folders from nothing, even without specs", async () => {
   rmSync(join(PACKAGE, "dist"), { recursive: true, force: true });
-  rmSync(COMPONENTS, { recursive: true });
+  rmSync(COMPONENTS, { recursive: true, force: true });
   mkdirSync(COMPONENTS);
   const { output } = await generate();
   expect(output).toBe("Generated types and docs for 0 spec(s)");

@@ -34,7 +34,7 @@ const behavior = (changes = {}) => ({
 });
 
 async function validateOnly(data, { spec = thingSpec(), file = "thing.behavior.json" } = {}) {
-  rmSync(BEHAVIORS, { recursive: true });
+  rmSync(BEHAVIORS, { recursive: true, force: true });
   writeJson(join(BEHAVIORS, file), data);
   writeSpec(spec);
   return validate();

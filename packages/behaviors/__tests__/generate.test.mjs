@@ -1,4 +1,4 @@
-import { readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { thingSpec, writeSpec } from "../../../__tests__/support/fixtures.mjs";
 import { pathFrom, runScript, writeJson } from "../../../__tests__/support/script.mjs";
@@ -9,7 +9,7 @@ const BEHAVIORS = join(PACKAGE, "behaviors");
 const read = (path) => readFileSync(join(PACKAGE, "build", path), "utf8");
 
 async function generate(behavior, spec = thingSpec()) {
-  rmSync(BEHAVIORS, { recursive: true });
+  rmSync(BEHAVIORS, { recursive: true, force: true });
   writeJson(join(BEHAVIORS, "thing.behavior.json"), { component: "thing", ...behavior });
   writeSpec(spec);
   return runScript(() => import("../scripts/generate.mjs"), { cwd: PACKAGE });
@@ -136,4 +136,14 @@ test("starts without an earlier build", async () => {
   rmSync(join(PACKAGE, "build"), { recursive: true, force: true });
   const { code } = await generate({ regions: {}, emits: {}, exposes: {}, invariants: [] });
   expect(code).toBe(0);
+});
+
+test("removes the earlier build", async () => {
+  const stale = join(PACKAGE, "build/old.ts");
+  mkdirSync(join(PACKAGE, "build"), { recursive: true });
+  writeFileSync(stale, "");
+  rmSync(join(PACKAGE, "behaviors"), { recursive: true, force: true });
+  mkdirSync(join(PACKAGE, "behaviors"));
+  await runScript(() => import("../scripts/generate.mjs"), { cwd: PACKAGE });
+  expect(existsSync(stale)).toBe(false);
 });

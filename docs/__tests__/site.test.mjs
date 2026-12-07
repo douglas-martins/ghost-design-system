@@ -37,6 +37,8 @@ test("works before the pages are generated", async () => {
   const config = await loadConfig();
   expect(config.base).toBe("/");
   expect(items(config)).toHaveLength(1);
+  // The rest of the site: navigation, sidebar and what is left out of it.
+  expect(config).toMatchSnapshot();
 });
 
 test("the theme is VitePress's default plus Ghost CSS", async () => {

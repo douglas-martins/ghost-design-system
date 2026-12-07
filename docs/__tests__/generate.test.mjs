@@ -80,6 +80,9 @@ test("writes a page per component with demo, usage, contract and behavior", asyn
     /alpha\.css";\n@import "@ghost-ds\/recipes\/css\/thing\.css"/,
   );
   expect(read("public/gallery/index.html")).toBe("<gallery>");
+  expect(page).toMatchSnapshot("page");
+  expect(read("components/index.md")).toMatchSnapshot("index");
+  expect(read(".vitepress/theme/components.generated.css")).toMatchSnapshot("css");
 });
 
 test("falls back when there is no recipe, behavior, brand or gallery", async () => {
@@ -97,7 +100,8 @@ test("falls back when there is no recipe, behavior, brand or gallery", async () 
   expect(page).toContain("title: plain");
   expect(page).toContain("Recipe: not yet · Behavior: not yet");
   expect(page).not.toContain("## Preview");
-  expect(read("components/index.md")).toContain("| [plain](./plain) |");
+  expect(page).toMatchSnapshot("page");
+  expect(read("components/index.md")).toMatchSnapshot("index");
   expect(existsSync(join(DOCS, "public/gallery"))).toBe(false);
 });
 
@@ -109,6 +113,7 @@ test("shows usage with the default brand and without a behavior", async () => {
   expect(page).toContain('import { ghost } from "@ghost-ds/tokens/native/ghost";');
   expect(page).toContain("const styles = thingStyles(ghost.light, options, []);");
   expect(page).toContain('@import "@ghost-ds/tokens/css/ghost.css";');
+  expect(page).toMatchSnapshot("page");
 });
 
 test("names a generic event when the behavior's spec has none", async () => {
@@ -117,4 +122,87 @@ test("names a generic event when the behavior's spec has none", async () => {
   writeFileSync(join(BEHAVIOR_DOCS, "thing.behavior.md"), markdown("b"));
   await generate();
   expect(read("components/thing.md")).toContain("/* event */");
+});
+
+test("reads only the files of each kind and starts from empty folders", async () => {
+  sources([thingSpec({ options: undefined })]);
+  writeJson(join(SPEC_DIR, "notes.json"), {});
+  writeFileSync(join(RECIPE_CSS, "notes.txt"), "");
+  writeFileSync(join(BEHAVIOR_DOCS, "other.md"), "");
+  writeFileSync(join(TOKENS_CSS, "notes.txt"), "");
+  rmSync(join(DOCS, "components"), { recursive: true, force: true });
+  rmSync(join(DOCS, "public/gallery"), { recursive: true, force: true });
+  const { output } = await generate();
+  expect(output).toBe("Docs: 1 component page(s), 0 recipe(s), 0 behavior(s), gallery missing");
+  writeFileSync(join(DOCS, "components/old.md"), "");
+  await generate();
+  expect(existsSync(join(DOCS, "components/old.md"))).toBe(false);
+  expect(existsSync(join(DOCS, "package.json"))).toBe(true);
+});
+
+test("links every brand from the site root", async () => {
+  vi.stubEnv("DOCS_BASE", undefined);
+  sources([thingSpec({ options: undefined })]);
+  writeFileSync(join(RECIPE_CSS, "thing.css"), "");
+  writeFileSync(join(TOKENS_CSS, "ghost.css"), "");
+  writeFileSync(join(TOKENS_CSS, "notes.txt"), "");
+  writeFileSync(join(TOKENS_CSS, "nova.css"), "");
+  await generate();
+  expect(read("components/thing.md")).toContain(
+    '<a href="/gallery/ghost/thing.html" target="_self">ghost</a> · <a href="/gallery/nova/thing.html" target="_self">nova</a>',
+  );
+});
+
+test("indents mixed text and elements, keeping text-only elements on one line", async () => {
+  sources([
+    thingSpec({
+      options: { isOn: { type: "boolean", default: true } },
+      anatomy: [
+        { name: "container", contains: ["head", "tail"] },
+        { name: "head" },
+        { name: "tail" },
+      ],
+    }),
+  ]);
+  writeFileSync(join(RECIPE_CSS, "thing.css"), "");
+  writeJson(join(FIXTURES, "thing.json"), { glyphs: { head: "a<i></i>", tail: "<b>x</b>z" } });
+  await generate();
+  const [, markup] = read("components/thing.md").match(/```html\n([^`]*)```/);
+  // A boolean that defaults to true is left out: the markup shows the component as is.
+  expect(markup).toBe(
+    [
+      '<button class="ghost-thing" type="button" >',
+      '  <span class="ghost-thing__head">',
+      "    a",
+      "    <i>",
+      "    </i>",
+      "  </span>",
+      '  <span class="ghost-thing__tail">',
+      "    <b>x</b>",
+      "    z",
+      "  </span>",
+      "</button>",
+      "",
+    ].join("\n"),
+  );
+});
+
+test("keeps the first line of a page without a title, and later top headings", async () => {
+  sources([thingSpec()]);
+  writeFileSync(join(SPEC_DOCS, "thing.md"), "Intro.\n\n# Later\n");
+  await generate();
+  expect(read("components/thing.md")).toContain("## Contract\n\nIntro.\n\n## Later\n");
+});
+
+test.each([
+  ["no events", { rules: [] }],
+  ["an empty event list", { events: [] }],
+])("shows usage with a behavior and %s", async (_, behavior) => {
+  sources([thingSpec({ behavior })]);
+  writeFileSync(join(RECIPE_CSS, "thing.css"), "");
+  writeFileSync(join(BEHAVIOR_DOCS, "thing.behavior.md"), markdown("b"));
+  await generate();
+  const page = read("components/thing.md");
+  expect(page).toContain("/* event */");
+  expect(page).toContain("thingStyles(ghost.light, options, behavior.interactionStates());");
 });

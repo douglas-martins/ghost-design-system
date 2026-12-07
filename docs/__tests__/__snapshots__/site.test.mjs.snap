@@ -1,0 +1,74 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`works before the pages are generated 1`] = `
+{
+  "base": "/",
+  "cleanUrls": true,
+  "description": "A framework-agnostic design system: neutral sources, generated web and React Native outputs.",
+  "lang": "en",
+  "lastUpdated": true,
+  "srcExclude": [
+    "research/**",
+    "**/README.md",
+  ],
+  "themeConfig": {
+    "nav": [
+      {
+        "activeMatch": "/guide/",
+        "link": "/guide/getting-started",
+        "text": "Guide",
+      },
+      {
+        "activeMatch": "/components/",
+        "link": "/components/",
+        "text": "Components",
+      },
+      {
+        "link": "/gallery/index.html",
+        "target": "_self",
+        "text": "Gallery",
+      },
+    ],
+    "outline": [
+      2,
+      3,
+    ],
+    "search": {
+      "provider": "local",
+    },
+    "sidebar": {
+      "/components/": [
+        {
+          "items": [
+            {
+              "link": "/components/",
+              "text": "Overview",
+            },
+          ],
+          "text": "Components",
+        },
+      ],
+      "/guide/": [
+        {
+          "items": [
+            {
+              "link": "/guide/getting-started",
+              "text": "Getting started",
+            },
+            {
+              "link": "/guide/architecture",
+              "text": "Architecture",
+            },
+            {
+              "link": "/guide/tokens",
+              "text": "Tokens",
+            },
+          ],
+          "text": "Guide",
+        },
+      ],
+    },
+  },
+  "title": "Ghost",
+}
+`;

@@ -20,6 +20,7 @@ type NativeEntry = {
 export function resolveRecipe(
   recipe: CompiledRecipe,
   options: Record<string, string | boolean> = {},
+  // Stryker disable next-line ArrayDeclaration: states the recipe doesn't declare are ignored below.
   interaction: string[] = [],
 ) {
   const opts = { ...recipe.defaults, ...options };

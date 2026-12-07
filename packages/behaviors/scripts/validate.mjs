@@ -1,14 +1,12 @@
 // Validates behaviors/*.behavior.json against the schema, then against the component spec.
 // Usage: node scripts/validate.mjs
+import schema from "../schema/behavior.schema.json" with { type: "json" };
 import Ajv from "ajv/dist/2020.js";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { INPUTS } from "./inputs.mjs";
 import { BEHAVIORS, SPECS, behaviorFiles, readJson, valuesOf, coverageTargets } from "./spec.mjs";
 
-const schema = JSON.parse(
-  readFileSync(new URL("../schema/behavior.schema.json", import.meta.url), "utf8"),
-);
 const validateSchema = new Ajv({ allErrors: true, strict: false }).compile(schema);
 let problems = 0;
 const files = behaviorFiles();
@@ -34,9 +32,9 @@ for (const file of files) {
   }
   const spec = readJson(specPath);
   const options = spec.options ?? {};
-  const parts = new Set((spec.anatomy ?? []).map((p) => p.name));
-  const specEvents = new Map((spec.behavior?.events ?? []).map((e) => [e.name, e]));
-  const regionState = (region, state) => b.regions[region]?.states?.[state] !== undefined;
+  const parts = new Set(spec.anatomy?.map((p) => p.name));
+  const specEvents = new Map(spec.behavior?.events?.map((e) => [e.name, e]));
+  const regionState = (region, state) => b.regions[region]?.states[state] !== undefined;
 
   // BV-02 and BV-04: conditions use real inputs, payload values, spec options and region states.
   const checkCondition = (c = {}, at, inputType) => {
@@ -50,7 +48,7 @@ for (const file of files) {
     }
     for (const [k, v] of Object.entries(c.payload ?? {})) {
       const defs = inputType ? [INPUTS[inputType]] : Object.values(INPUTS);
-      const allowed = defs.map((d) => d?.payload?.[k]).filter(Boolean);
+      const allowed = defs.map((d) => d?.payload[k]).filter(Boolean);
       if (!allowed.length)
         errs.push(`BV-02 ${at}: payload "${k}" is not part of ${inputType ?? "any input"}`);
       else if (!allowed.some((list) => (list === "anatomy" ? parts.has(v) : list.includes(v))))
@@ -95,6 +93,7 @@ for (const file of files) {
   }
 
   // BV-06 exposes lists exactly the spec's interaction states.
+  // Stryker disable next-line ArrayDeclaration: a placeholder has no trigger, so it is filtered out.
   const interaction = (spec.states ?? [])
     .filter((s) => s.trigger === "interaction")
     .map((s) => s.name);

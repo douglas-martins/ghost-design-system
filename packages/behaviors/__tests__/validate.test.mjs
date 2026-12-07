@@ -88,7 +88,8 @@ test("BV-02 and BV-04 check conditions", async () => {
       { target: "down", when: { in: { press: "gone" } } },
     ]),
   );
-  expect(output).toContain('option "nope" is not in the spec');
+  expect(output).toContain('BV-04 press.idle on PRESS_START[0]: option "nope" is not in the spec');
+  expect(output).not.toContain('of "text"');
   expect(output).toContain('"quiet" is not a value of "variant"');
   expect(output).toContain('"yes" is not a value of "isDisabled"');
   expect(output).toContain('payload "key" is not part of PRESS_START');
@@ -133,7 +134,7 @@ test("BV-05 emits only spec events with their payload", async () => {
       { emits: { press: {}, bang: {} } },
     ),
   );
-  expect(output).toContain('"explode" is not an event in the spec');
+  expect(output).toContain('BV-05 press.idle on PRESS_START[0]: "explode" is not an event');
   expect(output).toContain('payload "x" is not in the spec event "press"');
   expect(output).toContain('"change" has no entry in emits');
   expect(output).toContain("emits.bang: not an event in the spec");
@@ -194,4 +195,75 @@ test("works with a spec that has no options, parts, states, events or keys", asy
   );
   // notModeled still names a key the spec no longer has.
   expect(code).toBe(1);
+});
+
+test("prints each file with its problems and warnings, then the total", async () => {
+  const { output } = await validateOnly(
+    withTransitions([{ target: "nowhere" }, { target: "down" }]),
+  );
+  expect(output).toBe(
+    [
+      "FAIL thing.behavior.json (1 warning)",
+      '     BV-03 press.idle on PRESS_START[0]: target "nowhere" is not a state of "press"',
+      "     warn BV-09 press.idle on PRESS_START[1]: unreachable, the previous transition has no condition",
+      "\n1 problem(s) in 1 behavior(s)",
+    ].join("\n"),
+  );
+  expect((await validateOnly(behavior())).output).toBe(
+    "ok   thing.behavior.json\n\nAll 1 behavior(s) valid",
+  );
+});
+
+test("every schema error is reported", async () => {
+  const { output } = await validateOnly(behavior({ behaviorVersion: 1, regions: {} }));
+  expect(output).toContain("schema /behaviorVersion");
+  expect(output).toContain("schema /regions");
+});
+
+test("a region that does not exist is reported", async () => {
+  const { output } = await validateOnly(behavior({ exposes: { hover: { gone: "idle" } } }));
+  expect(output).toContain('exposes "hover": "gone.idle" is not a region state');
+});
+
+test("a guard value allowed by any input is accepted", async () => {
+  const { code } = await validateOnly(
+    behavior({ emits: { press: { when: { payload: { pointer: "touch" } } } } }),
+  );
+  expect(code).toBe(0);
+});
+
+test("invariant conditions are checked, also on an unknown input", async () => {
+  const { output } = await validateOnly(
+    behavior({
+      invariants: [
+        {
+          covers: "THG-01",
+          on: "SHOUT",
+          when: { payload: { key: "Enter" } },
+          never: { emit: "press" },
+        },
+      ],
+    }),
+  );
+  expect(output).toContain('BV-02 invariants[0] (THG-01): payload "key" is not part of SHOUT');
+});
+
+test("notModeled is optional", async () => {
+  const never = { emit: "press" };
+  const { code } = await validateOnly(
+    behavior({
+      invariants: [
+        { covers: "THG-01", never },
+        { covers: "keyboard:Enter", never },
+      ],
+      notModeled: undefined,
+    }),
+  );
+  expect(code).toBe(0);
+});
+
+test("a spec may have behavior rules and no events", async () => {
+  const spec = thingSpec({ behavior: { rules: [{ id: "THG-01", text: "A rule." }] } });
+  const { output } = await validateOnly(behavior(), { spec });
+  expect(output).toContain("emits.press: not an event in the spec");
 });

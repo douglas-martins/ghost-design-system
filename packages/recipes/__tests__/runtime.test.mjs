@@ -54,3 +54,8 @@ test("maps neutral styles to React Native using the tokens", () => {
     label: { backgroundColor: undefined },
   });
 });
+
+test("an interaction state the recipe doesn't declare applies no rule", () => {
+  const rules = [{ when: { states: ["nope"] }, parts: { container: { background: "c.no" } } }];
+  expect(resolveRecipe({ ...recipe, rules }, {}, ["nope"])).toEqual({});
+});

@@ -79,6 +79,8 @@ test("generates the typed module and the docs page", async () => {
   expect(md).toContain("| THG-03 | Tested: always emits press |");
   expect(md).toContain("| keyboard:Space | Not modeled: Platform code. |");
   expect(md).toContain("| PRESS_START | pointerdown");
+  expect(ts).toMatchSnapshot("module");
+  expect(md).toMatchSnapshot("docs");
 });
 
 test("handles a behavior and spec with nothing optional", async () => {
@@ -104,4 +106,34 @@ test("handles a behavior and spec with nothing optional", async () => {
   expect(md).toContain("# Thing behavior");
   expect(md).not.toContain("## Emit guards");
   expect(md).not.toContain("## Interaction states");
+  expect(ts).toMatchSnapshot("module");
+  expect(md).toMatchSnapshot("docs");
+});
+
+test("joins several regions, payload fields and states", async () => {
+  const region = { initial: "idle", states: { idle: {}, down: {} } };
+  const spec = thingSpec({
+    behavior: { events: [{ name: "move", payload: { x: "string", y: "string" } }] },
+  });
+  await generate(
+    {
+      regions: { press: region, focus: region },
+      emits: {},
+      exposes: { pressed: { press: "down", focus: "down" } },
+      invariants: [{ covers: "THG-01", never: { enter: { press: "down", focus: "down" } } }],
+    },
+    spec,
+  );
+  const ts = read("thing.behavior.ts");
+  expect(ts).toContain("payload: { x: string; y: string } }");
+  expect(ts).toContain("  press: 'idle' | 'down';\n  focus: 'idle' | 'down';");
+  const md = read("docs/thing.behavior.md");
+  expect(md).toContain("| pressed | press.down and focus.down |");
+  expect(md).toContain("never enters press.down, focus.down |");
+});
+
+test("starts without an earlier build", async () => {
+  rmSync(join(PACKAGE, "build"), { recursive: true, force: true });
+  const { code } = await generate({ regions: {}, emits: {}, exposes: {}, invariants: [] });
+  expect(code).toBe(0);
 });

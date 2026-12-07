@@ -1,0 +1,210 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the input vocabulary and its platform bindings 1`] = `
+{
+  "BLUR": {
+    "native": "onBlur",
+    "payload": {},
+    "web": "blur",
+  },
+  "FOCUS": {
+    "native": "onFocus (keyboard and TV focus); modality keyboard",
+    "payload": {
+      "modality": [
+        "keyboard",
+        "pointer",
+        "programmatic",
+      ],
+    },
+    "web": "focus; modality is the last input type seen before it",
+  },
+  "KEY_DOWN": {
+    "native": "hardware keyboard key down (platform code; not available everywhere)",
+    "payload": {
+      "key": [
+        "Enter",
+        "Space",
+        "Escape",
+        "Tab",
+        "Other",
+      ],
+    },
+    "web": "keydown (Space is " ")",
+  },
+  "KEY_UP": {
+    "native": "hardware keyboard key up (platform code)",
+    "payload": {
+      "key": [
+        "Enter",
+        "Space",
+        "Escape",
+        "Tab",
+        "Other",
+      ],
+    },
+    "web": "keyup",
+  },
+  "POINTER_ENTER": {
+    "native": "Pressable onHoverIn (pointer devices only)",
+    "payload": {
+      "pointer": [
+        "mouse",
+        "pen",
+      ],
+    },
+    "web": "pointerenter (mouse or pen; touch does not hover)",
+  },
+  "POINTER_LEAVE": {
+    "native": "Pressable onHoverOut",
+    "payload": {},
+    "web": "pointerleave",
+  },
+  "PRESS_CANCEL": {
+    "native": "responder terminated (scroll took over)",
+    "payload": {},
+    "web": "pointercancel",
+  },
+  "PRESS_END": {
+    "native": "Pressable onPressOut; inside is true when onPress follows",
+    "payload": {
+      "inside": [
+        true,
+        false,
+      ],
+      "part": "anatomy",
+    },
+    "web": "pointerup anywhere; inside is true when released over the part where the press started",
+  },
+  "PRESS_START": {
+    "native": "Pressable onPressIn",
+    "payload": {
+      "part": "anatomy",
+      "pointer": [
+        "mouse",
+        "touch",
+        "pen",
+      ],
+    },
+    "web": "pointerdown with the primary button",
+  },
+}
+`;
+
+exports[`the input vocabulary and its platform bindings 2`] = `
+[
+  {
+    "pointer": "mouse",
+    "type": "POINTER_ENTER",
+  },
+  {
+    "pointer": "pen",
+    "type": "POINTER_ENTER",
+  },
+  {
+    "type": "POINTER_LEAVE",
+  },
+  {
+    "pointer": "mouse",
+    "type": "PRESS_START",
+  },
+  {
+    "part": "label",
+    "pointer": "mouse",
+    "type": "PRESS_START",
+  },
+  {
+    "pointer": "touch",
+    "type": "PRESS_START",
+  },
+  {
+    "part": "label",
+    "pointer": "touch",
+    "type": "PRESS_START",
+  },
+  {
+    "pointer": "pen",
+    "type": "PRESS_START",
+  },
+  {
+    "part": "label",
+    "pointer": "pen",
+    "type": "PRESS_START",
+  },
+  {
+    "inside": true,
+    "type": "PRESS_END",
+  },
+  {
+    "inside": true,
+    "part": "label",
+    "type": "PRESS_END",
+  },
+  {
+    "inside": false,
+    "type": "PRESS_END",
+  },
+  {
+    "inside": false,
+    "part": "label",
+    "type": "PRESS_END",
+  },
+  {
+    "type": "PRESS_CANCEL",
+  },
+  {
+    "key": "Enter",
+    "type": "KEY_DOWN",
+  },
+  {
+    "key": "Space",
+    "type": "KEY_DOWN",
+  },
+  {
+    "key": "Escape",
+    "type": "KEY_DOWN",
+  },
+  {
+    "key": "Tab",
+    "type": "KEY_DOWN",
+  },
+  {
+    "key": "Other",
+    "type": "KEY_DOWN",
+  },
+  {
+    "key": "Enter",
+    "type": "KEY_UP",
+  },
+  {
+    "key": "Space",
+    "type": "KEY_UP",
+  },
+  {
+    "key": "Escape",
+    "type": "KEY_UP",
+  },
+  {
+    "key": "Tab",
+    "type": "KEY_UP",
+  },
+  {
+    "key": "Other",
+    "type": "KEY_UP",
+  },
+  {
+    "modality": "keyboard",
+    "type": "FOCUS",
+  },
+  {
+    "modality": "pointer",
+    "type": "FOCUS",
+  },
+  {
+    "modality": "programmatic",
+    "type": "FOCUS",
+  },
+  {
+    "type": "BLUR",
+  },
+]
+`;

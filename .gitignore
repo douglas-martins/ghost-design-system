@@ -22,3 +22,8 @@ packages/skill/skills/*/references/
 
 # pnpm store when installing inside the devcontainer
 .pnpm-store/
+
+# Mutation testing (vp run test:mutations). .stryker-tmp also holds the backups of an in-place run.
+reports/
+.stryker-tmp/
+stryker-setup-*.js

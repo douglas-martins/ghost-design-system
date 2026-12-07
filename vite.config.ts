@@ -8,6 +8,8 @@ export default defineConfig({
     tasks: {
       // Unit tests of every package with coverage (coverage/lcov.info). Fails below 100%.
       test: { command: "vp test run --coverage", cache: false },
+      // Mutation tests (stryker.config.json). Fails when any mutant survives.
+      "test:mutations": { command: "stryker run", cache: false },
       // SonarQube Cloud analysis (sonar-project.properties). Needs SONAR_TOKEN; CI and CD run it.
       sonar: { command: "sonar-scanner-npm", cache: false },
     },
@@ -44,6 +46,8 @@ export default defineConfig({
       "**/dist/**",
       "**/build/**",
       "coverage/**",
+      "reports/**",
+      "**/__snapshots__/**",
       "docs/.generated/**",
       "tools/gallery/baselines/**",
       "packages/skill/skills/*/references/**",

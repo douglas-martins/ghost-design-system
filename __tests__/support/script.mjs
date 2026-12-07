@@ -14,7 +14,8 @@ export async function runScript(load, { cwd } = {}) {
   vi.spyOn(process, "exit").mockImplementation((code) => {
     throw Object.assign(new Error(`exit ${code}`), { exitCode: code });
   });
-  if (cwd) process.chdir(cwd);
+  // Not process.chdir(): Stryker runs the tests in worker threads, which do not have it.
+  if (cwd) vi.spyOn(process, "cwd").mockReturnValue(cwd);
   vi.resetModules();
   let code = 0;
   try {

@@ -6,11 +6,8 @@ vi.mock("node:fs", async () => {
   return { ...fs, default: fs };
 });
 
-const cwd = process.cwd();
-
 beforeEach(() => reset());
 afterEach(() => {
-  process.chdir(cwd);
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });

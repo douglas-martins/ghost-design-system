@@ -1,0 +1,153 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`types and docs of bare > docs 1`] = `
+"# Bare
+
+> Generated from \`bare.spec.json\` (spec 0.1, draft, tier: spec-only). Do not edit.
+
+Nothing optional.
+
+## Options
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+
+## Slots
+
+| Slot | Accepts | Required | Description |
+|---|---|---|---|
+
+## Anatomy
+
+| Part | Shown | Description |
+|---|---|---|
+| \`container\` | optional | Surface. |
+
+## States
+
+
+## Accessibility
+
+- Role: \`none\`
+- Accessible name: optional, from x
+
+| Key | Action |
+|---|---|
+
+## Behavior
+
+
+## Guidelines
+
+"
+`;
+
+exports[`types and docs of bare > types 1`] = `
+"// Generated from bare.spec.json. Do not edit.
+
+export interface BareOptions {
+}
+
+export interface BareEvents {
+}
+
+export type BareSlot = never;
+export type BareState = never;
+"
+`;
+
+exports[`types and docs of date-field > docs 1`] = `
+"# Date field
+
+> Generated from \`date-field.spec.json\` (spec 0.2, beta, tier: full). Do not edit.
+
+Every section.
+
+## Options
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| \`iconSide\` | \`start\`, \`end\` | \`"start"\` | Side. |
+| \`isDisabled\` | boolean | \`false\` | Off \\| on. |
+| \`label\` | string | required | Name. |
+
+## Slots
+
+| Slot | Accepts | Required | Description |
+|---|---|---|---|
+| \`actions\` | component (button) | yes | A. |
+| \`hint\` | text | no | H. |
+
+## Anatomy
+
+| Part | Shown | Description |
+|---|---|---|
+| \`container\` | always | Surface. |
+| \`spinner\` | when isDisabled is true and iconSide is end and pending and open | Busy \\| wait. |
+| \`hint\` | optional | Hint. |
+
+## States
+
+- \`pending\`: set by an option. Busy.
+- \`hover\`: user interaction, precedence 50
+
+## Accessibility
+
+- Role: \`group\`, \`button\` when pending
+- Accessible name: required, from label; aria-label
+- \`aria-busy="true"\` when pending
+- \`aria-live="polite"\`
+- Focus is trapped inside. Initial focus: The first field. On close: The trigger.
+
+| Key | Action |
+|---|---|
+| Enter | Go \\| stop. Only when iconSide is end. |
+| Escape | Close. |
+
+WCAG: 2.1.1 Keyboard (A), 2.4.7 Focus Visible (AA)
+
+## Behavior
+
+- Event \`press\`: Pressed.
+- Event \`change\`: Changed.
+- **DTF-01** First.
+- **DTF-02** Second.
+
+## Guidelines
+
+- Do: Label it.
+- Don't: Hide it.
+- Don't: Say Do not twice.
+
+## Platform notes
+
+- **web**: Uses a group.
+- **native**: Uses a view.
+"
+`;
+
+exports[`types and docs of date-field > types 1`] = `
+"// Generated from date-field.spec.json. Do not edit.
+
+export type DateFieldIconSide = 'start' | 'end';
+
+export interface DateFieldOptions {
+  /** Side. Default: "start". */
+  iconSide?: DateFieldIconSide;
+  /** Off | on. Default: false. */
+  isDisabled?: boolean;
+  /** Name. */
+  label: string;
+}
+
+export interface DateFieldEvents {
+  /** Pressed. */
+  press: void;
+  /** Changed. */
+  change: { isOpen: boolean; value: string };
+}
+
+export type DateFieldSlot = 'actions' | 'hint';
+export type DateFieldState = 'pending' | 'hover';
+"
+`;

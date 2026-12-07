@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "vitest": { "configFile": "vite.config.ts" },
+  "mutate": [
+    "packages/*/scripts/**/*.{mjs,ts}",
+    "packages/tokens/terrazzo/**/*.mjs",
+    "tools/*/scripts/**/*.mjs",
+    "docs/scripts/**/*.mjs",
+    "docs/.vitepress/config.ts",
+    "docs/.vitepress/theme/index.ts"
+  ],
+  "inPlace": true,
+  "disableTypeChecks": false,
+  "reporters": ["clear-text", "progress", "html"],
+  "thresholds": { "high": 100, "low": 100, "break": 100 }
+}

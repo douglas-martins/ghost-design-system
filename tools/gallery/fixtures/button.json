@@ -1,0 +1,5 @@
+{
+  "$comment": "Optional gallery hints for Button. Everything else is derived from the spec and recipe.",
+  "slots": { "label": "Save" },
+  "matrix": { "rows": "variant" }
+}

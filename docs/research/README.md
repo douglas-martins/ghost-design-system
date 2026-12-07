@@ -1,0 +1,64 @@
+# Ghost Design System: research notes
+
+Context documents saved from the first desk-research rounds (compiled 2026-10-24). Not a project plan. They exist so the research can be resumed later without redoing searches.
+
+## Project goal (from the user)
+
+- A design system **not tied to a framework** such as React or Vue.
+- It will be the foundation for **multiple apps** built with Vue, Nuxt, React, Next, React Native and other multiplatform frameworks.
+- Purpose: make building apps easier and give them a shared pattern.
+
+## Files
+
+| File                                                                 | Content                                                                                                                     |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [01-market-landscape.md](01-market-landscape.md)                     | Popular libraries, large-company reference systems, standards, trends                                                       |
+| [02-framework-agnostic.md](02-framework-agnostic.md)                 | Platform reach, architecture options, tokens, web components, React Native, headless, repo layout, suggested direction      |
+| [03-open-questions-and-sources.md](03-open-questions-and-sources.md) | Unverified items, proposed spikes, all source links                                                                         |
+| [04-decisions-and-direction.md](04-decisions-and-direction.md)       | User decisions (2026-12-07), what Ghost contains, component test, revised next steps                                        |
+| [05-token-architecture.md](05-token-architecture.md)                 | Step 1: multi-brand token tiers, DTCG resolver, Terrazzo vs Style Dictionary spike, recommendation, color policy (no green) |
+| [06-component-spec-format.md](06-component-spec-format.md)           | Step 2: component spec format 0.1, schema, Ghost rules, Button and Dialog samples, generated types and docs                 |
+| [07-recipe-format.md](07-recipe-format.md)                           | Step 3: recipe format 0.1, style vocabulary, rule strength, CSS and React Native outputs, browser equivalence test          |
+| [08-visual-testing.md](08-visual-testing.md)                         | Gallery generated from specs, recipes and tokens; visual regression baselines; Playwright MCP; how it grows                 |
+| [09-behavior-format.md](09-behavior-format.md)                       | Step 4: Zag.js without a DOM (tested), behavior format 0.1, DOM-free runtime, model test, Chrome comparison, native flow    |
+| [10-repository-setup.md](10-repository-setup.md)                     | Step 5: monorepo from the spikes, uimed-vue reference, Vite+, VitePress docs, npm release, CI/CD, open items                |
+
+## Claude Code setup for this project
+
+The spikes named in files 05 to 09 are now packages (`packages/*`, `tools/gallery`); see file 10 and `AGENTS.md`.
+
+- `.claude/rules/ghost-principles.md`: always loaded. The framework-agnostic rule and where decisions live.
+- `.claude/rules/design-tokens.md`: loads when token files are touched. Tier, naming and reference rules.
+- `.claude/skills/design-tokens/`: `/design-tokens` skill with the token workflow, recipes and value reference.
+- `.claude/agents/token-architect.md`: subagent for token changes and reviews; preloads the skill.
+- `.claude/rules/component-specs.md`: loads when spec files are touched. Spec content and naming rules.
+- `.claude/skills/component-specs/`: `/component-specs` skill with the spec workflow, recipes, reference and a template that passes validation.
+- `.claude/agents/spec-author.md`: subagent for writing and reviewing specs; preloads the skill.
+- The spec rules are enforced by `packages/specs/scripts/validate.mjs`, which runs first in each package's `vp run build`.
+- `.claude/rules/component-recipes.md`: loads when recipe files are touched. Enforced by `packages/recipes/scripts/validate.mjs` and the browser equivalence test.
+- `.claude/skills/component-recipes/`: `/component-recipes` skill with the recipe workflow, recipes for common changes and a reference (vocabulary, rule strength, CSS contract, native API, RC rules).
+- `.claude/agents/recipe-designer.md`: subagent for recipe work and visual review; preloads `component-recipes` and `visual-review` and has the Playwright MCP.
+- `.claude/skills/visual-review/`: `/visual-review` skill: serve the gallery, use the Playwright MCP, review checklist, baselines, growing the gallery.
+- `.claude/rules/gallery.md`: loads when gallery files or `.mcp.json` are touched.
+- `.claude/rules/component-behaviors.md`: loads when behavior files are touched. Enforced by `packages/behaviors/scripts/validate.mjs`, the model test and the Chrome comparison.
+- `.claude/skills/component-behaviors/`: `/component-behaviors` skill with the behavior workflow, recipes for common changes and a reference (fields, inputs, invariant semantics, runtime API, BV rules).
+- `.claude/agents/behavior-designer.md`: subagent for behavior work and reviews; preloads the skill.
+- `.mcp.json`: project MCP server `playwright` (headless Chrome, allowed only on `localhost:4173`). Approve it when Claude Code asks.
+- The rules are enforced by `packages/tokens/scripts/lint-tokens.mjs`, which runs first in each package's `vp run build`.
+
+## How to read confidence marks
+
+- **firm**: several sources agree, or a primary source.
+- **likely**: one or two secondary sources.
+- **weak**: vendor claim, conflicting figures, or my inference.
+
+## Caveats that apply to everything
+
+- 21 web searches in total. Nearly all results were blogs and vendor pages. No npm, GitHub or official docs were checked directly.
+- Figures (downloads, stars, survey percentages) conflict between sources. Use them as direction only.
+- The "suggested direction" in file 02 is a judgment, not a decision.
+
+## Published artifact
+
+The same findings as a visual page (private): https://claude.ai/artifact/7cySzvQZUYsFad4PUHobuY
+Source HTML was in the session scratchpad and may be gone; these docs are the durable copy.

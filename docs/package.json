@@ -1,0 +1,15 @@
+{
+  "name": "@ghost-ds/docs",
+  "private": true,
+  "description": "Ghost documentation site (VitePress). Component pages are generated from specs, recipes and behaviors; demos are plain HTML with Ghost CSS.",
+  "type": "module",
+  "devDependencies": {
+    "@ghost-ds/behaviors": "workspace:*",
+    "@ghost-ds/gallery": "workspace:*",
+    "@ghost-ds/recipes": "workspace:*",
+    "@ghost-ds/specs": "workspace:*",
+    "@ghost-ds/tokens": "workspace:*",
+    "vite-plus": "^1.9.0",
+    "vitepress": "2.0.0-alpha.21"
+  }
+}

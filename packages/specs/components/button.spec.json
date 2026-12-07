@@ -1,0 +1,134 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "button",
+  "displayName": "Button",
+  "description": "Starts an action in the current context, such as saving a form or opening a dialog.",
+  "category": "actions",
+  "tier": "full",
+  "specVersion": "0.1",
+  "status": "draft",
+  "options": {
+    "variant": {
+      "type": "enum",
+      "values": [
+        { "value": "primary", "description": "The main action in a view. One per area." },
+        { "value": "secondary", "description": "Supporting actions." },
+        { "value": "danger", "description": "Destructive actions, such as delete." }
+      ],
+      "default": "primary",
+      "description": "Visual emphasis and intent."
+    },
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "md",
+      "description": "Height, padding and text size."
+    },
+    "iconPosition": {
+      "type": "enum",
+      "values": ["start", "end"],
+      "default": "start",
+      "description": "Side of the label the icon sits on, in reading direction."
+    },
+    "isDisabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "The button cannot be pressed."
+    },
+    "isPending": {
+      "type": "boolean",
+      "default": false,
+      "description": "The action is running. Shows a spinner and ignores presses, but keeps focus."
+    },
+    "isFullWidth": {
+      "type": "boolean",
+      "default": false,
+      "description": "Fills the width of its container."
+    }
+  },
+  "slots": [
+    {
+      "name": "label",
+      "accepts": "text",
+      "required": true,
+      "description": "Visible text naming the action. A verb, such as \"Save\"."
+    },
+    { "name": "icon", "accepts": "icon", "description": "Optional icon that supports the label." }
+  ],
+  "anatomy": [
+    {
+      "name": "container",
+      "required": true,
+      "description": "The pressable surface.",
+      "contains": ["icon", "label", "spinner"]
+    },
+    { "name": "icon", "slot": "icon", "description": "Supporting icon." },
+    { "name": "label", "slot": "label", "required": true, "description": "Action text." },
+    {
+      "name": "spinner",
+      "description": "Progress indicator shown in place of the icon while pending.",
+      "presentWhen": { "states": ["pending"] }
+    }
+  ],
+  "states": [
+    { "name": "hover", "trigger": "interaction", "precedence": 50 },
+    { "name": "focus-visible", "trigger": "interaction", "precedence": 60 },
+    { "name": "pressed", "trigger": "interaction", "precedence": 70 },
+    { "name": "disabled", "trigger": "prop" },
+    { "name": "pending", "trigger": "prop" }
+  ],
+  "accessibility": {
+    "role": "button",
+    "accessibleName": {
+      "required": true,
+      "from": ["label slot", "explicit accessible label when the label is visually hidden"]
+    },
+    "keyboard": [
+      { "key": "Enter", "action": "Emits press." },
+      { "key": "Space", "action": "Emits press when the key is released." }
+    ],
+    "attributes": [
+      { "name": "aria-disabled", "value": "true", "when": { "states": ["disabled"] } },
+      { "name": "aria-busy", "value": "true", "when": { "states": ["pending"] } }
+    ],
+    "focus": { "focusable": true },
+    "wcag": [
+      { "criterion": "2.1.1", "level": "A", "title": "Keyboard" },
+      { "criterion": "2.4.7", "level": "AA", "title": "Focus Visible" },
+      { "criterion": "2.5.8", "level": "AA", "title": "Target Size (Minimum)" },
+      { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
+    ]
+  },
+  "behavior": {
+    "events": [
+      {
+        "name": "press",
+        "description": "The user activated the button by pointer, touch or keyboard."
+      }
+    ],
+    "rules": [
+      { "id": "BTN-01", "text": "Never emit press while disabled or pending." },
+      {
+        "id": "BTN-02",
+        "text": "While pending, keep the button's size unchanged and keep the label available to assistive technology."
+      },
+      {
+        "id": "BTN-03",
+        "text": "Show the focus indicator for keyboard focus only, not for pointer or touch presses."
+      }
+    ]
+  },
+  "guidelines": [
+    {
+      "kind": "do",
+      "text": "Start the label with a verb that names the result: \"Save changes\", not \"OK\"."
+    },
+    { "kind": "do", "text": "Use one primary button per area." },
+    { "kind": "dont", "text": "Do not use a button for navigation to another page; use a link." }
+  ],
+  "platformNotes": {
+    "web": "Render a native button element. Inside forms, default the type attribute to \"button\" so it does not submit by accident.",
+    "native": "Use a pressable with an accessibility role of button. Keep the touch target at least 44 by 44 points."
+  },
+  "lifecycle": { "introduced": "0.1" }
+}

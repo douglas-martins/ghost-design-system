@@ -1,0 +1,95 @@
+{
+  "$schema": "../schema/behavior.schema.json",
+  "component": "dialog",
+  "behaviorVersion": "0.1",
+  "description": "Controlled: the dialog never opens or closes itself. It asks its owner with openChange, and the owner updates isOpen.",
+  "regions": {
+    "requests": {
+      "initial": "ready",
+      "states": {
+        "ready": {
+          "on": {
+            "KEY_DOWN": [
+              {
+                "when": {
+                  "payload": { "key": "Escape" },
+                  "options": { "isDismissable": true, "kind": "standard" }
+                },
+                "emit": { "name": "openChange", "payload": { "isOpen": false } }
+              }
+            ],
+            "PRESS_END": [
+              {
+                "when": {
+                  "payload": { "part": "backdrop", "inside": true },
+                  "options": { "isDismissable": true, "kind": "standard" }
+                },
+                "emit": { "name": "openChange", "payload": { "isOpen": false } }
+              },
+              {
+                "when": {
+                  "payload": { "part": "close-button", "inside": true },
+                  "options": { "isDismissable": true }
+                },
+                "emit": { "name": "openChange", "payload": { "isOpen": false } }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "emits": {
+    "openChange": { "when": { "options": { "isOpen": true } } }
+  },
+  "exposes": {},
+  "invariants": [
+    {
+      "covers": "DLG-01",
+      "never": { "emit": "openChange" },
+      "when": { "options": { "isDismissable": false } }
+    },
+    {
+      "covers": "DLG-01",
+      "always": { "emit": "openChange" },
+      "on": "PRESS_END",
+      "when": {
+        "payload": { "part": "close-button", "inside": true },
+        "options": { "isOpen": true, "isDismissable": true }
+      }
+    },
+    {
+      "covers": "DLG-04",
+      "never": { "emit": "openChange" },
+      "on": "KEY_DOWN",
+      "when": { "options": { "kind": "alert" } }
+    },
+    {
+      "covers": "DLG-04",
+      "never": { "emit": "openChange" },
+      "on": "PRESS_END",
+      "when": { "payload": { "part": "backdrop" }, "options": { "kind": "alert" } }
+    },
+    {
+      "covers": "keyboard:Escape",
+      "always": { "emit": "openChange" },
+      "on": "KEY_DOWN",
+      "when": {
+        "payload": { "key": "Escape" },
+        "options": { "isOpen": true, "isDismissable": true, "kind": "standard" }
+      }
+    }
+  ],
+  "notModeled": [
+    {
+      "covers": "DLG-02",
+      "reason": "Making the background inert is platform code (web: modal dialog element or inert; native: platform modal)."
+    },
+    {
+      "covers": "DLG-03",
+      "reason": "Focus return needs element references, which only platform code has."
+    },
+    { "covers": "keyboard:Tab", "reason": "Focus trapping is platform code." },
+    { "covers": "keyboard:Shift+Tab", "reason": "Focus trapping is platform code." }
+  ]
+}

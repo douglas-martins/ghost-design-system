@@ -1,0 +1,54 @@
+{
+  "$description": "Component tier sample. Only references semantic and foundation paths, never palette or brand paths.",
+  "button": {
+    "radius": { "$type": "dimension", "$value": "{radius.control}" },
+    "border-width": { "$type": "dimension", "$value": "{border-width.thin}" },
+    "gap": { "$type": "dimension", "$value": "{space.2}" },
+    "text": { "$type": "typography", "$value": "{text.label}" },
+    "transition": { "$type": "duration", "$value": "{duration.fast}" },
+    "disabled-opacity": { "$type": "number", "$value": "{opacity.disabled}" },
+    "min-height": {
+      "$type": "dimension",
+      "sm": { "$value": "{space.8}" },
+      "md": { "$value": "{space.10}" },
+      "lg": { "$value": "{space.12}" }
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "sm": { "$value": "{space.3}" },
+      "md": { "$value": "{space.4}" },
+      "lg": { "$value": "{space.5}" }
+    },
+    "icon-size": {
+      "$type": "dimension",
+      "sm": { "$value": "{icon-size.sm}" },
+      "md": { "$value": "{icon-size.sm}" },
+      "lg": { "$value": "{icon-size.md}" }
+    },
+    "focus-ring": {
+      "color": { "$type": "color", "$value": "{color.focus.ring}" },
+      "width": { "$type": "dimension", "$value": "{border-width.thick}" },
+      "offset": { "$type": "dimension", "$value": "{border-width.thick}" }
+    },
+    "primary": {
+      "$type": "color",
+      "bg": { "$value": "{color.accent.default}" },
+      "bg-hover": { "$value": "{color.accent.hover}" },
+      "bg-active": { "$value": "{color.accent.active}" },
+      "fg": { "$value": "{color.fg.on-accent}" }
+    },
+    "secondary": {
+      "$type": "color",
+      "bg": { "$value": "{color.bg.surface}" },
+      "bg-hover": { "$value": "{color.bg.subtle}" },
+      "fg": { "$value": "{color.fg.default}" },
+      "border": { "$value": "{color.border.strong}" }
+    },
+    "danger": {
+      "$type": "color",
+      "bg": { "$value": "{color.status.danger.solid}" },
+      "bg-hover": { "$value": "{color.status.danger.solid-hover}" },
+      "fg": { "$value": "{color.fg.on-accent}" }
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "dialog",
+  "displayName": "Dialog",
+  "description": "A window over the page that asks for a decision or shows a focused task. The rest of the page waits until it closes.",
+  "category": "overlays",
+  "tier": "spec-only",
+  "specVersion": "0.1",
+  "status": "draft",
+  "options": {
+    "isOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "The dialog is shown."
+    },
+    "kind": {
+      "type": "enum",
+      "values": [
+        { "value": "standard", "description": "A task or information." },
+        {
+          "value": "alert",
+          "description": "Interrupts to confirm something urgent or destructive."
+        }
+      ],
+      "default": "standard",
+      "description": "Changes the role and whether it can be dismissed."
+    },
+    "isDismissable": {
+      "type": "boolean",
+      "default": true,
+      "description": "Escape, the backdrop and the close button can close it."
+    },
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "md",
+      "description": "Maximum width of the surface."
+    }
+  },
+  "slots": [
+    {
+      "name": "title",
+      "accepts": "text",
+      "required": true,
+      "description": "Short heading that names the dialog."
+    },
+    { "name": "content", "accepts": "content", "required": true, "description": "Body content." },
+    {
+      "name": "actions",
+      "accepts": "component",
+      "component": "button",
+      "description": "Buttons that complete or cancel the task."
+    }
+  ],
+  "anatomy": [
+    { "name": "backdrop", "required": true, "description": "Covers the page behind the dialog." },
+    {
+      "name": "surface",
+      "required": true,
+      "description": "The dialog panel.",
+      "contains": ["header", "body", "footer"]
+    },
+    {
+      "name": "header",
+      "required": true,
+      "description": "Holds the title and close button.",
+      "contains": ["title", "close-button"]
+    },
+    { "name": "title", "slot": "title", "required": true, "description": "Dialog heading." },
+    {
+      "name": "close-button",
+      "component": "button",
+      "description": "Closes the dialog.",
+      "presentWhen": { "options": { "isDismissable": true } }
+    },
+    {
+      "name": "body",
+      "slot": "content",
+      "required": true,
+      "description": "Scrollable content area."
+    },
+    {
+      "name": "footer",
+      "slot": "actions",
+      "description": "Action buttons, primary last in reading order."
+    }
+  ],
+  "states": [{ "name": "open", "trigger": "prop" }],
+  "accessibility": {
+    "role": [
+      { "role": "dialog" },
+      { "role": "alertdialog", "when": { "options": { "kind": "alert" } } }
+    ],
+    "accessibleName": { "required": true, "from": ["title slot"] },
+    "keyboard": [
+      {
+        "key": "Escape",
+        "action": "Requests close.",
+        "when": { "options": { "isDismissable": true } }
+      },
+      {
+        "key": "Tab",
+        "action": "Moves focus to the next focusable element inside the dialog, wrapping at the end."
+      },
+      {
+        "key": "Shift+Tab",
+        "action": "Moves focus to the previous focusable element inside the dialog, wrapping at the start."
+      }
+    ],
+    "attributes": [{ "name": "aria-modal", "value": "true" }],
+    "focus": {
+      "focusable": false,
+      "trap": true,
+      "initial": "The first focusable element in the body, or the least destructive action for an alert.",
+      "restoreTo": "The element that opened the dialog."
+    },
+    "wcag": [
+      { "criterion": "2.1.2", "level": "A", "title": "No Keyboard Trap" },
+      { "criterion": "2.4.3", "level": "A", "title": "Focus Order" },
+      { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
+    ]
+  },
+  "behavior": {
+    "events": [
+      {
+        "name": "openChange",
+        "description": "The dialog asks to open or close. The owner decides by updating isOpen.",
+        "payload": { "isOpen": "boolean" }
+      }
+    ],
+    "rules": [
+      {
+        "id": "DLG-01",
+        "text": "Escape, a backdrop press and the close button emit openChange with isOpen false only when isDismissable is true."
+      },
+      {
+        "id": "DLG-02",
+        "text": "While open, content behind the dialog cannot be focused, pressed or read by assistive technology."
+      },
+      {
+        "id": "DLG-03",
+        "text": "On close, return focus to the element that opened the dialog, if it still exists."
+      },
+      {
+        "id": "DLG-04",
+        "text": "An alert dialog is not dismissable by Escape or backdrop, even if isDismissable is true."
+      }
+    ]
+  },
+  "guidelines": [
+    {
+      "kind": "do",
+      "text": "Title the dialog with the decision or task, such as \"Delete project?\"."
+    },
+    { "kind": "dont", "text": "Do not open a dialog from another dialog." }
+  ],
+  "platformNotes": {
+    "web": "A native dialog element opened as modal provides the inert background and Escape handling. Positioning and scroll locking stay in platform code.",
+    "native": "Use the platform modal. Screen-reader containment and focus return differ between iOS and Android and must be checked on devices."
+  },
+  "lifecycle": { "introduced": "0.1" }
+}

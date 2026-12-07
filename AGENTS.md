@@ -1,0 +1,87 @@
+# AGENTS.md
+
+## Project
+
+Ghost is a design system that must work with **any frontend framework, or none**, on web and mobile (Vue, Nuxt, React, Next, React Native, plain HTML). Every source is platform-neutral data; CSS, TypeScript and React Native outputs are generated from it. It is for the owner's own apps (and maybe their companies later), published on public npm under `@ghost-ds/*`.
+
+The rules that decide what belongs here are in `.claude/rules/ghost-principles.md` (always loaded for Claude Code). In short:
+
+- Only neutral sources: DTCG tokens, JSON specs, style recipes, behavior data, SVG icons. Never Vue, React, React Native, Svelte or web-component code, including in the docs site.
+- Never hand-edit generated output (`dist/`, `build/`, `docs/components/`).
+- **No green, or any variant of it** (hue 70°–195°, teal and cyan included). Success uses the brand's primary color.
+
+Decisions and their reasons live in `docs/research/` (start at its `README.md`; decisions in file 04).
+
+## Layout
+
+| Path                 | Package               | What                                                                                      |
+| -------------------- | --------------------- | ----------------------------------------------------------------------------------------- |
+| `packages/tokens`    | `@ghost-ds/tokens`    | DTCG 2025.10 tokens, brands × modes, Terrazzo → CSS, web, native, JSON                    |
+| `packages/specs`     | `@ghost-ds/specs`     | Component contracts (JSON), schema, generated types and docs                              |
+| `packages/recipes`   | `@ghost-ds/recipes`   | Token rules per part/option/state → CSS classes and React Native resolvers                |
+| `packages/behaviors` | `@ghost-ds/behaviors` | State machines as data → DOM-free runtime for web and React Native                        |
+| `tools/gallery`      | private               | Every component × brand × mode × state; visual regression baselines                       |
+| `docs`               | private               | VitePress site; component pages generated from the packages; `research/` is not published |
+
+Packages find each other by package name (`import.meta.resolve("@ghost-ds/specs/package.json")`), never by relative paths, so scripts work the same in the workspace and after publishing.
+
+Each package writes generated sources to `build/`, then `vp pack` compiles TypeScript into `dist/` (JS plus `.d.ts`) and copies CSS, JSON and Markdown.
+
+## Tooling
+
+[Vite+](https://viteplus.dev) (`vp`, `vpr`, `vpx`) manages install, lint (Oxlint), format (Oxfmt), tasks with caching, and library builds (`vp pack`). Package manager: pnpm 10 (through Vite+). Node 24.
+
+Setup on a new machine: install Vite+ (`curl -fsSL https://vite.plus | bash`), then `vp install`. Or open the repo in its devcontainer.
+
+## Commands
+
+From the root:
+
+- `vp check` — lint and format check (`vp check --fix` to format). Runs on staged files before every commit.
+- `vp run -r build` — build every package in dependency order (cached).
+- `vp run -r test` — every test suite (builds first).
+- `vp run --filter @ghost-ds/docs dev` — docs site at http://localhost:5173 (generates component pages first).
+- `vp run --filter @ghost-ds/gallery serve` — gallery at http://localhost:4173 (the only origin the Playwright MCP may open).
+
+Inside a package folder, `vp run build` and `vp run test` do the same for that package and what it depends on.
+
+| Package   | `test` runs                                                                                  |
+| --------- | -------------------------------------------------------------------------------------------- |
+| tokens    | (build only: the lint enforces tier, naming and color rules)                                 |
+| specs     | (build only: schema plus GS-01 to GS-09)                                                     |
+| recipes   | Browser CSS = recipe = React Native for every combination (Chrome)                           |
+| behaviors | Exhaustive invariants with no DOM globals; behavior → recipe → tokens; Button vs real Chrome |
+| gallery   | Section screenshots vs `baselines/`; every case rendered                                     |
+
+Browser tests use `CHROME_PATH`, else `/usr/sbin/google-chrome-stable`, else Playwright's Chromium (`vpx playwright-core install chromium`).
+
+Gallery baselines depend on the machine's Chrome and fonts. They were created on the owner's Linux machine; regenerate them (`vp run test:update` in `tools/gallery`) after reviewing the screenshots, never to silence a real difference. CI skips the gallery test until baselines are generated in a pinned CI image.
+
+## Adding a component
+
+Deliver in this order, each step with its own build passing:
+
+1. **Spec** (`packages/specs/components/<name>.spec.json`): decide the tier first (full or spec-only). Skill `component-specs`, agent `spec-author`.
+2. **Component tokens** (`packages/tokens/tokens/component/<name>.tokens.json`), aliasing semantic tokens. Skill `design-tokens`, agent `token-architect`.
+3. **Recipe** (`packages/recipes/recipes/<name>.recipe.json`), full tier only. Skill `component-recipes`, agent `recipe-designer`.
+4. **Behavior** (`packages/behaviors/behaviors/<name>.behavior.json`). Skill `component-behaviors`, agent `behavior-designer`.
+5. **Gallery and docs** need no code: pages appear from the data. Add `tools/gallery/fixtures/<name>.json` only for sample text or layout hints. Review visually (skill `visual-review`), then create its baselines.
+6. `vp check` and `vp run -r test` pass.
+
+## Conventions
+
+- Code, specs, docs and skills are in English.
+- Scripts are plain ES modules (`.mjs`); runtimes shipped to apps are TypeScript compiled by `vp pack`.
+- Generators and validators are data-driven: no per-component lists or branches in code.
+- Keep temporary files outside the repo.
+- Before using a library API this repo doesn't use yet, check its current docs (Context7 via the `ctx7` CLI); the stack (Vite+ 1.9, VitePress 2 alpha, Terrazzo 2, TypeScript 6) is newer than most training data.
+
+## Git workflow
+
+- Trunk-based: `main` is the only long-lived branch (`beta`/`alpha` for pre-releases). Short-lived branches named after their intention.
+- [Conventional Commits](https://www.conventionalcommits.org/), enforced by commitlint in the `commit-msg` hook and in CI. Scopes: `tokens`, `specs`, `recipes`, `behaviors`, `gallery`, `docs`, `root`.
+- Releases are automated by semantic-release: all `@ghost-ds/*` packages share one version. Don't hand-edit versions or changelogs.
+
+## Claude Code
+
+`.claude/` holds path-scoped rules, skills and subagents for each layer (`token-architect`, `spec-author`, `recipe-designer`, `behavior-designer`), and `.mcp.json` registers a Playwright server limited to the gallery. See `docs/research/README.md` for the full list.

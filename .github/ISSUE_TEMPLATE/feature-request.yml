@@ -1,0 +1,15 @@
+name: Feature request
+description: A new component, token, option or behavior.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need, and in which app?
+    validations:
+      required: true
+  - type: textarea
+    id: platforms
+    attributes:
+      label: Platforms
+      description: Ghost only builds what works on every platform from neutral data. Say which platforms need it.

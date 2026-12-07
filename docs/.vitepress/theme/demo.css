@@ -1,0 +1,23 @@
+/* Page chrome for demos only. Components are styled by Ghost's recipe CSS, never here. */
+.ghost-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 20px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--color-bg-canvas);
+  color: var(--color-fg-default);
+}
+.ghost-demo__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.ghost-demo__label {
+  min-width: 96px;
+  font-size: 12px;
+  color: var(--color-fg-muted);
+}

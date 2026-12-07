@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ghost.design/schemas/0.1/component.schema.json",
+  "title": "Ghost component spec",
+  "description": "Platform-neutral contract for one component: what it is, its options, parts, states, accessibility and behavior. Styling lives in the component's recipe, not here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "displayName",
+    "description",
+    "category",
+    "tier",
+    "specVersion",
+    "status",
+    "anatomy",
+    "accessibility"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "$ref": "#/$defs/kebab" },
+    "displayName": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "category": {
+      "enum": [
+        "actions",
+        "containers",
+        "feedback",
+        "inputs",
+        "navigation",
+        "overlays",
+        "status",
+        "typography"
+      ]
+    },
+    "tier": {
+      "description": "full: spec, recipe and generated outputs. spec-only: spec and recipe for visuals; positioning and focus code stay per platform.",
+      "enum": ["full", "spec-only"]
+    },
+    "specVersion": { "const": "0.1" },
+    "status": { "enum": ["draft", "stable", "deprecated"] },
+    "options": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
+      "additionalProperties": { "$ref": "#/$defs/option" }
+    },
+    "slots": { "type": "array", "items": { "$ref": "#/$defs/slot" } },
+    "anatomy": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/part" } },
+    "states": { "type": "array", "items": { "$ref": "#/$defs/state" } },
+    "accessibility": { "$ref": "#/$defs/accessibility" },
+    "behavior": { "$ref": "#/$defs/behavior" },
+    "guidelines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "text"],
+        "properties": { "kind": { "enum": ["do", "dont"] }, "text": { "type": "string" } }
+      }
+    },
+    "platformNotes": {
+      "description": "Where platforms must differ. Notes only, never code.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "web": { "type": "string" }, "native": { "type": "string" } }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["introduced"],
+      "properties": {
+        "introduced": { "type": "string" },
+        "deprecated": { "type": "string" },
+        "replacedBy": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "kebab": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "camel": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "description"],
+      "properties": {
+        "type": { "enum": ["enum", "boolean", "string", "number"] },
+        "values": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["value"],
+                "properties": { "value": { "type": "string" }, "description": { "type": "string" } }
+              }
+            ]
+          }
+        },
+        "default": {},
+        "required": { "type": "boolean", "default": false },
+        "description": { "type": "string" }
+      },
+      "if": { "properties": { "type": { "const": "enum" } } },
+      "then": { "required": ["values"] },
+      "else": { "not": { "required": ["values"] } }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "accepts", "description"],
+      "properties": {
+        "name": { "$ref": "#/$defs/kebab" },
+        "accepts": { "enum": ["text", "icon", "content", "component"] },
+        "component": { "$ref": "#/$defs/kebab" },
+        "required": { "type": "boolean", "default": false },
+        "description": { "type": "string" }
+      },
+      "if": { "properties": { "accepts": { "const": "component" } } },
+      "then": { "required": ["component"] }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description"],
+      "properties": {
+        "name": { "$ref": "#/$defs/kebab" },
+        "description": { "type": "string" },
+        "required": { "type": "boolean", "default": false },
+        "component": {
+          "$ref": "#/$defs/kebab",
+          "description": "This part is another Ghost component."
+        },
+        "slot": { "$ref": "#/$defs/kebab", "description": "This part renders the named slot." },
+        "contains": { "type": "array", "items": { "$ref": "#/$defs/kebab" } },
+        "presentWhen": { "$ref": "#/$defs/condition" }
+      }
+    },
+    "condition": {
+      "description": "All listed option values and states must hold.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "options": { "type": "object", "minProperties": 1 },
+        "states": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/kebab" } }
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "trigger"],
+      "properties": {
+        "name": { "$ref": "#/$defs/kebab" },
+        "trigger": { "enum": ["interaction", "prop"] },
+        "precedence": { "type": "integer", "minimum": 0 },
+        "description": { "type": "string" }
+      }
+    },
+    "accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "accessibleName", "keyboard"],
+      "properties": {
+        "role": {
+          "description": "WAI-ARIA role name. Either one role, or a list where the first entry without `when` is the default.",
+          "oneOf": [
+            { "type": "string" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["role"],
+                "properties": {
+                  "role": { "type": "string" },
+                  "when": { "$ref": "#/$defs/condition" }
+                }
+              }
+            }
+          ]
+        },
+        "accessibleName": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required", "from"],
+          "properties": {
+            "required": { "type": "boolean" },
+            "from": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+          }
+        },
+        "keyboard": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "action"],
+            "properties": {
+              "key": { "type": "string" },
+              "action": { "type": "string" },
+              "when": { "$ref": "#/$defs/condition" }
+            }
+          }
+        },
+        "attributes": {
+          "description": "ARIA states and properties, named by their ARIA attribute.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "value"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^aria-[a-z]+$" },
+              "value": { "type": "string" },
+              "when": { "$ref": "#/$defs/condition" }
+            }
+          }
+        },
+        "focus": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "focusable": { "type": "boolean" },
+            "trap": { "type": "boolean" },
+            "initial": { "type": "string" },
+            "restoreTo": { "type": "string" }
+          }
+        },
+        "wcag": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["criterion", "level", "title"],
+            "properties": {
+              "criterion": { "type": "string", "pattern": "^[1-4]\\.[0-9]+\\.[0-9]+$" },
+              "level": { "enum": ["A", "AA", "AAA"] },
+              "title": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "description"],
+            "properties": {
+              "name": { "$ref": "#/$defs/camel" },
+              "description": { "type": "string" },
+              "payload": {
+                "type": "object",
+                "description": "Field name to type: boolean, string or number.",
+                "additionalProperties": { "enum": ["boolean", "string", "number"] }
+              }
+            }
+          }
+        },
+        "rules": {
+          "description": "Normative behavior statements every implementation must follow.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-Z]+-[0-9]{2}$" },
+              "text": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

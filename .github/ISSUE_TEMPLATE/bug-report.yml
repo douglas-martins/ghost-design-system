@@ -1,0 +1,31 @@
+name: Bug report
+description: Something in a Ghost package is wrong.
+labels: [bug]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        [
+          "@ghost-ds/tokens",
+          "@ghost-ds/specs",
+          "@ghost-ds/recipes",
+          "@ghost-ds/behaviors",
+          "docs or gallery",
+        ]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected
+      description: Platform (web framework or none, React Native), brand, mode, component, option and state.
+    validations:
+      required: true

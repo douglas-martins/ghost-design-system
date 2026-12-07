@@ -1,0 +1,130 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "component": "button",
+  "recipeVersion": "0.1",
+  "rules": [
+    {
+      "description": "Layout and shape shared by every button.",
+      "parts": {
+        "container": {
+          "direction": "row",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "gap": "{button.gap}",
+          "radius": "{button.radius}",
+          "borderWidth": "{button.border-width}",
+          "transitionDuration": "{button.transition}",
+          "width": "auto"
+        },
+        "label": { "text": "{button.text}" }
+      }
+    },
+    {
+      "when": { "options": { "size": "sm" } },
+      "parts": {
+        "container": { "minHeight": "{button.min-height.sm}", "paddingX": "{button.padding-x.sm}" },
+        "icon": { "size": "{button.icon-size.sm}" },
+        "spinner": { "size": "{button.icon-size.sm}" }
+      }
+    },
+    {
+      "when": { "options": { "size": "md" } },
+      "parts": {
+        "container": { "minHeight": "{button.min-height.md}", "paddingX": "{button.padding-x.md}" },
+        "icon": { "size": "{button.icon-size.md}" },
+        "spinner": { "size": "{button.icon-size.md}" }
+      }
+    },
+    {
+      "when": { "options": { "size": "lg" } },
+      "parts": {
+        "container": { "minHeight": "{button.min-height.lg}", "paddingX": "{button.padding-x.lg}" },
+        "icon": { "size": "{button.icon-size.lg}" },
+        "spinner": { "size": "{button.icon-size.lg}" }
+      }
+    },
+    {
+      "when": { "options": { "variant": "primary" } },
+      "parts": {
+        "container": { "background": "{button.primary.bg}", "borderColor": "{button.primary.bg}" },
+        "label": { "foreground": "{button.primary.fg}" },
+        "icon": { "foreground": "{button.primary.fg}" },
+        "spinner": { "foreground": "{button.primary.fg}" }
+      }
+    },
+    {
+      "when": { "options": { "variant": "primary" }, "states": ["hover"] },
+      "parts": {
+        "container": {
+          "background": "{button.primary.bg-hover}",
+          "borderColor": "{button.primary.bg-hover}"
+        }
+      }
+    },
+    {
+      "when": { "options": { "variant": "primary" }, "states": ["pressed"] },
+      "parts": {
+        "container": {
+          "background": "{button.primary.bg-active}",
+          "borderColor": "{button.primary.bg-active}"
+        }
+      }
+    },
+    {
+      "when": { "options": { "variant": "secondary" } },
+      "parts": {
+        "container": {
+          "background": "{button.secondary.bg}",
+          "borderColor": "{button.secondary.border}"
+        },
+        "label": { "foreground": "{button.secondary.fg}" },
+        "icon": { "foreground": "{button.secondary.fg}" },
+        "spinner": { "foreground": "{button.secondary.fg}" }
+      }
+    },
+    {
+      "when": { "options": { "variant": "secondary" }, "states": ["hover"] },
+      "parts": { "container": { "background": "{button.secondary.bg-hover}" } }
+    },
+    {
+      "when": { "options": { "variant": "danger" } },
+      "parts": {
+        "container": { "background": "{button.danger.bg}", "borderColor": "{button.danger.bg}" },
+        "label": { "foreground": "{button.danger.fg}" },
+        "icon": { "foreground": "{button.danger.fg}" },
+        "spinner": { "foreground": "{button.danger.fg}" }
+      }
+    },
+    {
+      "when": { "options": { "variant": "danger" }, "states": ["hover"] },
+      "parts": {
+        "container": {
+          "background": "{button.danger.bg-hover}",
+          "borderColor": "{button.danger.bg-hover}"
+        }
+      }
+    },
+    {
+      "when": { "options": { "iconPosition": "end" } },
+      "parts": { "container": { "direction": "row-reverse" } }
+    },
+    {
+      "when": { "options": { "isFullWidth": true } },
+      "parts": { "container": { "width": "fill" } }
+    },
+    {
+      "when": { "states": ["focus-visible"] },
+      "parts": {
+        "container": {
+          "ringColor": "{button.focus-ring.color}",
+          "ringWidth": "{button.focus-ring.width}",
+          "ringOffset": "{button.focus-ring.offset}"
+        }
+      }
+    },
+    {
+      "when": { "states": ["disabled"] },
+      "parts": { "container": { "opacity": "{button.disabled-opacity}" } }
+    }
+  ]
+}

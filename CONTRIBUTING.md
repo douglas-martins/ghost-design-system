@@ -1,0 +1,21 @@
+# Contributing
+
+1. Open the repo in its devcontainer, or install [Vite+](https://viteplus.dev) and run `vp install`.
+2. Create a short-lived branch named after the change (`add-badge-spec`, `fix-button-focus-ring`).
+3. Follow the steps in [AGENTS.md](AGENTS.md#adding-a-component) for components, and the rules in `.claude/rules/` for each layer.
+4. Commit with [Conventional Commits](https://www.conventionalcommits.org/) (`feat(recipes): …`, `fix(tokens): …`). The `commit-msg` hook checks it; the `pre-commit` hook runs `vp check --fix` on staged files.
+5. Before opening a pull request, run what CI runs:
+
+   ```sh
+   vp check
+   vp run -r test
+   vp run --filter @ghost-ds/docs build
+   ```
+
+6. Visual changes: review the gallery (`vp run --filter @ghost-ds/gallery serve`), then update baselines with `vp run test:update` in `tools/gallery` and say so in the pull request.
+
+## Releases
+
+Merges to `main` release automatically with semantic-release. `feat` bumps the minor version, `fix` the patch, and `!` or `BREAKING CHANGE:` the major. All `@ghost-ds/*` packages share one version. `beta` and `alpha` branches publish pre-releases.
+
+Publishing needs the `@ghost-ds` npm organization and an `NPM_TOKEN` secret in the repository.

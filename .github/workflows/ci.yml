@@ -1,0 +1,43 @@
+name: CI
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Check and test
+    runs-on: ubuntu-latest
+    env:
+      # The runner image ships Google Chrome here; the browser tests use it.
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - name: Setup repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.21.1
+        with:
+          node-version: "24"
+          cache: true
+          run-install: true
+
+      - name: Validate PR commits with Commitlint
+        run: vpx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+
+      - name: Lint and format
+        run: vp check
+
+      # Builds every package first (task graph). The gallery's pixel baselines are tied to the
+      # machine that made them, so it is skipped here until they are generated in a pinned image.
+      - name: Test packages
+        run: vp run --filter ./packages test
+
+      - name: Build gallery
+        run: vp run --filter @ghost-ds/gallery build
+
+      - name: Build docs
+        run: vp run --filter @ghost-ds/docs build

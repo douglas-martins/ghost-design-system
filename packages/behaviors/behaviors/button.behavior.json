@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/behavior.schema.json",
+  "component": "button",
+  "behaviorVersion": "0.1",
+  "description": "Hover, press and focus are independent regions. Press is emitted on pointer release inside, Enter key down, or Space key up, never while disabled or pending.",
+  "regions": {
+    "hover": {
+      "initial": "idle",
+      "states": {
+        "idle": { "on": { "POINTER_ENTER": [{ "target": "hovered" }] } },
+        "hovered": { "on": { "POINTER_LEAVE": [{ "target": "idle" }] } }
+      }
+    },
+    "press": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "on": {
+            "PRESS_START": [{ "target": "pressed" }],
+            "KEY_DOWN": [
+              { "when": { "payload": { "key": "Space" } }, "target": "pressed" },
+              { "when": { "payload": { "key": "Enter" } }, "emit": { "name": "press" } }
+            ]
+          }
+        },
+        "pressed": {
+          "on": {
+            "PRESS_END": [
+              {
+                "when": { "payload": { "inside": true } },
+                "target": "idle",
+                "emit": { "name": "press" }
+              },
+              { "target": "idle" }
+            ],
+            "PRESS_CANCEL": [{ "target": "idle" }],
+            "KEY_UP": [
+              {
+                "when": { "payload": { "key": "Space" } },
+                "target": "idle",
+                "emit": { "name": "press" }
+              }
+            ],
+            "KEY_DOWN": [{ "when": { "payload": { "key": "Enter" } }, "emit": { "name": "press" } }]
+          }
+        }
+      }
+    },
+    "focus": {
+      "initial": "blurred",
+      "states": {
+        "blurred": {
+          "on": {
+            "FOCUS": [
+              { "when": { "payload": { "modality": "keyboard" } }, "target": "visible" },
+              { "target": "focused" }
+            ]
+          }
+        },
+        "focused": {
+          "on": {
+            "BLUR": [{ "target": "blurred" }],
+            "KEY_DOWN": [{ "target": "visible" }]
+          }
+        },
+        "visible": { "on": { "BLUR": [{ "target": "blurred" }] } }
+      }
+    }
+  },
+  "emits": {
+    "press": { "when": { "options": { "isDisabled": false, "isPending": false } } }
+  },
+  "exposes": {
+    "hover": { "hover": "hovered" },
+    "pressed": { "press": "pressed" },
+    "focus-visible": { "focus": "visible" }
+  },
+  "invariants": [
+    {
+      "covers": "BTN-01",
+      "never": { "emit": "press" },
+      "when": { "options": { "isDisabled": true } }
+    },
+    {
+      "covers": "BTN-01",
+      "never": { "emit": "press" },
+      "when": { "options": { "isPending": true } }
+    },
+    {
+      "covers": "BTN-03",
+      "never": { "enter": { "focus": "visible" } },
+      "on": "FOCUS",
+      "when": { "payload": { "modality": "pointer" } }
+    },
+    { "covers": "BTN-03", "never": { "enter": { "focus": "visible" } }, "on": "PRESS_START" },
+    {
+      "covers": "keyboard:Enter",
+      "always": { "emit": "press" },
+      "on": "KEY_DOWN",
+      "when": {
+        "payload": { "key": "Enter" },
+        "options": { "isDisabled": false, "isPending": false }
+      }
+    },
+    {
+      "covers": "keyboard:Space",
+      "never": { "emit": "press" },
+      "on": "KEY_DOWN",
+      "when": { "payload": { "key": "Space" } }
+    },
+    {
+      "covers": "keyboard:Space",
+      "always": { "emit": "press" },
+      "on": "KEY_UP",
+      "when": {
+        "payload": { "key": "Space" },
+        "in": { "press": "pressed" },
+        "options": { "isDisabled": false, "isPending": false }
+      }
+    }
+  ],
+  "notModeled": [
+    {
+      "covers": "BTN-02",
+      "reason": "Size and accessible label while pending are layout and assistive-technology concerns: the recipe keeps the size, platform code keeps the label."
+    }
+  ]
+}

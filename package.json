@@ -1,0 +1,57 @@
+{
+  "name": "ghost-design-system",
+  "private": true,
+  "description": "Ghost: a framework-agnostic design system. Neutral sources (tokens, specs, recipes, behaviors) with generated web and React Native outputs.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "prepare": "vp config"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "typescript": "^6.0.3",
+    "vite-plus": "^1.9.0"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
+  },
+  "release": {
+    "branches": [
+      "main",
+      {
+        "name": "beta",
+        "prerelease": true
+      },
+      {
+        "name": "alpha",
+        "prerelease": true
+      }
+    ],
+    "plugins": [
+      [
+        "@semantic-release/commit-analyzer",
+        {
+          "preset": "conventionalcommits"
+        }
+      ],
+      [
+        "@semantic-release/release-notes-generator",
+        {
+          "preset": "conventionalcommits"
+        }
+      ],
+      [
+        "@semantic-release/exec",
+        {
+          "prepareCmd": "pnpm -r --filter \"./packages/*\" exec npm pkg set version=${nextRelease.version}",
+          "publishCmd": "pnpm -r --filter \"./packages/*\" publish --access public --no-git-checks --tag ${nextRelease.channel || 'latest'}"
+        }
+      ],
+      "@semantic-release/github"
+    ]
+  },
+  "packageManager": "pnpm@10.22.0"
+}

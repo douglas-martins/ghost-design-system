@@ -1,0 +1,45 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "Ghost",
+  "version": "2025.10",
+  "description": "Ghost tokens: foundation, then brand, then semantic, then mode, then component. Later entries win on conflict.",
+  "sets": {
+    "foundation": {
+      "sources": [
+        { "$ref": "foundation/color.tokens.json" },
+        { "$ref": "foundation/dimension.tokens.json" },
+        { "$ref": "foundation/typography.tokens.json" },
+        { "$ref": "foundation/motion.tokens.json" }
+      ]
+    },
+    "semantic": {
+      "sources": [{ "$ref": "semantic/base.tokens.json" }]
+    },
+    "component": {
+      "sources": [{ "$ref": "component/button.tokens.json" }]
+    }
+  },
+  "modifiers": {
+    "brand": {
+      "default": "ghost",
+      "contexts": {
+        "ghost": [{ "$ref": "brand/ghost.tokens.json" }],
+        "nova": [{ "$ref": "brand/nova.tokens.json" }]
+      }
+    },
+    "mode": {
+      "default": "light",
+      "contexts": {
+        "light": [{ "$ref": "mode/light.tokens.json" }],
+        "dark": [{ "$ref": "mode/dark.tokens.json" }]
+      }
+    }
+  },
+  "resolutionOrder": [
+    { "$ref": "#/sets/foundation" },
+    { "$ref": "#/modifiers/brand" },
+    { "$ref": "#/sets/semantic" },
+    { "$ref": "#/modifiers/mode" },
+    { "$ref": "#/sets/component" }
+  ]
+}

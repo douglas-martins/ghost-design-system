@@ -1,0 +1,39 @@
+{
+  "$description": "Mode-independent semantic tokens. Only reference brand and foundation paths.",
+  "radius": {
+    "$type": "dimension",
+    "control": { "$value": "{shape.radius.md}" },
+    "container": { "$value": "{shape.radius.lg}" },
+    "pill": { "$value": "{shape.radius.full}" }
+  },
+  "text": {
+    "$type": "typography",
+    "body": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.md}",
+        "fontWeight": "{font.weight.regular}",
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": "{font.line-height.normal}"
+      }
+    },
+    "label": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.sm}",
+        "fontWeight": "{font.weight.semibold}",
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": "{font.line-height.tight}"
+      }
+    },
+    "heading": {
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontSize": "{font.size.2xl}",
+        "fontWeight": "{font.weight.bold}",
+        "letterSpacing": { "value": -0.25, "unit": "px" },
+        "lineHeight": "{font.line-height.tight}"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.vitepress/cache/
+.vitepress/dist/
+docs/.generated/
+.playwright-mcp/
+tools/gallery/dist/
+*.log
+.DS_Store
+.env*
+docs/components/
+docs/public/gallery/
+docs/.vitepress/theme/components.generated.css

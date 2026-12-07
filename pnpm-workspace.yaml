@@ -1,0 +1,15 @@
+packages:
+  - packages/*
+  - tools/*
+  - docs
+# Vite+ ships its own Vite and Vitest builds; every package must use them.
+overrides:
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vitest@*: 5.1.2
+peerDependencyRules:
+  allowAny:
+    - vite
+    - vitest
+  allowedVersions:
+    vite: "*"
+    vitest: "*"

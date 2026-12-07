@@ -1,0 +1,38 @@
+{
+  "name": "@ghost-ds/recipes",
+  "version": "0.0.0",
+  "description": "Ghost style recipes: token rules per part, option and state, generated as CSS classes for any web stack and as React Native style resolvers.",
+  "license": "MIT",
+  "files": [
+    "recipes",
+    "schema",
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./css/*": "./dist/css/*",
+    "./native/*": {
+      "types": "./dist/native/*.d.ts",
+      "default": "./dist/native/*.js"
+    },
+    "./recipes/*": "./recipes/*",
+    "./schema/*": "./schema/*",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@ghost-ds/specs": "workspace:*",
+    "@ghost-ds/tokens": "workspace:*",
+    "ajv": "^8.20.0",
+    "playwright-core": "^1.65.2",
+    "vite-plus": "^1.9.0"
+  },
+  "peerDependencies": {
+    "@ghost-ds/tokens": "workspace:^"
+  }
+}

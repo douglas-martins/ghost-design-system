@@ -1,0 +1,28 @@
+{
+  "name": "@ghost-ds/specs",
+  "version": "0.0.0",
+  "description": "Ghost component specs: framework-neutral JSON contracts for options, slots, anatomy, states, accessibility and behavior rules, with generated types and docs.",
+  "license": "MIT",
+  "files": [
+    "components",
+    "schema",
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    "./components/*": "./components/*",
+    "./schema/*": "./schema/*",
+    "./types/*": {
+      "types": "./dist/types/*.d.ts"
+    },
+    "./docs/*": "./dist/docs/*",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "vite-plus": "^1.9.0"
+  }
+}

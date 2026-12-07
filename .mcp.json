@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--executable-path",
+        "/usr/sbin/google-chrome-stable",
+        "--headless",
+        "--isolated",
+        "--viewport-size",
+        "1280x900",
+        "--output-dir",
+        ".playwright-mcp",
+        "--allowed-origins",
+        "http://localhost:4173;http://127.0.0.1:4173"
+      ]
+    }
+  }
+}

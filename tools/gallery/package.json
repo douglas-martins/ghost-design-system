@@ -1,0 +1,20 @@
+{
+  "name": "@ghost-ds/gallery",
+  "private": true,
+  "description": "Every Ghost component in every brand, mode, option and state, generated from specs, recipes and tokens. Visual review and visual regression tests.",
+  "type": "module",
+  "exports": {
+    "./render": "./scripts/render.mjs",
+    "./fixtures/*": "./fixtures/*",
+    "./package.json": "./package.json"
+  },
+  "devDependencies": {
+    "@ghost-ds/recipes": "workspace:*",
+    "@ghost-ds/specs": "workspace:*",
+    "@ghost-ds/tokens": "workspace:*",
+    "pixelmatch": "^8.0.0",
+    "playwright-core": "^1.65.2",
+    "pngjs": "^7.0.0",
+    "vite-plus": "^1.9.0"
+  }
+}

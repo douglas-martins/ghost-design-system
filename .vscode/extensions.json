@@ -1,0 +1,7 @@
+{
+  "recommendations": [
+    "VoidZero.vite-plus-extension-pack",
+    "ms-playwright.playwright",
+    "anthropic.claude-code"
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "palette": {
+    "$type": "color",
+    "red": {
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9961, 0.949, 0.949],
+          "hex": "#fef2f2"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9961, 0.8863, 0.8863],
+          "hex": "#fee2e2"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9882, 0.6471, 0.6471],
+          "hex": "#fca5a5"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9373, 0.2667, 0.2667],
+          "hex": "#ef4444"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8627, 0.149, 0.149],
+          "hex": "#dc2626"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7255, 0.1098, 0.1098],
+          "hex": "#b91c1c"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.498, 0.1137, 0.1137],
+          "hex": "#7f1d1d"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2706, 0.0392, 0.0392],
+          "hex": "#450a0a"
+        }
+      }
+    },
+    "amber": {
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.9843, 0.9216],
+          "hex": "#fffbeb"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9961, 0.9529, 0.7804],
+          "hex": "#fef3c7"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9882, 0.8275, 0.302],
+          "hex": "#fcd34d"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9608, 0.6196, 0.0431],
+          "hex": "#f59e0b"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.4667, 0.0235],
+          "hex": "#d97706"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7059, 0.3255, 0.0353],
+          "hex": "#b45309"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4706, 0.2078, 0.0588],
+          "hex": "#78350f"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2706, 0.102, 0.0118],
+          "hex": "#451a03"
+        }
+      }
+    },
+    "blue": {
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9373, 0.9647, 1],
+          "hex": "#eff6ff"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8588, 0.9176, 0.9961],
+          "hex": "#dbeafe"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5765, 0.7725, 0.9922],
+          "hex": "#93c5fd"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2314, 0.5098, 0.9647],
+          "hex": "#3b82f6"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1451, 0.3882, 0.9216],
+          "hex": "#2563eb"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1137, 0.3059, 0.8471],
+          "hex": "#1d4ed8"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1176, 0.2275, 0.5412],
+          "hex": "#1e3a8a"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0902, 0.1451, 0.3294],
+          "hex": "#172554"
+        }
+      }
+    }
+  }
+}

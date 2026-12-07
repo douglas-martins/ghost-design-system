@@ -1,0 +1,69 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "example",
+  "displayName": "Example",
+  "description": "Replace: what the component is for, in one or two sentences.",
+  "category": "actions",
+  "tier": "full",
+  "specVersion": "0.1",
+  "status": "draft",
+  "options": {
+    "variant": {
+      "type": "enum",
+      "values": [
+        { "value": "primary", "description": "Replace: when to use this value." },
+        { "value": "secondary", "description": "Replace: when to use this value." }
+      ],
+      "default": "primary",
+      "description": "Replace: what this option changes."
+    },
+    "isDisabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "The component cannot be used."
+    }
+  },
+  "slots": [
+    {
+      "name": "label",
+      "accepts": "text",
+      "required": true,
+      "description": "Replace: what the user provides."
+    }
+  ],
+  "anatomy": [
+    {
+      "name": "container",
+      "required": true,
+      "description": "Outermost visible part.",
+      "contains": ["label"]
+    },
+    { "name": "label", "slot": "label", "required": true, "description": "Replace." }
+  ],
+  "states": [
+    { "name": "hover", "trigger": "interaction", "precedence": 50 },
+    { "name": "focus-visible", "trigger": "interaction", "precedence": 60 },
+    { "name": "pressed", "trigger": "interaction", "precedence": 70 },
+    { "name": "disabled", "trigger": "prop" }
+  ],
+  "accessibility": {
+    "role": "button",
+    "accessibleName": { "required": true, "from": ["label slot"] },
+    "keyboard": [{ "key": "Enter", "action": "Replace: what happens." }],
+    "attributes": [
+      { "name": "aria-disabled", "value": "true", "when": { "states": ["disabled"] } }
+    ],
+    "focus": { "focusable": true },
+    "wcag": [{ "criterion": "2.1.1", "level": "A", "title": "Keyboard" }]
+  },
+  "behavior": {
+    "events": [{ "name": "press", "description": "Replace: what happened." }],
+    "rules": [{ "id": "EXM-01", "text": "Replace: one testable statement." }]
+  },
+  "guidelines": [{ "kind": "do", "text": "Replace." }],
+  "platformNotes": {
+    "web": "Replace or remove: what web implementations must do differently.",
+    "native": "Replace or remove: what native implementations must do differently."
+  },
+  "lifecycle": { "introduced": "0.1" }
+}

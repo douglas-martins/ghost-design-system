@@ -1,0 +1,75 @@
+name: CD
+
+on:
+  push:
+    branches:
+      - main
+      - beta
+      - alpha
+
+jobs:
+  release:
+    name: Release packages and build docs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
+    outputs:
+      new_release_published: ${{ steps.release.outputs.new_release_published }}
+    steps:
+      - name: Setup repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.21.1
+        with:
+          node-version: "24"
+          cache: true
+          run-install: true
+
+      - name: Build packages
+        run: vp run --filter ./packages build
+
+      # One version for every @ghost-ds package (config in the root package.json).
+      - name: Semantic Release
+        id: release
+        uses: cycjimmy/semantic-release-action@v6
+        with:
+          extra_plugins: |
+            @semantic-release/exec
+            conventional-changelog-conventionalcommits
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Build docs
+        if: github.ref_name == 'main'
+        run: vp run --filter @ghost-ds/docs build
+        env:
+          DOCS_BASE: /${{ github.event.repository.name }}/
+
+      - name: Upload docs
+        if: github.ref_name == 'main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/.vitepress/dist/
+
+  deploy-docs:
+    needs: release
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,31 @@
+import { readdirSync } from "node:fs";
+import { defineConfig } from "vite-plus";
+
+const components = readdirSync(new URL("./recipes/", import.meta.url))
+  .filter((f) => f.endsWith(".recipe.json"))
+  .map((f) => f.replace(".recipe.json", ""));
+
+export default defineConfig({
+  run: {
+    tasks: {
+      // Validate (RC-01 to RC-09), generate CSS and React Native sources into build/, compile them into dist/.
+      build: {
+        command: "node scripts/validate.mjs && node scripts/generate.mjs && vp pack",
+        dependsOn: [{ task: "build", from: "devDependencies" }],
+      },
+      // Browser CSS vs recipe vs React Native for every combination, on the published output.
+      test: { command: "node test/equivalence.mjs", dependsOn: ["build"] },
+    },
+  },
+  pack: {
+    entry: {
+      "native/runtime": "build/native/runtime.ts",
+      "native/map": "build/native/map.ts",
+      ...Object.fromEntries(components.map((c) => [`native/${c}`, `build/native/${c}.ts`])),
+    },
+    outDir: "dist",
+    dts: true,
+    platform: "neutral",
+    copy: [{ from: "build/css", to: "dist" }],
+  },
+});

@@ -1,0 +1,12 @@
+{
+  "editor.formatOnSave": true,
+  "files.eol": "\n",
+  "json.schemas": [
+    { "fileMatch": ["**/*.spec.json"], "url": "./packages/specs/schema/component.schema.json" },
+    { "fileMatch": ["**/*.recipe.json"], "url": "./packages/recipes/schema/recipe.schema.json" },
+    {
+      "fileMatch": ["**/*.behavior.json"],
+      "url": "./packages/behaviors/schema/behavior.schema.json"
+    }
+  ]
+}

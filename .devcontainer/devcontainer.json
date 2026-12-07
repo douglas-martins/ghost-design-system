@@ -1,0 +1,22 @@
+{
+  "name": "Ghost design system",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:4-24-trixie",
+  "features": {
+    "ghcr.io/helpers4/devcontainer/vite-plus:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "VoidZero.vite-plus-extension-pack",
+        "streetsidesoftware.code-spell-checker",
+        "ms-playwright.playwright",
+        "anthropic.claude-code"
+      ]
+    }
+  },
+  "postCreateCommand": {
+    "install": "vp install && vpx playwright-core install --with-deps chromium",
+    "setup": "vp env setup"
+  }
+}

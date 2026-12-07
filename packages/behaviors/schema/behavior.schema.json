@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ghost.local/schema/behavior.schema.json",
+  "title": "Ghost component behavior",
+  "description": "Format 0.1. How a component reacts to abstract inputs: parallel regions of states, transitions, emitted events, the interaction states it shows, and checkable invariants for the spec's rules.",
+  "type": "object",
+  "required": ["component", "behaviorVersion", "regions", "emits", "exposes", "invariants"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "component": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "behaviorVersion": { "const": "0.1" },
+    "description": { "type": "string" },
+    "regions": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["initial", "states"],
+        "additionalProperties": false,
+        "properties": {
+          "initial": { "$ref": "#/$defs/name" },
+          "states": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": { "$ref": "#/$defs/name" },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "description": { "type": "string" },
+                "on": {
+                  "type": "object",
+                  "propertyNames": { "pattern": "^[A-Z][A-Z_]*$" },
+                  "additionalProperties": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "$ref": "#/$defs/transition" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "emits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": { "when": { "$ref": "#/$defs/condition" } }
+      }
+    },
+    "exposes": {
+      "description": "Spec interaction state → { region: state } that shows it.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": { "$ref": "#/$defs/name" }
+      }
+    },
+    "invariants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["covers"],
+        "oneOf": [{ "required": ["never"] }, { "required": ["always"] }],
+        "additionalProperties": false,
+        "properties": {
+          "covers": { "$ref": "#/$defs/covers" },
+          "on": { "type": "string", "pattern": "^[A-Z][A-Z_]*$" },
+          "when": { "$ref": "#/$defs/condition" },
+          "never": { "$ref": "#/$defs/outcome" },
+          "always": { "$ref": "#/$defs/outcome" }
+        }
+      }
+    },
+    "notModeled": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["covers", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "covers": { "$ref": "#/$defs/covers" },
+          "reason": { "type": "string", "minLength": 10 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "value": { "type": ["string", "boolean"] },
+    "covers": {
+      "description": "A spec behavior rule id (BTN-01) or keyboard:<key> from the spec's keyboard table.",
+      "type": "string",
+      "pattern": "^([A-Z]+-[0-9]+|keyboard:.+)$"
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "options": { "type": "object", "additionalProperties": { "$ref": "#/$defs/value" } },
+        "payload": { "type": "object", "additionalProperties": { "$ref": "#/$defs/value" } },
+        "in": { "type": "object", "additionalProperties": { "$ref": "#/$defs/name" } }
+      }
+    },
+    "emit": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+        "payload": { "type": "object", "additionalProperties": { "$ref": "#/$defs/value" } }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "anyOf": [{ "required": ["target"] }, { "required": ["emit"] }],
+      "additionalProperties": false,
+      "properties": {
+        "when": { "$ref": "#/$defs/condition" },
+        "target": { "$ref": "#/$defs/name" },
+        "emit": { "$ref": "#/$defs/emit" }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "emit": { "type": "string" },
+        "enter": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/name" }
+        }
+      }
+    }
+  }
+}

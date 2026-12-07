@@ -1,0 +1,36 @@
+{
+  "name": "@ghost-ds/tokens",
+  "version": "0.0.0",
+  "description": "Ghost design tokens (DTCG 2025.10, multi-brand, light and dark) with CSS, web TypeScript, React Native and JSON outputs.",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "tokens"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./css/*": "./dist/css/*",
+    "./json/*": "./dist/json/*",
+    "./web/*": {
+      "types": "./dist/web/*.d.ts",
+      "default": "./dist/web/*.js"
+    },
+    "./native/*": {
+      "types": "./dist/native/*.d.ts",
+      "default": "./dist/native/*.js"
+    },
+    "./tokens/*": "./tokens/*",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@terrazzo/cli": "^2.11.0",
+    "@terrazzo/plugin-css": "^2.11.0",
+    "vite-plus": "^1.9.0"
+  }
+}

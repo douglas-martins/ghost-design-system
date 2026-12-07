@@ -49,10 +49,52 @@ test("generates app CSS, preview CSS and the React Native sources", async () => 
   expect(native).toContain('"direction": "row"');
   expect(read("native/map.ts")).toContain("export const nativeMap = {");
   expect(read("native/runtime.ts")).toContain("export function resolveRecipe");
+  expect(css).toMatchSnapshot("css");
+  expect(read("css/thing.preview.css")).toMatchSnapshot("preview css");
+  expect(native).toMatchSnapshot("native");
+  expect(read("native/map.ts")).toMatchSnapshot("map");
 });
 
 test("handles a spec without options or states", async () => {
   await generate([rules[0]], thingSpec({ options: undefined, states: undefined }));
   expect(read("css/thing.css")).not.toContain("not-allowed");
   expect(read("native/thing.ts")).toContain("export type ThingInteractionState = never;");
+  expect(read("css/thing.css")).toMatchSnapshot("css");
+  expect(read("native/thing.ts")).toMatchSnapshot("native");
+});
+
+test("names a data attribute after each option and a selector for each interaction state", async () => {
+  const spec = thingSpec({
+    options: {
+      isReadOnly: { type: "boolean", default: false },
+      iconSide: { type: "enum", values: ["start", "end"], default: "start" },
+      basisSize: { type: "enum", values: ["sm", "md"], default: "sm" },
+    },
+    states: [
+      { name: "focus-visible", trigger: "interaction", precedence: 60 },
+      { name: "pressed", trigger: "interaction", precedence: 70 },
+    ],
+  });
+  rmSync(join(PACKAGE, "build"), { recursive: true, force: true });
+  await generate(
+    [
+      { when: { states: ["focus-visible"] }, parts: { container: { gap: "{thing.gap}" } } },
+      { when: { states: ["pressed"] }, parts: { container: { gap: "{thing.gap}" } } },
+    ],
+    spec,
+  );
+  const css = read("css/thing.css");
+  expect(css).toContain("on .ghost-thing: data-read-only, data-icon-side, data-basis-size. */");
+  expect(css).toContain(".ghost-thing:where(:focus-visible) {");
+  expect(css).toContain(".ghost-thing:where(:active) {");
+});
+
+test("reads only recipe files", async () => {
+  rmSync(RECIPES, { recursive: true });
+  writeJson(join(RECIPES, "notes.json"), {});
+  const { code, output } = await runScript(() => import("../scripts/generate.mjs"), {
+    cwd: PACKAGE,
+  });
+  expect(code).toBe(0);
+  expect(output).toBe("");
 });

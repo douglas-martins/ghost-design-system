@@ -1,0 +1,393 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generates app CSS, preview CSS and the React Native sources > css 1`] = `
+"/* Generated from thing.recipe.json and thing.spec.json. Do not edit. */
+/* Options are data attributes on .ghost-thing: data-variant, data-disabled, data-text. */
+
+.ghost-thing {
+  box-sizing: border-box;
+  margin: 0;
+  border-style: solid;
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+  transition-property: background-color, border-color, color, outline-color, opacity;
+}
+.ghost-thing:where([data-disabled]) {
+  cursor: not-allowed;
+}
+.ghost-thing__label {
+  flex-shrink: 0;
+}
+
+.ghost-thing {
+  background-color: var(--thing-bg);
+  flex-direction: row;
+}
+.ghost-thing .ghost-thing__label {
+  gap: var(--a-b);
+}
+.ghost-thing:where(:is([data-variant="plain"], :not([data-variant]))) {
+  gap: var(--thing-gap);
+}
+.ghost-thing:where([data-variant="loud"]) {
+  gap: var(--thing-gap);
+}
+.ghost-thing:where([data-disabled]) {
+  opacity: var(--thing-o);
+}
+.ghost-thing:where(:not([data-disabled])) {
+  opacity: var(--thing-o);
+}
+.ghost-thing:where([data-disabled]) .ghost-thing__label {
+  opacity: var(--thing-o);
+}
+.ghost-thing:where(:hover:not([data-disabled])) .ghost-thing__label {
+  color: var(--thing-fg);
+}
+"
+`;
+
+exports[`generates app CSS, preview CSS and the React Native sources > map 1`] = `
+"// Generated. Do not edit.
+export const nativeMap = {
+  "background": {
+    "token": [
+      "backgroundColor"
+    ]
+  },
+  "foreground": {
+    "token": [
+      "color"
+    ]
+  },
+  "borderColor": {
+    "token": [
+      "borderColor"
+    ]
+  },
+  "borderWidth": {
+    "token": [
+      "borderWidth"
+    ]
+  },
+  "radius": {
+    "token": [
+      "borderRadius"
+    ]
+  },
+  "paddingX": {
+    "token": [
+      "paddingHorizontal"
+    ]
+  },
+  "minHeight": {
+    "token": [
+      "minHeight"
+    ]
+  },
+  "gap": {
+    "token": [
+      "gap"
+    ]
+  },
+  "size": {
+    "token": [
+      "width",
+      "height"
+    ]
+  },
+  "opacity": {
+    "token": [
+      "opacity"
+    ]
+  },
+  "text": {
+    "typography": true
+  },
+  "direction": {
+    "keyword": {
+      "row": {
+        "flexDirection": "row"
+      },
+      "row-reverse": {
+        "flexDirection": "row-reverse"
+      },
+      "column": {
+        "flexDirection": "column"
+      }
+    }
+  },
+  "alignItems": {
+    "keyword": {
+      "start": {
+        "alignItems": "flex-start"
+      },
+      "center": {
+        "alignItems": "center"
+      },
+      "end": {
+        "alignItems": "flex-end"
+      },
+      "stretch": {
+        "alignItems": "stretch"
+      }
+    }
+  },
+  "justifyContent": {
+    "keyword": {
+      "start": {
+        "justifyContent": "flex-start"
+      },
+      "center": {
+        "justifyContent": "center"
+      },
+      "end": {
+        "justifyContent": "flex-end"
+      },
+      "between": {
+        "justifyContent": "space-between"
+      }
+    }
+  },
+  "width": {
+    "keyword": {
+      "auto": {
+        "alignSelf": "auto"
+      },
+      "fill": {
+        "alignSelf": "stretch"
+      }
+    }
+  }
+};
+"
+`;
+
+exports[`generates app CSS, preview CSS and the React Native sources > native 1`] = `
+"// Generated from thing.recipe.json and thing.spec.json. Do not edit.
+import { resolveRecipe, toNativeStyles, type CompiledRecipe } from './runtime.ts';
+import { nativeMap } from './map.ts';
+
+export const thingRecipe: CompiledRecipe = {
+  "defaults": {
+    "variant": "plain",
+    "isDisabled": false
+  },
+  "propStates": {
+    "disabled": "isDisabled"
+  },
+  "interactionStates": [
+    "hover",
+    "pressed"
+  ],
+  "rules": [
+    {
+      "parts": {
+        "container": {
+          "background": "thing.bg",
+          "direction": "row"
+        },
+        "label": {
+          "gap": "a.b"
+        }
+      }
+    },
+    {
+      "when": {
+        "options": {
+          "variant": "plain"
+        }
+      },
+      "parts": {
+        "container": {
+          "gap": "thing.gap"
+        }
+      }
+    },
+    {
+      "when": {
+        "options": {
+          "variant": "loud"
+        }
+      },
+      "parts": {
+        "container": {
+          "gap": "thing.gap"
+        }
+      }
+    },
+    {
+      "when": {
+        "options": {
+          "isDisabled": true
+        }
+      },
+      "parts": {
+        "container": {
+          "opacity": "thing.o"
+        }
+      }
+    },
+    {
+      "when": {
+        "options": {
+          "isDisabled": false
+        }
+      },
+      "parts": {
+        "container": {
+          "opacity": "thing.o"
+        }
+      }
+    },
+    {
+      "when": {
+        "states": [
+          "disabled"
+        ]
+      },
+      "parts": {
+        "label": {
+          "opacity": "thing.o"
+        }
+      }
+    },
+    {
+      "when": {
+        "states": [
+          "hover"
+        ]
+      },
+      "parts": {
+        "label": {
+          "foreground": "thing.fg"
+        }
+      }
+    }
+  ]
+};
+
+export type ThingStyleOptions = {
+  variant?: 'plain' | 'loud';
+  isDisabled?: boolean;
+};
+export type ThingInteractionState = 'hover' | 'pressed';
+
+/** Style objects per part for React Native. \`tokens\` is one brand and mode from the token package's native output. */
+export function thingStyles(tokens: unknown, options: ThingStyleOptions = {}, interaction: ThingInteractionState[] = []) {
+  return toNativeStyles(resolveRecipe(thingRecipe, options, interaction), tokens, nativeMap);
+}
+"
+`;
+
+exports[`generates app CSS, preview CSS and the React Native sources > preview css 1`] = `
+"/* Generated from thing.recipe.json and thing.spec.json. Do not edit. Preview build: also matches data-preview states. Not for apps. */
+/* Options are data attributes on .ghost-thing: data-variant, data-disabled, data-text. */
+
+.ghost-thing {
+  box-sizing: border-box;
+  margin: 0;
+  border-style: solid;
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+  transition-property: background-color, border-color, color, outline-color, opacity;
+}
+.ghost-thing:where([data-disabled]) {
+  cursor: not-allowed;
+}
+.ghost-thing__label {
+  flex-shrink: 0;
+}
+
+.ghost-thing {
+  background-color: var(--thing-bg);
+  flex-direction: row;
+}
+.ghost-thing .ghost-thing__label {
+  gap: var(--a-b);
+}
+.ghost-thing:where(:is([data-variant="plain"], :not([data-variant]))) {
+  gap: var(--thing-gap);
+}
+.ghost-thing:where([data-variant="loud"]) {
+  gap: var(--thing-gap);
+}
+.ghost-thing:where([data-disabled]) {
+  opacity: var(--thing-o);
+}
+.ghost-thing:where(:not([data-disabled])) {
+  opacity: var(--thing-o);
+}
+.ghost-thing:where([data-disabled]) .ghost-thing__label {
+  opacity: var(--thing-o);
+}
+.ghost-thing:where(:is(:hover, [data-preview~="hover"]):not([data-disabled])) .ghost-thing__label {
+  color: var(--thing-fg);
+}
+"
+`;
+
+exports[`handles a spec without options or states > css 1`] = `
+"/* Generated from thing.recipe.json and thing.spec.json. Do not edit. */
+/* Options are data attributes on .ghost-thing: . */
+
+.ghost-thing {
+  box-sizing: border-box;
+  margin: 0;
+  border-style: solid;
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+  transition-property: background-color, border-color, color, outline-color, opacity;
+}
+.ghost-thing__label {
+  flex-shrink: 0;
+}
+
+.ghost-thing {
+  background-color: var(--thing-bg);
+  flex-direction: row;
+}
+.ghost-thing .ghost-thing__label {
+  gap: var(--a-b);
+}
+"
+`;
+
+exports[`handles a spec without options or states > native 1`] = `
+"// Generated from thing.recipe.json and thing.spec.json. Do not edit.
+import { resolveRecipe, toNativeStyles, type CompiledRecipe } from './runtime.ts';
+import { nativeMap } from './map.ts';
+
+export const thingRecipe: CompiledRecipe = {
+  "defaults": {},
+  "propStates": {},
+  "interactionStates": [],
+  "rules": [
+    {
+      "parts": {
+        "container": {
+          "background": "thing.bg",
+          "direction": "row"
+        },
+        "label": {
+          "gap": "a.b"
+        }
+      }
+    }
+  ]
+};
+
+export type ThingStyleOptions = {
+
+};
+export type ThingInteractionState = never;
+
+/** Style objects per part for React Native. \`tokens\` is one brand and mode from the token package's native output. */
+export function thingStyles(tokens: unknown, options: ThingStyleOptions = {}, interaction: ThingInteractionState[] = []) {
+  return toNativeStyles(resolveRecipe(thingRecipe, options, interaction), tokens, nativeMap);
+}
+"
+`;

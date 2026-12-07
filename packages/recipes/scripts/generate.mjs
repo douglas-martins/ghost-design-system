@@ -16,7 +16,7 @@ const INTERACTION_CSS = { hover: ":hover", "focus-visible": ":focus-visible", pr
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(`${OUT}/css`, { recursive: true });
-mkdirSync(`${OUT}/native`, { recursive: true });
+mkdirSync(`${OUT}/native`);
 copyFileSync(new URL("./runtime.ts", import.meta.url), `${OUT}/native/runtime.ts`);
 writeFileSync(
   `${OUT}/native/map.ts`,
@@ -28,11 +28,14 @@ const attrFor = (option) =>
   `data-${kebab(option.replace(/^(is|has)(?=[A-Z])/, "")).replace(/^-/, "")}`;
 const valuesOf = (opt) => opt.values.map((v) => (typeof v === "string" ? v : v.value));
 
+// Stryker disable next-line StringLiteral: without an encoding, JSON.parse reads the buffer the same.
+const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+
 for (const file of readdirSync("recipes").filter((f) => f.endsWith(".recipe.json"))) {
-  const recipe = JSON.parse(readFileSync(join("recipes", file), "utf8"));
-  const spec = JSON.parse(readFileSync(join(SPECS, `${recipe.component}.spec.json`), "utf8"));
+  const recipe = readJson(join("recipes", file));
+  const spec = readJson(join(SPECS, `${recipe.component}.spec.json`));
   const options = spec.options ?? {};
-  const states = new Map((spec.states ?? []).map((s) => [s.name, s]));
+  const states = new Map(spec.states?.map((s) => [s.name, s]));
   const sorted = sortRules(recipe.rules, states);
   const cls = `${PREFIX}-${recipe.component}`;
   const hasDisabled = states.has("disabled");
@@ -94,11 +97,8 @@ for (const file of readdirSync("recipes").filter((f) => f.endsWith(".recipe.json
   writeFileSync(`${OUT}/css/${recipe.component}.preview.css`, buildCss(true));
 
   // ---------- React Native ----------
-  const defaults = Object.fromEntries(
-    Object.entries(options)
-      .filter(([, o]) => "default" in o)
-      .map(([k, o]) => [k, o.default]),
-  );
+  // Options without a default are undefined here, which JSON leaves out.
+  const defaults = Object.fromEntries(Object.entries(options).map(([k, o]) => [k, o.default]));
   const propStates = Object.fromEntries(
     [...states.values()]
       .filter((s) => s.trigger === "prop")

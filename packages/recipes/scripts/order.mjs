@@ -19,6 +19,7 @@ export function rank(rule, states) {
 export function compareRank(a, b) {
   if (a.conditions !== b.conditions) return a.conditions - b.conditions;
   const n = Math.max(a.precedence.length, b.precedence.length);
+  // Stryker disable next-line EqualityOperator: past the end both sides are -1, so one more turn changes nothing.
   for (let i = 0; i < n; i++) {
     const x = a.precedence[i] ?? -1;
     const y = b.precedence[i] ?? -1;
@@ -29,8 +30,6 @@ export function compareRank(a, b) {
 
 /** Rules sorted weakest first; applying them in order gives the winner per property. */
 export function sortRules(rules, states) {
-  return rules
-    .map((rule, index) => ({ rule, index, rank: rank(rule, states) }))
-    .sort((a, b) => compareRank(a.rank, b.rank) || a.index - b.index)
-    .map((r) => r.rule);
+  // The sort is stable, so rules of equal strength keep their file order.
+  return [...rules].sort((a, b) => compareRank(rank(a, states), rank(b, states)));
 }

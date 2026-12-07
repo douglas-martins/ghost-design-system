@@ -16,6 +16,30 @@
         "--allowed-origins",
         "http://localhost:4173;http://127.0.0.1:4173"
       ]
+    },
+    "sonarqube": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--init",
+        "-i",
+        "--rm",
+        "-e",
+        "SONARQUBE_TOKEN",
+        "-e",
+        "SONARQUBE_ORG",
+        "-e",
+        "SONARQUBE_READ_ONLY",
+        "-e",
+        "SONARQUBE_TOOLSETS",
+        "sonarsource/sonarqube-mcp:1.34.0.5518"
+      ],
+      "env": {
+        "SONARQUBE_TOKEN": "${SONAR_TOKEN:-}",
+        "SONARQUBE_ORG": "douglas-martins",
+        "SONARQUBE_READ_ONLY": "true",
+        "SONARQUBE_TOOLSETS": "issues,quality-gates,rules,measures,security-hotspots"
+      }
     }
   }
 }

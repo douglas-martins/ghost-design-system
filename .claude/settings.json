@@ -31,9 +31,11 @@
       "Bash(vp check --fix)",
       "Bash(vp run *)",
       "Bash(npx ctx7@latest *)",
-      "mcp__playwright"
+      "mcp__playwright",
+      "mcp__sonarqube"
     ],
     "ask": [
+      "Bash(vp run sonar*)",
       "Bash(vp run test:update*)",
       "Bash(vp run * test:update*)",
       "Bash(vp add *)",

@@ -20,12 +20,12 @@ jobs:
       new_release_published: ${{ steps.release.outputs.new_release_published }}
     steps:
       - name: Setup repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
       - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1.21.1
+        uses: voidzero-dev/setup-vp@3754dd7dbdb32bd8f6d28b6043de13ad3a75f21f # v1.21.1
         with:
           node-version: "24"
           cache: true
@@ -34,10 +34,17 @@ jobs:
       - name: Build packages
         run: vp run --filter "./packages/*" build
 
+      # SonarQube Cloud: analyzes the branch (the baseline pull requests compare against) and stops
+      # the release when the quality gate fails.
+      - name: Static analysis
+        run: vp run sonar
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
       # One version for every @ghost-ds package (config in the root package.json).
       - name: Semantic Release
         id: release
-        uses: cycjimmy/semantic-release-action@v6
+        uses: cycjimmy/semantic-release-action@b12c8f6015dc215fe37bc154d4ad456dd3833c90 # v6
         with:
           extra_plugins: |
             @semantic-release/exec
@@ -55,7 +62,7 @@ jobs:
 
       - name: Upload docs
         if: github.ref_name == 'main'
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: docs/.vitepress/dist/
 
@@ -72,4 +79,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

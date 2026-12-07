@@ -59,6 +59,14 @@ Browser tests use `CHROME_PATH`, else `/usr/sbin/google-chrome-stable`, else Pla
 
 Gallery baselines depend on the machine's Chrome and fonts. They were created on the owner's Linux machine; regenerate them (`vp run test:update` in `tools/gallery`) after reviewing the screenshots, never to silence a real difference. CI skips the gallery test until baselines are generated in a pinned CI image.
 
+## Static analysis (SonarQube Cloud)
+
+Project `douglas-martins_ghost-design-system` (public). `sonar-project.properties` configures it; `vp run sonar` runs it (needs `SONAR_TOKEN`). CI analyzes every pull request and CD analyzes `main`, `beta` and `alpha` before releasing; both fail when the quality gate fails. Coverage is excluded until the tests produce a report ([issue #3](https://github.com/douglas-martins/ghost-design-system/issues/3)).
+
+Write code that avoids the rules that already failed here: give `sort()` a compare function (S2871); avoid regular expressions with overlapping quantifiers, such as `^\s*` with the `m` flag (S8786); use `Number.parseInt` and `Number.parseFloat` (S7773); don't build file paths from command-line arguments (S8707); no `http://` URLs in code (S5332); pin GitHub Actions to a full commit SHA with the tag in a comment (S7637).
+
+Agents read results with the read-only `sonarqube` MCP (Docker; set `SONAR_TOKEN` in your shell to a SonarQube Cloud token), or with the public API: `https://sonarcloud.io/api/qualitygates/project_status?projectKey=douglas-martins_ghost-design-system`.
+
 ## Adding a component
 
 Deliver in this order, each step with its own build passing:
@@ -91,4 +99,4 @@ Deliver in this order, each step with its own build passing:
 
 ## Claude Code
 
-`.claude/` holds path-scoped rules, skills and subagents for each layer (`token-architect`, `spec-author`, `recipe-designer`, `behavior-designer`), and `.mcp.json` registers a Playwright server limited to the gallery. To work on a GitHub issue end to end, run `/resolve-issue <number>`: `issue-planner` proposes the contract, you approve it, the layer agents implement it in the order above, `docs-writer` updates the guide and package READMEs, and `code-reviewer` reviews the result. For dependency bumps (including Dependabot pull requests), use the `dependency-updater` agent. See `docs/research/README.md` for the full list.
+`.claude/` holds path-scoped rules, skills and subagents for each layer (`token-architect`, `spec-author`, `recipe-designer`, `behavior-designer`), and `.mcp.json` registers a Playwright server limited to the gallery and a read-only SonarQube Cloud server (`sonarqube`). To work on a GitHub issue end to end, run `/resolve-issue <number>`: `issue-planner` proposes the contract, you approve it, the layer agents implement it in the order above, `docs-writer` updates the guide and package READMEs, and `code-reviewer` reviews the result. For dependency bumps (including Dependabot pull requests), use the `dependency-updater` agent. See `docs/research/README.md` for the full list.

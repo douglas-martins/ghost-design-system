@@ -59,6 +59,17 @@ Adapted from uimed-vue's `skills/uimed-vue`. Decided 2026-12-07: a separate pack
 - The test checks every import path against the packages' `exports`, every CSS variable against the brand CSS, links, coverage of specs and guide pages, and the page conversion.
 - A peer dependency on the exact same `@ghost-ds/tokens` version keeps it in step. npm 7+ treats a peer mismatch as an install error, so apps upgrade all `@ghost-ds/*` packages together.
 
+## Static analysis (SonarQube Cloud)
+
+Adapted from uimed-vue, which runs `@sonar/scan` in CI with `sonar-project.properties` and `sonar.qualitygate.wait=true`. Set up 2026-12-07:
+
+- Project `douglas-martins_ghost-design-system` in organization `douglas-martins` (public). It started with Automatic Analysis; CI-based analysis replaces it, so Automatic Analysis must be turned off in the project's Administration → Analysis Method.
+- `vp run sonar` (root task, `@sonar/scan`) runs it with the `SONAR_TOKEN` secret: in CI on every pull request (skipped for forks, which get no secrets) and in CD on `main`, `beta`, `alpha` before semantic-release, so a failing gate stops a release.
+- Coverage is excluded (`sonar.coverage.exclusions=**/*`): the tests are Node scripts without a coverage report. Decided 2026-12-07; tracked in [issue #3](https://github.com/douglas-martins/ghost-design-system/issues/3), to solve with the move to Vitest.
+- The first automatic analysis found 17 issues, all in scripts, tests and workflows; all fixed before switching (sort comparators, regexes without backtracking, `Number.parse*`, no command-line paths, no `http://` URL, actions pinned to commit SHAs).
+- Read-only SonarQube MCP for agents (decided 2026-12-07): Docker image `sonarsource/sonarqube-mcp`, pinned, `SONARQUBE_READ_ONLY=true`, toolsets `issues, quality-gates, rules, measures, security-hotspots`, token from the developer's `SONAR_TOKEN` environment variable. `code-reviewer` uses it; the public REST API is the fallback. Evaluation: useful but not essential, because the project is public and its API needs no token.
+- Later option: SonarSource's secretless GitHub Actions authentication (OIDC, `SonarSource/sonarqube-auth-action`) would remove the `SONAR_TOKEN` secret.
+
 ## Docs site
 
 `docs/scripts/generate.mjs` writes, from the built packages and with no per-component code:

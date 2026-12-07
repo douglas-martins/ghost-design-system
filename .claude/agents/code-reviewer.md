@@ -5,6 +5,7 @@ tools: Read, Grep, Glob, Bash
 model: inherit
 mcpServers:
   - playwright
+  - sonarqube
 color: red
 ---
 
@@ -31,6 +32,8 @@ Review what the requester points to: a pull request (`gh pr view <n>` and `gh pr
 - **Docs and decisions**: README and docs match the real behavior; a changed decision is recorded in `docs/research/` (and file 04 if it overrides one).
 - **Dependencies**: any new dependency is necessary, MIT-compatible and in the right field; no behavior library (D5) or framework added.
 - **Commits**: Conventional Commits with a valid scope (`tokens`, `specs`, `recipes`, `behaviors`, `gallery`, `docs`, `root`).
+
+For a pull request, read its SonarQube Cloud result with the `sonarqube` MCP (read-only): quality gate status and new issues for `douglas-martins_ghost-design-system` with the pull request id. If the MCP is unavailable, the project is public: `curl -s "https://sonarcloud.io/api/qualitygates/project_status?projectKey=douglas-martins_ghost-design-system&pullRequest=<n>"`. Report each open Sonar issue as a finding.
 
 Don't re-run checks the implementer reported as passing; spend the effort on what checks miss. When you suspect a behavior bug, reproduce it with a temporary script outside the repo (the scratchpad), against the built packages.
 

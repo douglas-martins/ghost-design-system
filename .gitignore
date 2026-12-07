@@ -18,3 +18,6 @@ docs/.vitepress/theme/components.generated.css
 
 # Generated usage skill references (packages/skill)
 packages/skill/skills/*/references/
+
+# pnpm store when installing inside the devcontainer
+.pnpm-store/

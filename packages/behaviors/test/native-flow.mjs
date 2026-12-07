@@ -11,24 +11,24 @@ const bg = (options = {}) =>
   buttonStyles(tokens, options, b.interactionStates()).container.backgroundColor;
 
 const checks = [];
-const expect = (label, got, want) => checks.push([label, got === want, got, want]);
+const check = (label, got, want) => checks.push([label, got === want, got, want]);
 
 const idle = bg();
 b.send({ type: "PRESS_START", pointer: "touch" }); // onPressIn
-expect("onPressIn shows pressed", b.interactionStates().join(), "pressed");
-expect("pressed background is the bg-active token", bg(), tokens.button.primary["bg-active"]);
+check("onPressIn shows pressed", b.interactionStates().join(), "pressed");
+check("pressed background is the bg-active token", bg(), tokens.button.primary["bg-active"]);
 b.send({ type: "PRESS_END", inside: true }); // onPressOut followed by onPress
-expect("release inside emits press", pressed.join(), "press");
-expect("back to idle background", bg(), idle);
+check("release inside emits press", pressed.join(), "press");
+check("back to idle background", bg(), idle);
 b.send({ type: "PRESS_START", pointer: "touch" });
-expect("still pressed in the machine", b.interactionStates().join(), "pressed");
-expect(
+check("still pressed in the machine", b.interactionStates().join(), "pressed");
+check(
   "disabled cancels the pressed look (plain bg token)",
   bg({ isDisabled: true }),
   tokens.button.primary.bg,
 );
 b.send({ type: "PRESS_END", inside: true }, { isDisabled: true });
-expect("no press while disabled", pressed.length, 1);
+check("no press while disabled", pressed.length, 1);
 
 let failed = 0;
 for (const [label, ok, got, want] of checks) {

@@ -12,6 +12,7 @@ const state = (globalThis.__virtualFs ??= {
   files: new Map(),
   dirs: new Set(),
   removed: new Set(),
+  strict: false,
 });
 
 const abs = (p) => resolve(p instanceof URL ? fileURLToPath(p) : String(p));
@@ -31,6 +32,17 @@ export function reset() {
   state.files.clear();
   state.dirs.clear();
   state.removed.clear();
+  state.strict = false;
+}
+
+/** While a script runs, writing needs the folder to exist, as in Node. Fixtures don't. */
+export async function asNode(run) {
+  state.strict = true;
+  try {
+    return await run();
+  } finally {
+    state.strict = false;
+  }
 }
 
 export function existsSync(p) {
@@ -50,6 +62,7 @@ export function readFileSync(p, options) {
 
 export function writeFileSync(p, data) {
   const path = abs(p);
+  if (state.strict && !existsSync(dirname(path))) throw missing(path);
   state.files.set(path, data);
   addDir(dirname(path));
 }
@@ -97,13 +110,18 @@ export function copyFileSync(from, to) {
   writeFileSync(to, readFileSync(from));
 }
 
-export function cpSync(from, to) {
+export function cpSync(from, to, options) {
   const source = abs(from);
+  if (!options?.recursive && isDirectory(source))
+    throw failure("ERR_FS_EISDIR", `path is a directory, '${source}'`);
   mkdirSync(to, { recursive: true });
   for (const name of readdirSync(source, { recursive: true })) {
     const path = join(source, name);
-    if (state.files.has(path) || (onDisk(path) && real.statSync(path).isFile()))
-      copyFileSync(path, join(abs(to), name));
+    if (state.files.has(path) || (onDisk(path) && real.statSync(path).isFile())) {
+      const target = join(abs(to), name);
+      mkdirSync(dirname(target), { recursive: true });
+      copyFileSync(path, target);
+    }
   }
 }
 

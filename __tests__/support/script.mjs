@@ -1,6 +1,7 @@
 // Helpers to run a script that does its work when imported, and to edit its fixtures.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { asNode } from "./virtual-fs.mjs";
 
 /**
  * Imports a script afresh, as `node script.mjs` would run it from `cwd`.
@@ -19,7 +20,7 @@ export async function runScript(load, { cwd } = {}) {
   vi.resetModules();
   let code = 0;
   try {
-    await load();
+    await asNode(load);
   } catch (error) {
     if (error.exitCode === undefined) throw error;
     code = error.exitCode;

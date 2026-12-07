@@ -1,4 +1,4 @@
-import { readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { pathFrom, runScript, writeJson } from "../../../__tests__/support/script.mjs";
 
@@ -81,4 +81,124 @@ test("describes the less common shapes of a spec", async () => {
   expect(page).toContain("- `pending`: set by an option. Busy.");
   expect(page).toContain("| Enter | Go. Only when iconSide is end. |");
   expect(page).toContain("- Don't: Do that.");
+});
+
+/** Writes these specs in place of the real ones and generates them. */
+async function generateOnly(...specs) {
+  rmSync(COMPONENTS, { recursive: true });
+  for (const s of specs) writeJson(join(COMPONENTS, `${s.name}.spec.json`), s);
+  return generate();
+}
+
+/** A spec with every section, and two of everything that is joined. */
+const everything = {
+  name: "date-field",
+  displayName: "Date field",
+  description: "Every section.",
+  specVersion: "0.2",
+  status: "beta",
+  tier: "full",
+  options: {
+    iconSide: {
+      type: "enum",
+      values: ["start", { value: "end" }],
+      default: "start",
+      description: "Side.",
+    },
+    isDisabled: { type: "boolean", default: false, description: "Off | on." },
+    label: { type: "string", required: true, description: "Name." },
+  },
+  slots: [
+    {
+      name: "actions",
+      accepts: "component",
+      component: "button",
+      required: true,
+      description: "A.",
+    },
+    { name: "hint", accepts: "text", description: "H." },
+  ],
+  anatomy: [
+    { name: "container", required: true, description: "Surface." },
+    {
+      name: "spinner",
+      description: "Busy | wait.",
+      presentWhen: { options: { isDisabled: true, iconSide: "end" }, states: ["pending", "open"] },
+    },
+    { name: "hint", description: "Hint." },
+  ],
+  states: [
+    { name: "pending", trigger: "prop", description: "Busy." },
+    { name: "hover", trigger: "interaction", precedence: 50 },
+  ],
+  accessibility: {
+    role: [{ role: "group" }, { role: "button", when: { states: ["pending"] } }],
+    accessibleName: { required: true, from: ["label", "aria-label"] },
+    attributes: [
+      { name: "aria-busy", value: "true", when: { states: ["pending"] } },
+      { name: "aria-live", value: "polite" },
+    ],
+    focus: { trap: true, initial: "The first field.", restoreTo: "The trigger." },
+    keyboard: [
+      { key: "Enter", action: "Go | stop.", when: { options: { iconSide: "end" } } },
+      { key: "Escape", action: "Close." },
+    ],
+    wcag: [
+      { criterion: "2.1.1", title: "Keyboard", level: "A" },
+      { criterion: "2.4.7", title: "Focus Visible", level: "AA" },
+    ],
+  },
+  behavior: {
+    events: [
+      { name: "press", description: "Pressed." },
+      { name: "change", description: "Changed.", payload: { isOpen: "boolean", value: "string" } },
+    ],
+    rules: [
+      { id: "DTF-01", text: "First." },
+      { id: "DTF-02", text: "Second." },
+    ],
+  },
+  guidelines: [
+    { kind: "do", text: "Label it." },
+    { kind: "dont", text: "Do not hide it." },
+    { kind: "dont", text: "Say Do not twice." },
+  ],
+  platformNotes: { web: "Uses a group.", native: "Uses a view." },
+};
+
+const minimal = {
+  name: "bare",
+  displayName: "Bare",
+  description: "Nothing optional.",
+  specVersion: "0.1",
+  status: "draft",
+  tier: "spec-only",
+  anatomy: [{ name: "container", description: "Surface." }],
+  accessibility: { role: "none", accessibleName: { required: false, from: ["x"] }, keyboard: [] },
+};
+
+test.each([everything, minimal])("types and docs of $name", async (spec) => {
+  await generateOnly(spec);
+  expect(types(spec.name)).toMatchSnapshot("types");
+  expect(docs(spec.name)).toMatchSnapshot("docs");
+});
+
+test("reads only spec files, counts them and starts from an empty dist", async () => {
+  await generate();
+  rmSync(COMPONENTS, { recursive: true });
+  writeJson(join(COMPONENTS, "bare.spec.json"), minimal);
+  writeJson(join(COMPONENTS, "notes.json"), {});
+  const { output } = await generate();
+  expect(output).toBe("Generated types and docs for 1 spec(s)");
+  expect(() => docs("button")).toThrow("ENOENT");
+});
+
+test("creates the output folders from nothing, even without specs", async () => {
+  rmSync(join(PACKAGE, "dist"), { recursive: true, force: true });
+  rmSync(COMPONENTS, { recursive: true });
+  mkdirSync(COMPONENTS);
+  const { output } = await generate();
+  expect(output).toBe("Generated types and docs for 0 spec(s)");
+  expect(existsSync(join(PACKAGE, "dist/types"))).toBe(true);
+  expect(existsSync(join(PACKAGE, "dist/docs"))).toBe(true);
 });

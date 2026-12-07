@@ -7,7 +7,7 @@ const dir = "components";
 const out = "dist";
 rmSync(out, { recursive: true, force: true });
 mkdirSync(`${out}/types`, { recursive: true });
-mkdirSync(`${out}/docs`, { recursive: true });
+mkdirSync(`${out}/docs`);
 
 const pascal = (s) => s.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase());
 const valuesOf = (opt) => opt.values.map((v) => (typeof v === "string" ? { value: v } : v));
@@ -158,9 +158,11 @@ function docs(spec) {
   return md.join("\n");
 }
 
+// Stryker disable next-line StringLiteral: without an encoding, JSON.parse reads the buffer the same.
+const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const files = readdirSync(dir).filter((f) => f.endsWith(".spec.json"));
 for (const f of files) {
-  const spec = JSON.parse(readFileSync(join(dir, f), "utf8"));
+  const spec = readJson(join(dir, f));
   writeFileSync(`${out}/types/${spec.name}.d.ts`, types(spec));
   writeFileSync(`${out}/docs/${spec.name}.md`, docs(spec));
 }

@@ -19,6 +19,9 @@ const TOKENS = pkgDir("@ghost-ds/tokens");
 /** Docs folders that become references, with the same paths. */
 const FOLDERS = ["guide", "components"];
 
+// Stryker disable next-line StringLiteral: without an encoding, JSON.parse reads the buffer the same.
+const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+
 rmSync(REFS, { recursive: true, force: true });
 let pages = 0;
 for (const folder of FOLDERS) {
@@ -41,7 +44,7 @@ const sets = readdirSync(JSON_DIR)
   .sort()
   .map((f) => ({
     name: f.replace(".json", ""),
-    data: JSON.parse(readFileSync(join(JSON_DIR, f), "utf8")),
+    data: readJson(join(JSON_DIR, f)),
   }));
 
 /** Flattens a resolved token tree into `[path, value]` pairs. */

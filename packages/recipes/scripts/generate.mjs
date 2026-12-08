@@ -20,7 +20,12 @@ mkdirSync(`${OUT}/native`);
 copyFileSync(new URL("./runtime.ts", import.meta.url), `${OUT}/native/runtime.ts`);
 writeFileSync(
   `${OUT}/native/map.ts`,
-  `// Generated. Do not edit.\nexport const nativeMap = ${JSON.stringify(nativeMap(), null, 2)};\n`,
+  // `satisfies` keeps the map's own keys, and types its values as toNativeStyles takes them.
+  `// Generated. Do not edit.
+import type { toNativeStyles } from './runtime.ts';
+
+export const nativeMap = ${JSON.stringify(nativeMap(), null, 2)} satisfies Parameters<typeof toNativeStyles>[2];
+`,
 );
 
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());

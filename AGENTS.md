@@ -108,14 +108,15 @@ One mutant at a time, for a faster loop: `vpx stryker run --mutate <file>` (comm
 
 ## Import rules (dependency-cruiser)
 
-`.dependency-cruiser.cjs` checks the imports of every hand-written module; CI runs it right after `vp check`, and CD after building the packages. The cruised folders are listed in the root `vite.config.ts`.
+`.dependency-cruiser.cjs` checks the imports of every hand-written module and of the generated ones that ship (`packages/*/build/`); CI runs it right after `vp check`, and CD after building the packages. The cruised folders are listed in the root `vite.config.ts`.
 
 - No cycles, orphan modules, unresolvable or deprecated imports.
 - Every npm package imported is declared in the closest `package.json`, once. A workspace package that isn't declared doesn't resolve (a package may import itself).
 - Only tests import from `__tests__/` folders.
 - A package imports another only by name, never through a relative path, and only along the graph in `package-graph.json` (Layout, above).
 - A published package never imports another's `scripts/`, `terrazzo/` or tests.
-- The runtimes shipped to apps (`packages/*/scripts/runtime.ts`) don't import dev dependencies or other workspace packages.
+- What ships to apps (`packages/*/build/` and the templates `packages/*/scripts/runtime.ts`) imports only its own package's `build/` and its peer dependencies: no npm or dev dependencies, and a template imports no generator.
+- What ships never imports Node.js core modules, nor a UI framework or platform package (React, React Native, Vue, Svelte, Lit, Zag.js and the like), even as a peer. The list is `FRAMEWORKS` in the config. DOM globals aren't imports: the behaviors model test checks the behaviors runtime for them.
 - No optional dependencies.
 
 The same task first runs `scripts/check-package-graph.mjs`, which checks every `package.json` against the graph and the dependency types above. It also rejects workspace packages in the root `package.json` and under other names. dependency-cruiser can't see dependency types, nor the files read through `import.meta.resolve()`; pnpm only links what a package declares, so the manifests cover both for imports by name. Neither check sees a relative path in a file read (`new URL("../../…")`) or a missing peer dependency: those are left to review.

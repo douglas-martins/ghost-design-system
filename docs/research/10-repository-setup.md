@@ -120,13 +120,13 @@ Plan: free for public repositories, with hourly rate limits that depend on the s
 
 ## Import rules ([issue #36](https://github.com/douglas-martins/ghost-design-system/issues/36))
 
-Taken from the reference project on 2026-12-08: [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) with `recommended-strict`, run in CI and CD. Rules in `AGENTS.md`; rules specific to Ghost's packages are issues #37 and #38.
+Taken from the reference project on 2026-12-08: [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) with `recommended-strict`, run in CI and CD. Rules in `AGENTS.md`; rules specific to Ghost's packages came with issues #37 and #38 (below).
 
 Differences from the reference:
 
 - One root config and task for the whole monorepo. `combinedDependencies` stays off, so each package declares what it imports.
 - `not-to-spec` became "only tests import from `__tests__/`".
-- `not-to-dev-dep` covers only the runtimes compiled into published packages; everything else is build tooling. Workspace packages resolve outside `node_modules`, so `runtime-not-to-workspace` covers them.
+- `use-peer-deps` became the rules for what ships (below); everything else is build tooling.
 - Generated folders use `doNotFollow`, not `exclude`: with `exclude`, a script that only imports built output looked like an orphan.
 - The task depends on the builds (user decision): some imports are of built files, so without them they don't resolve. Allowing unresolvable paths instead would also pass a wrong one. Side effect: CI now builds before the unit tests, so it no longer proves they need no build.
 - Left out: the Vue-specific rules.
@@ -137,7 +137,14 @@ Differences from the reference:
 - dependency-cruiser reports every workspace import as `undetermined`, not dev or peer (it reads npm's `workspaces`, not `pnpm-workspace.yaml`). So `scripts/check-package-graph.mjs` checks the dependency types in each `package.json`.
 - Reads through `import.meta.resolve()` need no scan of the code: pnpm links only what a package declares, and the script checks the declarations.
 - The issue let `gallery` and `docs` use anything published. They can't use `skill`: it is built from the docs, so that would be a cycle.
-- The runtime templates (`scripts/runtime.ts`) still can't import other packages (`runtime-not-to-workspace`). The generated modules that ship aren't checked until issue #38.
+
+### Shipped modules ([issue #38](https://github.com/douglas-martins/ghost-design-system/issues/38))
+
+- Cruised in the same task and config, on the sources (`packages/*/build/` and the runtime templates), not on `dist/`: `vp pack` copies the code of an imported dev dependency into `dist/` and leaves no import to find (tried on 2026-12-08).
+- One `shipped-imports` rule per package, with the peers read from its `package.json`, because workspace peers aren't reported as peers.
+- The framework rule also rejects declared peers.
+- `no-orphans` skips `build/`: a token module imports nothing, and apps are its users.
+- DOM globals aren't imports; the behaviors model test stays the check for them, and covers only the behaviors runtime.
 
 ## Devcontainer
 

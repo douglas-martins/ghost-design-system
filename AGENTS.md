@@ -88,6 +88,8 @@ Never lower a threshold or exclude a file or a whole block to make the run pass.
 
 It mutates the files in place (a copy would resolve the workspace packages outside itself), so commit or save your work first. An interrupted run leaves the sources full of `stryMutAct_` calls, and its backups in `.stryker-tmp/` can be empty: check them before restoring from git, or uncommitted edits are lost.
 
+It runs 4 test processes (`concurrency`), as many as CI, to leave a developer's machine some CPU.
+
 One mutant at a time, for a faster loop: `vpx stryker run --mutate <file>` (comma-separated files, no braces).
 
 ## Import rules (dependency-cruiser)
@@ -95,7 +97,7 @@ One mutant at a time, for a faster loop: `vpx stryker run --mutate <file>` (comm
 `.dependency-cruiser.cjs` checks the imports of every hand-written module; CI runs it right after `vp check`, and CD after building the packages. The cruised folders are listed in the root `vite.config.ts`.
 
 - No cycles, orphan modules, unresolvable or deprecated imports.
-- Every package imported is declared in the closest `package.json`, once.
+- Every npm package imported is declared in the closest `package.json`, once. A workspace package that isn't declared doesn't resolve (a package may import itself).
 - Only tests import from `__tests__/` folders.
 - The runtimes shipped to apps (`packages/*/scripts/runtime.ts`) don't import dev dependencies or other workspace packages.
 - No optional dependencies.

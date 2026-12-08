@@ -7,7 +7,7 @@ const cruise = [
   "'{packages,tools}/*/{scripts,terrazzo,__tests__}'",
   "'{packages,tools}/*/vite.config.ts'",
   "docs/scripts docs/__tests__ docs/.vitepress/config.ts docs/.vitepress/theme docs/vite.config.ts",
-  "vite.config.ts",
+  "vite.config.ts .dependency-cruiser.cjs",
 ].join(" ");
 // Some imports are of built files (package outputs, the docs theme's CSS), so build them first.
 const cruiseDependsOn = ["@ghost-ds/docs#generate"];

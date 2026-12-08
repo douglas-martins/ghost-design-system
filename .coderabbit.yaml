@@ -1,0 +1,132 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit reviews pull requests. It only comments and suggests: it never commits, pushes or
+# approves. Its review is advisory (not a required check). Reasons: docs/research/10-repository-setup.md.
+language: en-US
+early_access: false
+
+reviews:
+  profile: chill
+  auto_approvals:
+    enabled: false
+
+  # Walkthrough: one collapsed comment. The pull request description stays as its author wrote it.
+  high_level_summary: true
+  high_level_summary_in_walkthrough: true
+  collapse_walkthrough: true
+  changed_files_summary: true
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  related_issues: false
+  related_prs: false
+  suggested_labels: false
+  auto_apply_labels: false
+  suggested_reviewers: false
+  auto_assign_reviewers: false
+  poem: false
+  in_progress_fortune: false
+
+  # Advisory: a review that fails never blocks a merge.
+  fail_commit_status: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    # Pre-release branches, besides the default branch.
+    base_branches: ["^beta$", "^alpha$"]
+    # Never pause on pull requests with many commits: every commit gets reviewed.
+    auto_pause_after_reviewed_commits: 0
+
+  # Everything that would write to a branch or open a pull request is off.
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+
+  pre_merge_checks:
+    # Ghost has no docstring coverage target.
+    docstrings:
+      mode: "off"
+
+  tools:
+    # The repository lints and formats with Oxlint and Oxfmt.
+    biome:
+      enabled: false
+
+  # Generated output (never edited by hand) and files nobody reviews line by line.
+  path_filters:
+    - "!**/build/**"
+    - "!**/dist/**"
+    - "!docs/components/**"
+    - "!docs/public/**"
+    - "!docs/.vitepress/cache/**"
+    - "!docs/.vitepress/theme/components.generated.css"
+    - "!packages/skill/skills/*/references/**"
+    - "!tools/gallery/baselines/**"
+    - "!pnpm-lock.yaml"
+
+  # What to look for in each layer. The full rules are in AGENTS.md and .claude/rules/.
+  path_instructions:
+    - path: "packages/tokens/tokens/**/*.json"
+      instructions: |
+        DTCG 2025.10 tokens. Tiers merge foundation, brand, semantic, mode, component, and may
+        only reference earlier ones. Component tokens alias semantic tokens or foundation scales,
+        never `palette.*`, `shape.*` or `font.family.sans/display`. Every brand file defines the
+        same paths, and so does every mode file. Names are lowercase, dotted, kebab-case, and say
+        the role, not the value. No green, teal, cyan or any color with HSL hue 70°–195° (unless
+        saturation is under 8%). Success uses the brand's primary color.
+    - path: "packages/specs/components/*.spec.json"
+      instructions: |
+        Component contract only: no styling, token references or code. It must match
+        packages/specs/schema/component.schema.json and the GS rules in
+        packages/specs/scripts/validate.mjs. Variants are enum options, booleans are `isX` or
+        `hasX`, parts are named for what is seen (`container` is the outermost), and role,
+        accessible name and keyboard are required. Option, part, state and event names are public
+        API: renaming or removing one is breaking.
+    - path: "packages/recipes/recipes/*.recipe.json"
+      instructions: |
+        Each rule says which token a part uses in a situation. Visual values are `{token}`
+        references to the component's own tokens; only layout keywords are literal. Parts,
+        options and states come from the spec, properties from packages/recipes/scripts/props.mjs.
+        Don't rely on rule order, and never combine `disabled` with an interaction state.
+    - path: "packages/behaviors/behaviors/*.behavior.json"
+      instructions: |
+        State machines as data: no DOM, framework APIs, timers or element references. Inputs come
+        from packages/behaviors/scripts/inputs.mjs. Every spec behavior rule and keyboard key has
+        an invariant or a `notModeled` reason. Controlled components request changes instead of
+        changing their own value.
+    - path: "packages/*/scripts/runtime.ts"
+      instructions: |
+        Shipped to apps and run in browsers and React Native: no Node APIs, no DOM globals, no
+        dependencies and no framework code.
+    - path: ".github/workflows/*.yml"
+      instructions: |
+        Pin every action to a full commit SHA with the tag in a comment. Keep permissions minimal,
+        and never expose secrets to pull requests from forks.
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    # AGENTS.md, CLAUDE.md and .claude/rules/ are read by default. This makes the principles
+    # apply to every file, instead of a scope inferred from their text.
+    filePatterns:
+      - files: ".claude/rules/ghost-principles.md"
+        applyTo: "**"
+
+chat:
+  art: false
+
+# Only pull request review: no comments or plans on issues.
+issue_enrichment:
+  auto_enrich:
+    enabled: false
+  planning:
+    enabled: false
+    auto_planning:
+      enabled: false

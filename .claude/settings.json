@@ -31,6 +31,7 @@
       "Bash(vp check --fix)",
       "Bash(vp run *)",
       "Bash(npx ctx7@latest *)",
+      "mcp__context7",
       "mcp__playwright",
       "mcp__sonarqube"
     ],

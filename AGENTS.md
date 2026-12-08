@@ -26,6 +26,20 @@ Decisions and their reasons live in `docs/research/` (start at its `README.md`; 
 
 Packages find each other by package name (`import.meta.resolve("@ghost-ds/specs/package.json")`), never by relative paths, so scripts work the same in the workspace and after publishing.
 
+Dependencies between them go one way. `package-graph.json` holds this graph, one entry per package; adding a package means adding its entry. The checks look only in `packages/`, `tools/` and `docs`: a new folder in `pnpm-workspace.yaml` must be added to them.
+
+| Package         | May use                                                       |
+| --------------- | ------------------------------------------------------------- |
+| `tokens`        | no other package                                              |
+| `specs`         | `tokens`                                                      |
+| `recipes`       | `tokens`, `specs`                                             |
+| `behaviors`     | `tokens`, `specs`, `recipes`                                  |
+| `skill`         | `tokens`, `specs`, `recipes`, `behaviors`, `docs` (its build) |
+| `tools/gallery` | `tokens`, `specs`, `recipes`, `behaviors`                     |
+| `docs`          | `tokens`, `specs`, `recipes`, `behaviors`, `tools/gallery`    |
+
+A published package lists the others in `devDependencies` (build scripts and tests), plus `peerDependencies` for what ships, never in `dependencies`; its peers are never private.
+
 Each package writes generated sources to `build/`, then `vp pack` compiles TypeScript into `dist/` (JS plus `.d.ts`) and copies CSS, JSON and Markdown.
 
 ## Tooling
@@ -40,7 +54,7 @@ From the root:
 
 - `vp check` — lint and format check (`vp check --fix` to format). Runs on staged files before every commit.
 - `vp run -r build` — build every package in dependency order (cached).
-- `vp run depcruise` — import rules (below). Builds what it needs first (cached).
+- `vp run depcruise` — import rules and package boundaries (below). Builds what it needs first (cached).
 - `vp run depcruise:graph` — the import graph in `reports/dependencies.svg`. Needs [Graphviz](https://graphviz.org/).
 - `vp run test` — unit tests of every package, with coverage. Fails below 100% of statements, branches, functions or lines. Needs no build.
 - `vp run -r test` — every test suite: the unit tests, then each package's checks on its built output.
@@ -99,8 +113,12 @@ One mutant at a time, for a faster loop: `vpx stryker run --mutate <file>` (comm
 - No cycles, orphan modules, unresolvable or deprecated imports.
 - Every npm package imported is declared in the closest `package.json`, once. A workspace package that isn't declared doesn't resolve (a package may import itself).
 - Only tests import from `__tests__/` folders.
+- A package imports another only by name, never through a relative path, and only along the graph in `package-graph.json` (Layout, above).
+- A published package never imports another's `scripts/`, `terrazzo/` or tests.
 - The runtimes shipped to apps (`packages/*/scripts/runtime.ts`) don't import dev dependencies or other workspace packages.
 - No optional dependencies.
+
+The same task first runs `scripts/check-package-graph.mjs`, which checks every `package.json` against the graph and the dependency types above. It also rejects workspace packages in the root `package.json` and under other names. dependency-cruiser can't see dependency types, nor the files read through `import.meta.resolve()`; pnpm only links what a package declares, so the manifests cover both for imports by name. Neither check sees a relative path in a file read (`new URL("../../…")`) or a missing peer dependency: those are left to review.
 
 Fix what it reports. An exception goes in the config with its reason; never lower a rule to `warn`.
 

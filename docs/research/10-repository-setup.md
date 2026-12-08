@@ -131,6 +131,14 @@ Differences from the reference:
 - The task depends on the builds (user decision): some imports are of built files, so without them they don't resolve. Allowing unresolvable paths instead would also pass a wrong one. Side effect: CI now builds before the unit tests, so it no longer proves they need no build.
 - Left out: the Vue-specific rules.
 
+### Package boundaries ([issue #37](https://github.com/douglas-martins/ghost-design-system/issues/37))
+
+- The allowed graph is data in `package-graph.json`, outside the config because dependency-cruiser rejects unknown keys. The config makes one rule per entry from it.
+- dependency-cruiser reports every workspace import as `undetermined`, not dev or peer (it reads npm's `workspaces`, not `pnpm-workspace.yaml`). So `scripts/check-package-graph.mjs` checks the dependency types in each `package.json`.
+- Reads through `import.meta.resolve()` need no scan of the code: pnpm links only what a package declares, and the script checks the declarations.
+- The issue let `gallery` and `docs` use anything published. They can't use `skill`: it is built from the docs, so that would be a cycle.
+- The runtime templates (`scripts/runtime.ts`) still can't import other packages (`runtime-not-to-workspace`). The generated modules that ship aren't checked until issue #38.
+
 ## Devcontainer
 
 Aligned with uimed-vue's working devcontainer on 2026-12-07, after a crash left the cached VS Code server in the `vscode` Docker volume truncated (empty `product.json`; removing that folder fixed the connection):

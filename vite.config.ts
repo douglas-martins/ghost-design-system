@@ -3,7 +3,7 @@ import { defineConfig } from "vite-plus";
 // Every hand-written module. depcruise expands the quoted globs itself.
 const cruise = [
   "depcruise",
-  "__tests__",
+  "__tests__ scripts",
   "'{packages,tools}/*/{scripts,terrazzo,__tests__}'",
   "'{packages,tools}/*/vite.config.ts'",
   "docs/scripts docs/__tests__ docs/.vitepress/config.ts docs/.vitepress/theme docs/vite.config.ts",
@@ -22,8 +22,11 @@ export default defineConfig({
       test: { command: "vp test run --coverage", cache: false },
       // Mutation tests (stryker.config.json). Fails when any mutant survives.
       "test:mutations": { command: "stryker run", cache: false },
-      // Import rules (.dependency-cruiser.cjs).
-      depcruise: { command: `${cruise} --output-type err-long`, dependsOn: cruiseDependsOn },
+      // Import rules (.dependency-cruiser.cjs) and package boundaries (package-graph.json).
+      depcruise: {
+        command: `node scripts/check-package-graph.mjs && ${cruise} --output-type err-long`,
+        dependsOn: cruiseDependsOn,
+      },
       // The same modules as a graph, in reports/. Needs Graphviz; CI doesn't run it.
       "depcruise:graph": {
         command: `mkdir -p reports && ${cruise} --output-type dot | dot -T svg > reports/dependencies.svg`,
@@ -39,7 +42,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    include: ["{docs,packages/*,tools/*}/__tests__/**/*.test.mjs"],
+    include: ["__tests__/*.test.mjs", "{docs,packages/*,tools/*}/__tests__/**/*.test.mjs"],
     setupFiles: ["__tests__/support/setup.mjs"],
     // The docs theme imports a generated stylesheet, and unit tests run before any build.
     alias: {
@@ -49,6 +52,7 @@ export default defineConfig({
     coverage: {
       // Every hand-written script and module. A file no test imports counts as 0%.
       include: [
+        "scripts/**",
         "packages/*/scripts/**",
         "packages/tokens/terrazzo/**",
         "tools/*/scripts/**",

@@ -4,6 +4,7 @@
   "plugins": ["@stryker-mutator/vitest-runner"],
   "vitest": { "configFile": "vite.config.ts" },
   "mutate": [
+    "scripts/**/*.mjs",
     "packages/*/scripts/**/*.{mjs,ts}",
     "packages/tokens/terrazzo/**/*.mjs",
     "tools/*/scripts/**/*.mjs",

@@ -16,6 +16,7 @@
    A surviving mutant fails the pull request: see [Mutation tests](AGENTS.md#mutation-tests).
 
 6. Visual changes: review the gallery (`vp run --filter @ghost-ds/gallery serve`), then update baselines with `vp run test:update` in `tools/gallery` and say so in the pull request.
+7. CodeRabbit reviews the pull request. Fix or answer each of its comments: every thread must be resolved before merging. If no review appears, comment `@coderabbitai review`.
 
 ## Releases
 

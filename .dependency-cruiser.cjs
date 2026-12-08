@@ -10,8 +10,8 @@
 //
 // What ships to apps is the TypeScript each package compiles into dist/: the generated build/ and
 // the runtime templates copied into it. The rules check those sources, not dist/, because `vp pack`
-// copies the code of a dev dependency into the output and leaves no import to find. DOM globals
-// (`document`, `window`) are not imports: the behaviors model test checks its runtime for them.
+// copies the code of a dev dependency into the output and leaves no import to find. Platform globals
+// (`document`, `window`) are not imports: tsconfig.shipped.json checks the same files for them.
 
 // By path: the package doesn't export its rules, and a rule's `from` is replaced, not merged.
 const noOrphans = require("./node_modules/dependency-cruiser/configs/rules/no-orphans.cjs");

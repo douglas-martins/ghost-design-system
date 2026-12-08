@@ -144,7 +144,7 @@ Differences from the reference:
 - One `shipped-imports` rule per package, with the peers read from its `package.json`, because workspace peers aren't reported as peers.
 - The framework rule also rejects declared peers.
 - `no-orphans` skips `build/`: a token module imports nothing, and apps are its users.
-- DOM globals aren't imports; the behaviors model test stays the check for them, and covers only the behaviors runtime.
+- Platform globals aren't imports. The behaviors model test only watches its own runtime, on the paths it runs, so `vp run globals` type-checks the same sources with `lib: es2022` and no `types` (user decision, 2026-12-08). That also rejects globals both platforms do have, such as `setTimeout` or `console`: nothing shipped uses one. The model test stays.
 
 ## Devcontainer
 

@@ -1,0 +1,12 @@
+// What ships to apps, type-checked with the JavaScript library only (`vp run globals`, run in CI
+// and CD): no DOM and no Node.js types, so using `document`, `window`, `process` or any other
+// platform global fails to compile. The files are the ones the shipped-* rules in
+// .dependency-cruiser.cjs cover.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2022"],
+    "types": []
+  },
+  "include": ["packages/*/build/**/*.ts", "packages/*/scripts/runtime.ts"]
+}

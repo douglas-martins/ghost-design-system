@@ -34,6 +34,9 @@ jobs:
       - name: Import rules
         run: vp run depcruise
 
+      - name: No platform globals in what ships
+        run: vp run globals
+
       # Builds every package first (task graph). The gallery's pixel baselines are tied to the
       # machine that made them, so it is skipped here until they are generated in a pinned image.
       # Unit tests with 100% coverage; the report goes to SonarQube Cloud below.

@@ -145,6 +145,7 @@ Differences from the reference:
 - The framework rule also rejects declared peers.
 - `no-orphans` skips `build/`: a token module imports nothing, and apps are its users.
 - Platform globals aren't imports. The behaviors model test only watches its own runtime, on the paths it runs, so `vp run globals` type-checks the same sources with `lib: es2022` and no `types` (user decision, 2026-12-08). That also rejects globals both platforms do have, such as `setTimeout` or `console`: nothing shipped uses one. The model test stays.
+- Neither check reads the spec types (`@ghost-ds/specs/types/*`): they are `.d.ts` written straight to `dist/`, whose payloads the schema limits to `boolean`, `string` and `number`.
 
 ## Devcontainer
 

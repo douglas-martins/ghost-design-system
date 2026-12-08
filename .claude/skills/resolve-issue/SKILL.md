@@ -73,7 +73,7 @@ For blocking or important findings, delegate the fix to the owning layer agent (
 CodeRabbit's review is the one kept on the pull request. Once it is open, read the threads:
 
 ```sh
-gh api graphql -F pr=<number> -f query='query($pr: Int!) { repository(owner: "douglas-martins", name: "ghost-design-system") { pullRequest(number: $pr) { reviewThreads(first: 100) { nodes { id isResolved path line comments(first: 20) { nodes { databaseId author { login } body } } } } } } }'
+gh api graphql --paginate -F pr=<number> -f query='query($pr: Int!, $endCursor: String) { repository(owner: "douglas-martins", name: "ghost-design-system") { pullRequest(number: $pr) { reviewThreads(first: 100, after: $endCursor) { pageInfo { hasNextPage endCursor } nodes { id isResolved path line comments(first: 100) { nodes { databaseId author { login } body } } } } } } }'
 ```
 
 Read the review bodies too (`gh pr view <number> --json reviews,comments`): some findings are not threads. If CodeRabbit hasn't reviewed yet, say so and offer to comment `@coderabbitai review`.

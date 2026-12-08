@@ -30,7 +30,7 @@ Never use `--no-verify`, `--amend` after a failed hook, `--force` pushes, `git a
 7. Search for duplicates with `gh pr list --state all --search "<term>"` once per key term (one or two words, from the issues or the changes) and show the matches that matter.
 8. Run the `verify` skill with `full <target>` once, right before the preview, and keep the results. If a step is ❌, report it and ask before going on.
 
-9. Offer to run the `code-reviewer` subagent.
+9. Run the `code-reviewer` subagent on the changes, with the check results, unless it already reviewed them in this conversation or the user says to skip it (then say so under "Notes"). If it reports a blocking or important finding, report it and ask before going on.
 
 ## 2. Draft
 

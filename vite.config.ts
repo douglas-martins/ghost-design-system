@@ -1,11 +1,12 @@
 import { defineConfig } from "vite-plus";
 
-// Every hand-written module. depcruise expands the quoted globs itself.
+// Every hand-written module, plus the generated ones that ship. depcruise expands the quoted globs itself.
 const cruise = [
   "depcruise",
   "__tests__ scripts",
   "'{packages,tools}/*/{scripts,terrazzo,__tests__}'",
   "'{packages,tools}/*/vite.config.ts'",
+  "'packages/*/build'",
   "docs/scripts docs/__tests__ docs/.vitepress/config.ts docs/.vitepress/theme docs/vite.config.ts",
   "vite.config.ts .dependency-cruiser.cjs",
 ].join(" ");

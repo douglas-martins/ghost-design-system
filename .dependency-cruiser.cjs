@@ -1,4 +1,5 @@
-// Import rules for the hand-written modules (`vp run depcruise`, run in CI and CD).
+// Import rules for the hand-written modules and the ones shipped to apps (`vp run depcruise`, run
+// in CI and CD).
 // https://github.com/sverweij/dependency-cruiser/blob/main/doc/rules-reference.md
 //
 // The preset forbids cycles, orphans, unresolvable and deprecated imports, packages missing from the
@@ -6,11 +7,37 @@
 //
 // package-graph.json says which workspace packages each one may use. The rules below check imports
 // against it; scripts/check-package-graph.mjs checks each package.json, in the same task.
+//
+// What ships to apps is the TypeScript each package compiles into dist/: the generated build/ and
+// the runtime templates copied into it. The rules check those sources, not dist/, because `vp pack`
+// copies the code of a dev dependency into the output and leaves no import to find. DOM globals
+// (`document`, `window`) are not imports: the behaviors model test checks its runtime for them.
+
+// By path: the package doesn't export its rules, and a rule's `from` is replaced, not merged.
+const noOrphans = require("./node_modules/dependency-cruiser/configs/rules/no-orphans.cjs");
 const graph = require("./package-graph.json");
 
 // A workspace package's folder, and any file inside one of them.
 const PACKAGE = "^((?:packages|tools)/[^/]+|docs)/";
 const IN_A_PACKAGE = "^(?:packages|tools|docs)/";
+
+// The sources of what a published package ships.
+const shippedFrom = (folder) => `^${folder}/(?:build/|scripts/runtime[.]ts$)`;
+const SHIPPED = shippedFrom("packages/[^/]+");
+// UI frameworks and platforms, installed or not.
+const FRAMEWORKS =
+  "(^|node_modules/)(" +
+  "(react|react-dom|react-native|preact|vue|svelte|solid-js|lit|lit-element|lit-html|expo)(/|$)|" +
+  "@(angular|expo|lit|react-native|sveltejs|vue|zag-js)/)";
+
+const folderOf = new Map(
+  Object.keys(graph).map((folder) => [require(`./${folder}/package.json`).name, folder]),
+);
+/** The folders of the workspace packages that `folder` declares as peers. */
+const peerFolders = (folder) =>
+  Object.keys(require(`./${folder}/package.json`).peerDependencies ?? {}).flatMap(
+    (name) => folderOf.get(name) ?? [],
+  );
 
 /** @type {import("dependency-cruiser").IConfiguration} */
 module.exports = {
@@ -24,23 +51,45 @@ module.exports = {
       to: { path: "(^|/)__tests__/" },
     },
     {
-      name: "not-to-dev-dep",
-      comment:
-        "The runtimes are compiled into the published packages, where apps don't get dev " +
-        "dependencies. Everything else here is build tooling.",
+      ...noOrphans,
       severity: "error",
-      from: { path: "^packages/[^/]+/scripts/runtime[.]ts$" },
-      // Type-only imports count too: they end up in the published `.d.ts`.
-      to: { dependencyTypes: ["npm-dev"] },
+      // Apps import the generated modules, so one that imports nothing (tokens) is not unused.
+      from: { orphan: true, pathNot: [noOrphans.from.pathNot, "^packages/[^/]+/build/"] },
+    },
+    // One rule per published package: what its shipped modules may import.
+    ...Object.keys(graph)
+      .filter((folder) => folder.startsWith("packages/"))
+      .map((folder) => ({
+        name: `shipped-imports:${folder}`,
+        comment:
+          "Apps get a package's own modules and its peer dependencies, nothing else: no npm or " +
+          "dev dependencies, and a template imports no generator (`scripts/*.mjs` runs in Node).",
+        severity: "error",
+        from: { path: shippedFrom(folder) },
+        // Type-only imports count too: they end up in the published `.d.ts`. Workspace peers
+        // resolve outside node_modules, so only their folder shows that they are peers.
+        to: {
+          pathNot: [`${folder}/build/`, ...peerFolders(folder).map((peer) => `${peer}/`)].map(
+            (path) => `^${path}`,
+          ),
+          dependencyTypesNot: ["npm-peer"],
+        },
+      })),
+    {
+      name: "shipped-not-to-node",
+      comment: "The shipped modules run in browsers and React Native, which have no Node.js core.",
+      severity: "error",
+      from: { path: SHIPPED },
+      to: { dependencyTypes: ["core"] },
     },
     {
-      name: "runtime-not-to-workspace",
+      name: "shipped-not-to-framework",
       comment:
-        "Workspace packages resolve outside node_modules, so not-to-dev-dep can't see them. A " +
-        "runtime imports only files next to it; allowing declared peers is up to issue #38.",
+        "Ghost works with any framework or none, so what ships imports none, not even as a peer " +
+        "(.claude/rules/ghost-principles.md). Zag.js is only for the behaviors `zag` research task.",
       severity: "error",
-      from: { path: "^packages/([^/]+)/scripts/runtime[.]ts$" },
-      to: { path: "^(packages|tools)/", pathNot: "^packages/$1/scripts/" },
+      from: { path: SHIPPED },
+      to: { path: FRAMEWORKS },
     },
     {
       name: "by-package-name",
@@ -83,11 +132,13 @@ module.exports = {
     },
   ],
   options: {
-    // Imports of generated files are checked, but their own imports are not.
+    // Imports of these files are checked, but their own imports are not. The packages' build/ is
+    // followed: it is what ships.
     doNotFollow: {
       path: [
         "node_modules",
-        "^(packages|tools)/[^/]+/(build|dist)/",
+        "^(packages|tools)/[^/]+/dist/",
+        "^tools/[^/]+/build/",
         "^docs/(components|[.]generated)/",
         "^docs/[.]vitepress/(cache|dist)/",
       ],

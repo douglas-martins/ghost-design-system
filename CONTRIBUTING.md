@@ -8,6 +8,7 @@
 
    ```sh
    vp check
+   vp run depcruise
    vp run -r test
    vp run --filter @ghost-ds/docs build
    vp run test:mutations

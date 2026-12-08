@@ -31,6 +31,9 @@ jobs:
       - name: Lint and format
         run: vp check
 
+      - name: Import rules
+        run: vp run depcruise
+
       # Builds every package first (task graph). The gallery's pixel baselines are tied to the
       # machine that made them, so it is skipped here until they are generated in a pinned image.
       # Unit tests with 100% coverage; the report goes to SonarQube Cloud below.

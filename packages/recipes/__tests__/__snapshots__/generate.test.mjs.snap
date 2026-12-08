@@ -50,6 +50,8 @@ exports[`generates app CSS, preview CSS and the React Native sources > css 1`] =
 
 exports[`generates app CSS, preview CSS and the React Native sources > map 1`] = `
 "// Generated. Do not edit.
+import type { toNativeStyles } from './runtime.ts';
+
 export const nativeMap = {
   "background": {
     "token": [
@@ -160,7 +162,7 @@ export const nativeMap = {
       }
     }
   }
-};
+} satisfies Parameters<typeof toNativeStyles>[2];
 "
 `;
 

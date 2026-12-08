@@ -11,7 +11,8 @@ const cruise = [
   "vite.config.ts .dependency-cruiser.cjs",
 ].join(" ");
 // Some imports are of built files (package outputs, the docs theme's CSS), so build them first.
-const cruiseDependsOn = ["@ghost-ds/docs#generate"];
+// The globals check reads generated sources, so it needs the same.
+const builtFirst = ["@ghost-ds/docs#generate"];
 
 // Root config: lint, format and staged-file checks for the whole repo.
 // Each package defines its own build and test tasks in its vite.config.ts.
@@ -26,14 +27,16 @@ export default defineConfig({
       // Import rules (.dependency-cruiser.cjs) and package boundaries (package-graph.json).
       depcruise: {
         command: `node scripts/check-package-graph.mjs && ${cruise} --output-type err-long`,
-        dependsOn: cruiseDependsOn,
+        dependsOn: builtFirst,
       },
       // The same modules as a graph, in reports/. Needs Graphviz; CI doesn't run it.
       "depcruise:graph": {
         command: `mkdir -p reports && ${cruise} --output-type dot | dot -T svg > reports/dependencies.svg`,
-        dependsOn: cruiseDependsOn,
+        dependsOn: builtFirst,
         cache: false,
       },
+      // No platform globals in what ships (tsconfig.shipped.json).
+      globals: { command: "tsc -p tsconfig.shipped.json", dependsOn: builtFirst },
       // SonarQube Cloud analysis (sonar-project.properties). Needs SONAR_TOKEN; CI and CD run it.
       sonar: { command: "sonar-scanner-npm", cache: false },
     },

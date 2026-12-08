@@ -55,6 +55,7 @@ From the root:
 - `vp check` — lint and format check (`vp check --fix` to format). Runs on staged files before every commit.
 - `vp run -r build` — build every package in dependency order (cached).
 - `vp run depcruise` — import rules and package boundaries (below). Builds what it needs first (cached).
+- `vp run globals` — type-checks what ships without DOM or Node.js types (`tsconfig.shipped.json`), so `document`, `window`, `process` and the like fail. Builds what it needs first (cached).
 - `vp run depcruise:graph` — the import graph in `reports/dependencies.svg`. Needs [Graphviz](https://graphviz.org/).
 - `vp run test` — unit tests of every package, with coverage. Fails below 100% of statements, branches, functions or lines. Needs no build.
 - `vp run -r test` — every test suite: the unit tests, then each package's checks on its built output.
@@ -116,7 +117,7 @@ One mutant at a time, for a faster loop: `vpx stryker run --mutate <file>` (comm
 - A package imports another only by name, never through a relative path, and only along the graph in `package-graph.json` (Layout, above).
 - A published package never imports another's `scripts/`, `terrazzo/` or tests.
 - What ships to apps (`packages/*/build/` and the templates `packages/*/scripts/runtime.ts`) imports only its own package's `build/` and its peer dependencies: no npm or dev dependencies, and a template imports no generator.
-- What ships never imports Node.js core modules, nor a UI framework or platform package (React, React Native, Vue, Svelte, Lit, Zag.js and the like), even as a peer. The list is `FRAMEWORKS` in the config. DOM globals aren't imports: the behaviors model test checks the behaviors runtime for them.
+- What ships never imports Node.js core modules, nor a UI framework or platform package (React, React Native, Vue, Svelte, Lit, Zag.js and the like), even as a peer. The list is `FRAMEWORKS` in the config. Platform globals aren't imports: `vp run globals` covers them (below).
 - No optional dependencies.
 
 The same task first runs `scripts/check-package-graph.mjs`, which checks every `package.json` against the graph and the dependency types above. It also rejects workspace packages in the root `package.json` and under other names. dependency-cruiser can't see dependency types, nor the files read through `import.meta.resolve()`; pnpm only links what a package declares, so the manifests cover both for imports by name. Neither check sees a relative path in a file read (`new URL("../../…")`) or a missing peer dependency: those are left to review.

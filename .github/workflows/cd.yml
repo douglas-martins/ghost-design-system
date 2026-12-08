@@ -37,6 +37,9 @@ jobs:
       - name: Import rules
         run: vp run depcruise
 
+      - name: No platform globals in what ships
+        run: vp run globals
+
       - name: Unit tests and coverage
         run: vp run test
 

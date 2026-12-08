@@ -50,6 +50,7 @@ The spikes named in files 05 to 09 are now packages (`packages/*`, `tools/galler
 - `.claude/agents/docs-writer.md`: subagent that updates the hand-written docs (guide pages, nav and sidebar, package READMEs) from the package exports and data, never generated pages, then runs the docs build.
 - `.claude/agents/dependency-updater.md`: subagent for dependency updates (Dependabot pull requests, tools, actions, MCP, devcontainer): reads changelogs, compares generated outputs before and after, runs every check, recommends merge or hold. Adapted from uimed-vue.
 - `packages/skill` (`@ghost-ds/skill`): the usage skill shipped to apps, adapted from uimed-vue (file 10). Not a Claude setting for this repo: apps link it into their own `.claude/skills/`.
+- `.mcp.json` server `context7`: Context7 library-docs MCP (local `npx`, version pinned; optional `CONTEXT7_API_KEY` from your shell). Available to the main agent, `issue-planner` and `dependency-updater`; the `ctx7` CLI stays as a fallback.
 - `.mcp.json` server `sonarqube`: read-only SonarQube Cloud MCP (Docker, needs `SONAR_TOKEN` in your shell). See file 10.
 - `.coderabbit.yaml`: CodeRabbit's pull request review on GitHub (comments only, advisory). See file 10.
 - `.claude/agents/code-reviewer.md`: read-only subagent that reviews a branch or pull request against the Ghost principles and layer rules and reports verified findings by severity.

@@ -118,7 +118,7 @@ Deliver in this order, each step with its own build passing:
 - Scripts are plain ES modules (`.mjs`); runtimes shipped to apps are TypeScript compiled by `vp pack`.
 - Generators and validators are data-driven: no per-component lists or branches in code.
 - Keep temporary files outside the repo.
-- Before using a library API this repo doesn't use yet, check its current docs (Context7 via the `ctx7` CLI); the stack (Vite+ 1.9, VitePress 2 alpha, Terrazzo 2, TypeScript 6) is newer than most training data.
+- Before using a library API this repo doesn't use yet, check its current docs (Context7 through its MCP server, or the `ctx7` CLI if the server isn't connected; send only library names and API questions, never secrets, personal data or large pieces of source); the stack (Vite+ 1.9, VitePress 2 alpha, Terrazzo 2, TypeScript 6) is newer than most training data.
 
 ## Git workflow
 
@@ -131,4 +131,4 @@ Deliver in this order, each step with its own build passing:
 
 ## Claude Code
 
-`.claude/` holds path-scoped rules, skills and subagents for each layer (`token-architect`, `spec-author`, `recipe-designer`, `behavior-designer`), and `.mcp.json` registers a Playwright server limited to the gallery and a read-only SonarQube Cloud server (`sonarqube`). To work on a GitHub issue end to end, run `/resolve-issue <number>`: `issue-planner` proposes the contract, you approve it, the layer agents implement it in the order above, `docs-writer` updates the guide and package READMEs, and `code-reviewer` reviews the result. To check the work as CI will, run `/verify` (`/verify full` before a pull request); to commit, push and open the pull request, run `/open-pr`. For dependency bumps (including Dependabot pull requests), use the `dependency-updater` agent. See `docs/research/README.md` for the full list.
+`.claude/` holds path-scoped rules, skills and subagents for each layer (`token-architect`, `spec-author`, `recipe-designer`, `behavior-designer`), and `.mcp.json` registers a Playwright server limited to the gallery, a Context7 server (`context7`, library docs; optional `CONTEXT7_API_KEY`) and a read-only SonarQube Cloud server (`sonarqube`). To work on a GitHub issue end to end, run `/resolve-issue <number>`: `issue-planner` proposes the contract, you approve it, the layer agents implement it in the order above, `docs-writer` updates the guide and package READMEs, and `code-reviewer` reviews the result. To check the work as CI will, run `/verify` (`/verify full` before a pull request); to commit, push and open the pull request, run `/open-pr`. For dependency bumps (including Dependabot pull requests), use the `dependency-updater` agent. See `docs/research/README.md` for the full list.

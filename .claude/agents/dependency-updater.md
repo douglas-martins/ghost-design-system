@@ -1,7 +1,7 @@
 ---
 name: dependency-updater
 description: Evaluates and applies dependency updates of the Ghost design system (Dependabot pull requests, npm packages, GitHub Actions, the Playwright MCP, the devcontainer): reads changelogs and migration guides, updates code if needed, proves generated outputs are unchanged or explains each difference, runs every check and recommends whether to merge. Use when asked about a dependency bump or to update a package.
-tools: Read, Grep, Glob, Edit, Write, Bash
+tools: Read, Grep, Glob, Edit, Write, Bash, mcp__context7
 model: inherit
 color: purple
 ---
@@ -27,6 +27,7 @@ You handle dependency updates of Ghost. Bumps look trivial but break things here
 | `@sonar/scan`                            | root (`vp run sonar`, `sonar-project.properties`)         | Runs SonarQube Cloud analysis in CI and CD; downloads its own scanner engine and Java.                                                                                                                                                                                         |
 | SonarQube MCP                            | `.mcp.json` (`sonarsource/sonarqube-mcp:<exact>`)         | Keep `SONARQUBE_READ_ONLY=true` and the short toolset list.                                                                                                                                                                                                                    |
 | Playwright MCP                           | `.mcp.json` (`@playwright/mcp@<exact>`)                   | Keep the `--allowed-origins` limited to `localhost:4173`.                                                                                                                                                                                                                      |
+| Context7 MCP                             | `.mcp.json` (`@upstash/context7-mcp@<exact>`)             | Keep it pinned; the API key stays in `CONTEXT7_API_KEY`, never in the repository.                                                                                                                                                                                              |
 | Devcontainer                             | `.devcontainer/devcontainer.json`                         | Base image and features (Node 24, Vite+, GitHub CLI).                                                                                                                                                                                                                          |
 | `@ghost-ds/*`                            | `workspace:` ranges                                       | Internal. Never bump these by hand; semantic-release versions them.                                                                                                                                                                                                            |
 
@@ -35,7 +36,7 @@ The published packages have no runtime dependencies. `@ghost-ds/recipes` has a p
 ## Process
 
 1. Identify the update: a Dependabot pull request (`gh pr view <n>` and `gh pr diff <n>`) or the package and target version the requester named. Group what must move together (Vite+ with its overrides; the three `playwright-core` copies; Terrazzo CLI and plugin).
-2. Read what changed between the current and the target version: release notes (`gh release list` / `gh release view` on the package's repository), changelog, migration guides, and the library docs with the `ctx7` CLI (library, then docs, at most three commands). List every breaking or behavior change that could affect this repo.
+2. Read what changed between the current and the target version: release notes (`gh release list` / `gh release view` on the package's repository), changelog, migration guides, and the library docs with the Context7 MCP (`resolve-library-id`, then `query-docs`, at most three calls; the `ctx7` CLI if the server isn't connected). Send only library names and API questions. List every breaking or behavior change that could affect this repo.
 3. Classify the risk: patch, minor or major; any pre-release counts as potentially breaking. Say whether it affects generated outputs (Terrazzo, TypeScript, Vite+ `pack`), checks (Playwright, ajv, pixelmatch, commitlint), the docs site, or only CI.
 4. Check whether the update lets the repo drop a known workaround and say so, without removing it unless asked: the `vite`/`vitest` overrides and the "Failed to create bin" warning, the Chrome fallback in the browser tests, the `lockfile=true` in `.npmrc`, the pinned VitePress alpha.
 5. Before changing anything, build on the base branch and keep a copy of the outputs outside the repo (the scratchpad): `vp run -r build`, then copy every `packages/*/dist/` and `docs/.vitepress/dist/`.

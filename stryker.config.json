@@ -12,6 +12,7 @@
     "docs/.vitepress/theme/index.ts"
   ],
   "inPlace": true,
+  "concurrency": 4,
   "disableTypeChecks": false,
   "reporters": ["clear-text", "progress", "html"],
   "thresholds": { "high": 100, "low": 100, "break": 100 }

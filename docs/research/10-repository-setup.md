@@ -92,8 +92,10 @@ Decided 2026-12-07: Stryker is a quality gate, and a pull request fails when any
 - Snapshots of made-up components pin generated text and data.
 - CI: last step of "Check and test", already required by the ruleset, so the ruleset is unchanged. The HTML report is uploaded when it fails. Not in CD: `main` only takes commits that passed it.
 - No incremental mode: Stryker tracks changes to source and test files, not to snapshots, fixtures or test helpers, so it could reuse stale results.
-- Cost: about 3,400 mutants. 3 minutes with 11 workers; 5 minutes with 3 workers, what a 4-core runner gets, measured on the same 12-core machine, so CI is likely slower.
+- Cost: about 3,400 mutants. On a 12-core machine, 3 minutes with 11 workers and 5 with 3. CI's runner takes 6 minutes with 4.
 - The tests must pass on a fresh checkout, where no build folder exists: a test that expects output to be removed creates a stale file first.
+
+Decided 2026-12-08: `concurrency` is 4. With the default (11 processes on a 12-CPU machine), WSL went down about 30 seconds into a run. The same run succeeded right after the restart, and others had before, so the load is the likely trigger and the root cause is unknown. CI's runner already used 4.
 
 ## Pull request review ([issue #42](https://github.com/douglas-martins/ghost-design-system/issues/42))
 

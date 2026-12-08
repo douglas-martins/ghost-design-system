@@ -1,10 +1,11 @@
 ---
 name: verify
-description: Runs this repository's pull request CI locally and summarizes failures with file and line. Default (quick) - package builds with their validators, lint and format, unit tests with 100% coverage. "full" adds the package test suites, the gallery and docs builds, the gallery visual test, commitlint and the mutation tests. Use before committing (quick) and before opening a pull request (full).
+description: Runs this repository's pull request CI locally and summarizes failures with file and line. Default (quick) - package builds with their validators, lint and format, import rules, unit tests with 100% coverage. "full" adds the package test suites, the gallery and docs builds, the gallery visual test, commitlint and the mutation tests. Use before committing (quick) and before opening a pull request (full).
 argument-hint: "[quick|full] [target-branch]"
 allowed-tools:
   - Bash(vp --version)
   - Bash(vp check)
+  - Bash(vp run depcruise)
   - Bash(vp run test)
   - Bash(vp run --filter "./packages/*" build)
   - Bash(vp run --filter "./packages/*" test)
@@ -36,16 +37,17 @@ Arguments: `$ARGUMENTS` (mode, empty means `quick`, then an optional target bran
 
 1. `vp check`: lint and format.
 2. `vp run --filter "./packages/*" build`: the token lint and the spec, recipe and behavior validators run here.
-3. `vp run test`: unit tests, which fail below 100% coverage.
+3. `vp run depcruise`: the import rules.
+4. `vp run test`: unit tests, which fail below 100% coverage.
 
 `full`: the steps of `quick`, then:
 
-4. `vp run --filter "./packages/*" test`: the checks on built output (they need Chrome; see `AGENTS.md` for `CHROME_PATH`).
-5. `vp run --filter @ghost-ds/gallery build`.
-6. `vp run --filter @ghost-ds/docs build`: fails on dead links.
-7. `vp run --filter @ghost-ds/gallery test`: CI skips it, because the baselines only match on the machine that made them. When every screenshot differs in size on another machine, report ⚠ with the sizes. When the branch changes tokens, recipes, specs, fixtures or the gallery, report ❌ and look at `tools/gallery/dist/diffs/` (skill `visual-review`). Never update baselines.
-8. `vpx commitlint --from <base> --to HEAD --verbose`. Skip it when there are no commits since `<base>`.
-9. `vp run test:mutations`: last, because it takes minutes. It mutates the sources in place: don't edit files while it runs, and first save uncommitted work outside the repo (`git diff` to the scratchpad). If it is interrupted, follow "Mutation tests" in `AGENTS.md` before restoring anything. Report each surviving mutant with `file:line` and its replacement.
+5. `vp run --filter "./packages/*" test`: the checks on built output (they need Chrome; see `AGENTS.md` for `CHROME_PATH`).
+6. `vp run --filter @ghost-ds/gallery build`.
+7. `vp run --filter @ghost-ds/docs build`: fails on dead links.
+8. `vp run --filter @ghost-ds/gallery test`: CI skips it, because the baselines only match on the machine that made them. When every screenshot differs in size on another machine, report ⚠ with the sizes. When the branch changes tokens, recipes, specs, fixtures or the gallery, report ❌ and look at `tools/gallery/dist/diffs/` (skill `visual-review`). Never update baselines.
+9. `vpx commitlint --from <base> --to HEAD --verbose`. Skip it when there are no commits since `<base>`.
+10. `vp run test:mutations`: last, because it takes minutes. It mutates the sources in place: don't edit files while it runs, and first save uncommitted work outside the repo (`git diff` to the scratchpad). If it is interrupted, follow "Mutation tests" in `AGENTS.md` before restoring anything. Report each surviving mutant with `file:line` and its replacement.
 
 Run the long steps with `timeout: 600000`. Don't stop at the first failure: run every step and report all of them, saying when one failed only because an earlier one did. A failed task stops the other tasks of the same command, so run each command above on its own.
 

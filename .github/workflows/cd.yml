@@ -34,6 +34,9 @@ jobs:
       - name: Build packages
         run: vp run --filter "./packages/*" build
 
+      - name: Import rules
+        run: vp run depcruise
+
       - name: Unit tests and coverage
         run: vp run test
 

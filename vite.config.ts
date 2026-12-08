@@ -1,5 +1,17 @@
 import { defineConfig } from "vite-plus";
 
+// Every hand-written module. depcruise expands the quoted globs itself.
+const cruise = [
+  "depcruise",
+  "__tests__",
+  "'{packages,tools}/*/{scripts,terrazzo,__tests__}'",
+  "'{packages,tools}/*/vite.config.ts'",
+  "docs/scripts docs/__tests__ docs/.vitepress/config.ts docs/.vitepress/theme docs/vite.config.ts",
+  "vite.config.ts",
+].join(" ");
+// Some imports are of built files (package outputs, the docs theme's CSS), so build them first.
+const cruiseDependsOn = ["@ghost-ds/docs#generate"];
+
 // Root config: lint, format and staged-file checks for the whole repo.
 // Each package defines its own build and test tasks in its vite.config.ts.
 // Unit tests and coverage run from here (`vp test --coverage`), for every package at once.
@@ -10,6 +22,14 @@ export default defineConfig({
       test: { command: "vp test run --coverage", cache: false },
       // Mutation tests (stryker.config.json). Fails when any mutant survives.
       "test:mutations": { command: "stryker run", cache: false },
+      // Import rules (.dependency-cruiser.cjs).
+      depcruise: { command: `${cruise} --output-type err-long`, dependsOn: cruiseDependsOn },
+      // The same modules as a graph, in reports/. Needs Graphviz; CI doesn't run it.
+      "depcruise:graph": {
+        command: `mkdir -p reports && ${cruise} --output-type dot | dot -T svg > reports/dependencies.svg`,
+        dependsOn: cruiseDependsOn,
+        cache: false,
+      },
       // SonarQube Cloud analysis (sonar-project.properties). Needs SONAR_TOKEN; CI and CD run it.
       sonar: { command: "sonar-scanner-npm", cache: false },
     },

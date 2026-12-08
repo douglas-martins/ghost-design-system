@@ -116,6 +116,19 @@ Configuration (`.coderabbit.yaml`, checked against the [v2 schema](https://coder
 
 Plan: free for public repositories, with hourly rate limits that depend on the star count, and repositories with fewer than 10 stars [can need a manual trigger](https://docs.coderabbit.ai/management/plans) (`@coderabbitai review`).
 
+## Import rules ([issue #36](https://github.com/douglas-martins/ghost-design-system/issues/36))
+
+Taken from the reference project on 2026-12-08: [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) with `recommended-strict`, run in CI and CD. Rules in `AGENTS.md`; rules specific to Ghost's packages are issues #37 and #38.
+
+Differences from the reference:
+
+- One root config and task for the whole monorepo. `combinedDependencies` stays off, so each package declares what it imports.
+- `not-to-spec` became "only tests import from `__tests__/`".
+- `not-to-dev-dep` covers only the runtimes compiled into published packages; everything else is build tooling. Workspace packages resolve outside `node_modules`, so `runtime-not-to-workspace` covers them.
+- Generated folders use `doNotFollow`, not `exclude`: with `exclude`, a script that only imports built output looked like an orphan.
+- The task depends on the builds (user decision): some imports are of built files, so without them they don't resolve. Allowing unresolvable paths instead would also pass a wrong one. Side effect: CI now builds before the unit tests, so it no longer proves they need no build.
+- Left out: the Vue-specific rules.
+
 ## Devcontainer
 
 Aligned with uimed-vue's working devcontainer on 2026-12-07, after a crash left the cached VS Code server in the `vscode` Docker volume truncated (empty `product.json`; removing that folder fixed the connection):

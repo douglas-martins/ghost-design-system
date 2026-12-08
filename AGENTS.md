@@ -40,6 +40,8 @@ From the root:
 
 - `vp check` — lint and format check (`vp check --fix` to format). Runs on staged files before every commit.
 - `vp run -r build` — build every package in dependency order (cached).
+- `vp run depcruise` — import rules (below). Builds what it needs first (cached).
+- `vp run depcruise:graph` — the import graph in `reports/dependencies.svg`. Needs [Graphviz](https://graphviz.org/).
 - `vp run test` — unit tests of every package, with coverage. Fails below 100% of statements, branches, functions or lines. Needs no build.
 - `vp run -r test` — every test suite: the unit tests, then each package's checks on its built output.
 - `vp run test:mutations` — [Stryker](https://stryker-mutator.io/) mutation tests of the hand-written code. Fails when any mutant survives. Takes minutes; CI runs it.
@@ -87,6 +89,18 @@ Never lower a threshold or exclude a file or a whole block to make the run pass.
 It mutates the files in place (a copy would resolve the workspace packages outside itself), so commit or save your work first. An interrupted run leaves the sources full of `stryMutAct_` calls, and its backups in `.stryker-tmp/` can be empty: check them before restoring from git, or uncommitted edits are lost.
 
 One mutant at a time, for a faster loop: `vpx stryker run --mutate <file>` (comma-separated files, no braces).
+
+## Import rules (dependency-cruiser)
+
+`.dependency-cruiser.cjs` checks the imports of every hand-written module; CI runs it right after `vp check`, and CD after building the packages. The cruised folders are listed in the root `vite.config.ts`.
+
+- No cycles, orphan modules, unresolvable or deprecated imports.
+- Every package imported is declared in the closest `package.json`, once.
+- Only tests import from `__tests__/` folders.
+- The runtimes shipped to apps (`packages/*/scripts/runtime.ts`) don't import dev dependencies or other workspace packages.
+- No optional dependencies.
+
+Fix what it reports. An exception goes in the config with its reason; never lower a rule to `warn`.
 
 ## Static analysis (SonarQube Cloud)
 

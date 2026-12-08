@@ -27,8 +27,8 @@ const SHIPPED = shippedFrom("packages/[^/]+");
 // UI frameworks and platforms, installed or not.
 const FRAMEWORKS =
   "(^|node_modules/)(" +
-  "(react|react-dom|react-native|preact|vue|svelte|solid-js|lit|lit-element|lit-html|expo)(/|$)|" +
-  "@(angular|expo|lit|react-native|sveltejs|vue|zag-js)/)";
+  "(react|react-dom|react-native[^/]*|preact|vue|svelte|solid-js|lit|lit-element|lit-html|expo)(/|$)|" +
+  "@(angular|expo|lit|sveltejs|vue|zag-js)/|@react-native[^/]*/)";
 
 const folderOf = new Map(
   Object.keys(graph).map((folder) => [require(`./${folder}/package.json`).name, folder]),

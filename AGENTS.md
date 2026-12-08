@@ -117,10 +117,10 @@ One mutant at a time, for a faster loop: `vpx stryker run --mutate <file>` (comm
 - A package imports another only by name, never through a relative path, and only along the graph in `package-graph.json` (Layout, above).
 - A published package never imports another's `scripts/`, `terrazzo/` or tests.
 - What ships to apps (`packages/*/build/` and the templates `packages/*/scripts/runtime.ts`) imports only its own package's `build/` and its peer dependencies: no npm or dev dependencies, and a template imports no generator.
-- What ships never imports Node.js core modules, nor a UI framework or platform package (React, React Native, Vue, Svelte, Lit, Zag.js and the like), even as a peer. The list is `FRAMEWORKS` in the config. Platform globals aren't imports: `vp run globals` covers them (below).
+- What ships never imports Node.js core modules, nor a UI framework or platform package (React, React Native, Vue, Svelte, Lit, Zag.js and the like), even as a peer. The list is `FRAMEWORKS` in the config. Platform globals aren't imports: `vp run globals` covers them (Commands, above).
 - No optional dependencies.
 
-The same task first runs `scripts/check-package-graph.mjs`, which checks every `package.json` against the graph and the dependency types above. It also rejects workspace packages in the root `package.json` and under other names. dependency-cruiser can't see dependency types, nor the files read through `import.meta.resolve()`; pnpm only links what a package declares, so the manifests cover both for imports by name. Neither check sees a relative path in a file read (`new URL("../../…")`) or a missing peer dependency: those are left to review.
+The same task first runs `scripts/check-package-graph.mjs`, which checks every `package.json` against the graph and the dependency types above. It also rejects workspace packages in the root `package.json` and under other names. dependency-cruiser can't see dependency types, nor the files read through `import.meta.resolve()`; pnpm only links what a package declares, so the manifests cover both for imports by name. Neither check sees a relative path in a file read (`new URL("../../…")`) or a missing peer dependency that no shipped module imports (CSS that uses token variables): those are left to review.
 
 Fix what it reports. An exception goes in the config with its reason; never lower a rule to `warn`.
 

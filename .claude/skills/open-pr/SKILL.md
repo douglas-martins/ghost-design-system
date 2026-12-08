@@ -66,4 +66,4 @@ Show everything in one message: the branch, each commit with its files and messa
 
    Add `--draft`, `--reviewer` or `--label` only when the user asks for them.
 
-4. Run `gh pr view <branch>` and return the URL. Offer to watch the checks (`gh pr checks <branch> --watch`): the "Check and test" job includes the SonarQube Cloud quality gate, and the pull request can't be merged until it passes.
+4. Run `gh pr view <branch>` and return the URL. Offer to watch the checks (`gh pr checks <branch> --watch`): the "Check and test" job includes the SonarQube Cloud quality gate, and the pull request can't be merged until it passes. CodeRabbit also reviews it, and its threads must be resolved before merging: offer to read and handle them as in step 7 of the `resolve-issue` skill.

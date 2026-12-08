@@ -95,6 +95,27 @@ Decided 2026-12-07: Stryker is a quality gate, and a pull request fails when any
 - Cost: about 3,400 mutants. 3 minutes with 11 workers; 5 minutes with 3 workers, what a 4-core runner gets, measured on the same 12-core machine, so CI is likely slower.
 - The tests must pass on a fresh checkout, where no build folder exists: a test that expects output to be removed creates a stale file first.
 
+## Pull request review ([issue #42](https://github.com/douglas-martins/ghost-design-system/issues/42))
+
+Decided 2026-12-08: CodeRabbit is the review of record on pull requests. The local `code-reviewer` and `/code-review` stay as the review before opening one, but they leave nothing on the pull request and don't see Dependabot or github.com edits.
+
+User decisions:
+
+- **Advisory.** Not a required check: rate limits or an outage must not block a merge. "Protect main" already requires review threads to be resolved.
+- Reviews Dependabot pull requests, not drafts.
+- One collapsed walkthrough comment; the pull request description isn't edited; no diagrams, poems, effort estimate, related items, or label and reviewer suggestions.
+
+Configuration (`.coderabbit.yaml`, checked against the [v2 schema](https://coderabbit.ai/integrations/schema.v2.json)):
+
+- Comments and suggestions only: no approvals, and every finishing touch that commits or opens a pull request is off.
+- `chill` profile. Auto-pause is off, so later commits are reviewed too.
+- It reads `AGENTS.md`, `CLAUDE.md` and `.claude/rules/` by itself, so the rules aren't copied. Path instructions only add what to look for in each layer.
+- Generated output, gallery baselines and the lockfile are filtered out.
+- Docstring check off, Biome off (Oxlint and Oxfmt), no issue enrichment or planning.
+- App installed on this repository only.
+
+Plan: free for public repositories, with hourly rate limits that depend on the star count, and repositories with fewer than 10 stars [can need a manual trigger](https://docs.coderabbit.ai/management/plans) (`@coderabbitai review`).
+
 ## Devcontainer
 
 Aligned with uimed-vue's working devcontainer on 2026-12-07, after a crash left the cached VS Code server in the `vscode` Docker volume truncated (empty `product.json`; removing that folder fixed the connection):

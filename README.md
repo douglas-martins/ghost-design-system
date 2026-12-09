@@ -8,6 +8,7 @@ A design system for any frontend framework, or none, on web and mobile. Tokens, 
 | [`@ghost-ds/specs`](packages/specs)         | Component contracts                                       |
 | [`@ghost-ds/recipes`](packages/recipes)     | CSS classes and React Native styles per component         |
 | [`@ghost-ds/behaviors`](packages/behaviors) | DOM-free behavior runtime for web and React Native        |
+| [`@ghost-ds/icons`](packages/icons)         | Curated Lucide subset and own icons, as SVG and data      |
 
 Docs: the VitePress site in [`docs/`](docs) (`vp run --filter @ghost-ds/docs dev`). Research and decisions: [`docs/research/`](docs/research/README.md).
 

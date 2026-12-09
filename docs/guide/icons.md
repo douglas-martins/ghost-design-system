@@ -54,7 +54,7 @@ import type { Icon as GhostIcon } from "@ghost-ds/icons";
 import { iconHome } from "@ghost-ds/icons/icons/home";
 import { ghost } from "@ghost-ds/tokens/native/ghost";
 
-const shapes: Record<string, ComponentType<Record<string, string>>> = {
+const shapes: Record<string, ComponentType<object>> = {
   path: Path,
   circle: Circle,
   rect: Rect,

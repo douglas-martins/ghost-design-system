@@ -594,13 +594,301 @@ exports[`builds a page per brand and styled component, with every case > cases 1
     "section": "dark",
     "states": [],
   },
+  {
+    "brand": "ghost",
+    "component": "icons",
+    "id": "icons.ghost.light.name-home.size-sm",
+    "mode": "light",
+    "options": {
+      "name": "home",
+      "size": "sm",
+    },
+    "page": "/ghost/icons.html",
+    "section": "light",
+  },
+  {
+    "brand": "ghost",
+    "component": "icons",
+    "id": "icons.ghost.light.name-home.size-md",
+    "mode": "light",
+    "options": {
+      "name": "home",
+      "size": "md",
+    },
+    "page": "/ghost/icons.html",
+    "section": "light",
+  },
+  {
+    "brand": "ghost",
+    "component": "icons",
+    "id": "icons.ghost.light.name-home.size-lg",
+    "mode": "light",
+    "options": {
+      "name": "home",
+      "size": "lg",
+    },
+    "page": "/ghost/icons.html",
+    "section": "light",
+  },
+  {
+    "brand": "ghost",
+    "component": "icons",
+    "id": "icons.ghost.light.name-arrow<right.size-sm",
+    "mode": "light",
+    "options": {
+      "name": "arrow<right",
+      "size": "sm",
+    },
+    "page": "/ghost/icons.html",
+    "section": "light",
+  },
+  {
+    "brand": "ghost",
+    "component": "icons",
+    "id": "icons.ghost.light.name-arrow<right.size-md",
+    "mode": "light",
+    "options": {
+      "name": "arrow<right",
+      "size": "md",
+    },
+    "page": "/ghost/icons.html",
+    "section": "light",
+  },
+  {
+    "brand": "ghost",
+    "component": "icons",
+    "id": "icons.ghost.light.name-arrow<right.size-lg",
+    "mode": "light",
+    "options": {
+      "name": "arrow<right",
+      "size": "lg",
+    },
+    "page": "/ghost/icons.html",
+    "section": "light",
+  },
+  {
+    "brand": "ghost",
+    "component": "icons",
+    "id": "icons.ghost.dark.name-home.size-sm",
+    "mode": "dark",
+    "options": {
+      "name": "home",
+      "size": "sm",
+    },
+    "page": "/ghost/icons.html",
+    "section": "dark",
+  },
+  {
+    "brand": "ghost",
+    "component": "icons",
+    "id": "icons.ghost.dark.name-home.size-md",
+    "mode": "dark",
+    "options": {
+      "name": "home",
+      "size": "md",
+    },
+    "page": "/ghost/icons.html",
+    "section": "dark",
+  },
+  {
+    "brand": "ghost",
+    "component": "icons",
+    "id": "icons.ghost.dark.name-home.size-lg",
+    "mode": "dark",
+    "options": {
+      "name": "home",
+      "size": "lg",
+    },
+    "page": "/ghost/icons.html",
+    "section": "dark",
+  },
+  {
+    "brand": "ghost",
+    "component": "icons",
+    "id": "icons.ghost.dark.name-arrow<right.size-sm",
+    "mode": "dark",
+    "options": {
+      "name": "arrow<right",
+      "size": "sm",
+    },
+    "page": "/ghost/icons.html",
+    "section": "dark",
+  },
+  {
+    "brand": "ghost",
+    "component": "icons",
+    "id": "icons.ghost.dark.name-arrow<right.size-md",
+    "mode": "dark",
+    "options": {
+      "name": "arrow<right",
+      "size": "md",
+    },
+    "page": "/ghost/icons.html",
+    "section": "dark",
+  },
+  {
+    "brand": "ghost",
+    "component": "icons",
+    "id": "icons.ghost.dark.name-arrow<right.size-lg",
+    "mode": "dark",
+    "options": {
+      "name": "arrow<right",
+      "size": "lg",
+    },
+    "page": "/ghost/icons.html",
+    "section": "dark",
+  },
+  {
+    "brand": "nova",
+    "component": "icons",
+    "id": "icons.nova.light.name-home.size-sm",
+    "mode": "light",
+    "options": {
+      "name": "home",
+      "size": "sm",
+    },
+    "page": "/nova/icons.html",
+    "section": "light",
+  },
+  {
+    "brand": "nova",
+    "component": "icons",
+    "id": "icons.nova.light.name-home.size-md",
+    "mode": "light",
+    "options": {
+      "name": "home",
+      "size": "md",
+    },
+    "page": "/nova/icons.html",
+    "section": "light",
+  },
+  {
+    "brand": "nova",
+    "component": "icons",
+    "id": "icons.nova.light.name-home.size-lg",
+    "mode": "light",
+    "options": {
+      "name": "home",
+      "size": "lg",
+    },
+    "page": "/nova/icons.html",
+    "section": "light",
+  },
+  {
+    "brand": "nova",
+    "component": "icons",
+    "id": "icons.nova.light.name-arrow<right.size-sm",
+    "mode": "light",
+    "options": {
+      "name": "arrow<right",
+      "size": "sm",
+    },
+    "page": "/nova/icons.html",
+    "section": "light",
+  },
+  {
+    "brand": "nova",
+    "component": "icons",
+    "id": "icons.nova.light.name-arrow<right.size-md",
+    "mode": "light",
+    "options": {
+      "name": "arrow<right",
+      "size": "md",
+    },
+    "page": "/nova/icons.html",
+    "section": "light",
+  },
+  {
+    "brand": "nova",
+    "component": "icons",
+    "id": "icons.nova.light.name-arrow<right.size-lg",
+    "mode": "light",
+    "options": {
+      "name": "arrow<right",
+      "size": "lg",
+    },
+    "page": "/nova/icons.html",
+    "section": "light",
+  },
+  {
+    "brand": "nova",
+    "component": "icons",
+    "id": "icons.nova.dark.name-home.size-sm",
+    "mode": "dark",
+    "options": {
+      "name": "home",
+      "size": "sm",
+    },
+    "page": "/nova/icons.html",
+    "section": "dark",
+  },
+  {
+    "brand": "nova",
+    "component": "icons",
+    "id": "icons.nova.dark.name-home.size-md",
+    "mode": "dark",
+    "options": {
+      "name": "home",
+      "size": "md",
+    },
+    "page": "/nova/icons.html",
+    "section": "dark",
+  },
+  {
+    "brand": "nova",
+    "component": "icons",
+    "id": "icons.nova.dark.name-home.size-lg",
+    "mode": "dark",
+    "options": {
+      "name": "home",
+      "size": "lg",
+    },
+    "page": "/nova/icons.html",
+    "section": "dark",
+  },
+  {
+    "brand": "nova",
+    "component": "icons",
+    "id": "icons.nova.dark.name-arrow<right.size-sm",
+    "mode": "dark",
+    "options": {
+      "name": "arrow<right",
+      "size": "sm",
+    },
+    "page": "/nova/icons.html",
+    "section": "dark",
+  },
+  {
+    "brand": "nova",
+    "component": "icons",
+    "id": "icons.nova.dark.name-arrow<right.size-md",
+    "mode": "dark",
+    "options": {
+      "name": "arrow<right",
+      "size": "md",
+    },
+    "page": "/nova/icons.html",
+    "section": "dark",
+  },
+  {
+    "brand": "nova",
+    "component": "icons",
+    "id": "icons.nova.dark.name-arrow<right.size-lg",
+    "mode": "dark",
+    "options": {
+      "name": "arrow<right",
+      "size": "lg",
+    },
+    "page": "/nova/icons.html",
+    "section": "dark",
+  },
 ]
 `;
 
 exports[`builds a page per brand and styled component, with every case > index 1`] = `
 "<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ghost gallery</title><link rel="stylesheet" href="gallery.css"></head><body>
 <header><strong>Ghost gallery</strong><span class="meta">Generated from specs, recipes and tokens. Do not edit.</span><a href="cases.json">cases.json</a></header>
-<main><table style="background:#fff;border-radius:8px"><tr><th>Component</th><th>Tier</th><th>Spec</th><th>Recipe</th><th>Cases</th><th>Pages</th></tr><tr><td>Thing</td><td>full</td><td>draft</td><td>yes</td><td>36</td><td><a href="ghost/thing.html">ghost</a> <a href="nova/thing.html">nova</a></td></tr><tr><td>Unstyled</td><td>full</td><td>draft</td><td>no recipe yet</td><td>0</td><td>—</td></tr></table></main></body></html>
+<main><table style="background:#fff;border-radius:8px"><tr><th>Component</th><th>Tier</th><th>Spec</th><th>Recipe</th><th>Cases</th><th>Pages</th></tr><tr><td>Thing</td><td>full</td><td>draft</td><td>yes</td><td>36</td><td><a href="ghost/thing.html">ghost</a> <a href="nova/thing.html">nova</a></td></tr><tr><td>Unstyled</td><td>full</td><td>draft</td><td>no recipe yet</td><td>0</td><td>—</td></tr><tr><td>Icons</td><td>—</td><td>—</td><td>yes</td><td>24</td><td><a href="ghost/icons.html">ghost</a> <a href="nova/icons.html">nova</a></td></tr></table></main></body></html>
 "
 `;
 
@@ -622,5 +910,17 @@ main{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:
 .mode h2{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 table{border-collapse:collapse}th{text-align:left;font-weight:500;padding:6px 12px 6px 0;white-space:nowrap}td{padding:6px 8px;vertical-align:top}
 .case{display:inline-block}.cap{font-size:10px;margin-top:4px;opacity:.7}
+.icons{display:grid;grid-template-columns:repeat(8,128px);gap:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;color:var(--color-fg-default)}
+.sizes{display:flex;align-items:center;gap:8px}.tile .cap{max-width:112px;overflow-wrap:anywhere;text-align:center}
+"
+`;
+
+exports[`builds an icons page per brand with every icon at every size, light and dark > icons page 1`] = `
+"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Icons · ghost</title>
+<link rel="stylesheet" href="../tokens/ghost.css"><link rel="stylesheet" href="../css/icons.css">
+<link rel="stylesheet" href="../gallery.css"></head><body>
+<header><a href="../index.html">Ghost gallery</a> / <strong>Icons</strong> <span class="meta">2 icons, sizes sm, md, lg</span> <nav>Brand: <a href="../ghost/icons.html" aria-current="page">ghost</a> <a href="../nova/icons.html">nova</a></nav></header>
+<main><section class="mode" data-section="light" data-mode="light"><h2>light</h2><div class="icons"><div class="tile"><div class="sizes"><span class="case" data-case="icons.ghost.light.name-home.size-sm" title="icons.ghost.light.name-home.size-sm"><svg class="ghost-icon" data-size="sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M0 0"/></svg></span><span class="case" data-case="icons.ghost.light.name-home.size-md" title="icons.ghost.light.name-home.size-md"><svg class="ghost-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M0 0"/></svg></span><span class="case" data-case="icons.ghost.light.name-home.size-lg" title="icons.ghost.light.name-home.size-lg"><svg class="ghost-icon" data-size="lg" aria-hidden="true" viewBox="0 0 24 24"><path d="M0 0"/></svg></span></div><div class="cap">home</div></div><div class="tile"><div class="sizes"><span class="case" data-case="icons.ghost.light.name-arrow&lt;right.size-sm" title="icons.ghost.light.name-arrow&lt;right.size-sm"><svg class="ghost-icon" data-size="sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M1 1"/></svg></span><span class="case" data-case="icons.ghost.light.name-arrow&lt;right.size-md" title="icons.ghost.light.name-arrow&lt;right.size-md"><svg class="ghost-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M1 1"/></svg></span><span class="case" data-case="icons.ghost.light.name-arrow&lt;right.size-lg" title="icons.ghost.light.name-arrow&lt;right.size-lg"><svg class="ghost-icon" data-size="lg" aria-hidden="true" viewBox="0 0 24 24"><path d="M1 1"/></svg></span></div><div class="cap">arrow&lt;right</div></div></div></section><section class="mode" data-section="dark" data-mode="dark"><h2>dark</h2><div class="icons"><div class="tile"><div class="sizes"><span class="case" data-case="icons.ghost.dark.name-home.size-sm" title="icons.ghost.dark.name-home.size-sm"><svg class="ghost-icon" data-size="sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M0 0"/></svg></span><span class="case" data-case="icons.ghost.dark.name-home.size-md" title="icons.ghost.dark.name-home.size-md"><svg class="ghost-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M0 0"/></svg></span><span class="case" data-case="icons.ghost.dark.name-home.size-lg" title="icons.ghost.dark.name-home.size-lg"><svg class="ghost-icon" data-size="lg" aria-hidden="true" viewBox="0 0 24 24"><path d="M0 0"/></svg></span></div><div class="cap">home</div></div><div class="tile"><div class="sizes"><span class="case" data-case="icons.ghost.dark.name-arrow&lt;right.size-sm" title="icons.ghost.dark.name-arrow&lt;right.size-sm"><svg class="ghost-icon" data-size="sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M1 1"/></svg></span><span class="case" data-case="icons.ghost.dark.name-arrow&lt;right.size-md" title="icons.ghost.dark.name-arrow&lt;right.size-md"><svg class="ghost-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M1 1"/></svg></span><span class="case" data-case="icons.ghost.dark.name-arrow&lt;right.size-lg" title="icons.ghost.dark.name-arrow&lt;right.size-lg"><svg class="ghost-icon" data-size="lg" aria-hidden="true" viewBox="0 0 24 24"><path d="M1 1"/></svg></span></div><div class="cap">arrow&lt;right</div></div></div></section></main></body></html>
 "
 `;

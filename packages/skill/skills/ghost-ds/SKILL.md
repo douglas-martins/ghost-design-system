@@ -16,6 +16,7 @@ References for this version, generated from the docs:
 - [`references/guide/architecture.md`](references/guide/architecture.md): how the layers fit.
 - [`references/components/index.md`](references/components/index.md): every component with its tier, then one page per component: markup, React Native usage, options, slots, parts, states, accessibility, keyboard and behavior.
 - [`references/token-variables.md`](references/token-variables.md): every CSS variable with its value per brand and mode.
+- [`references/components/icons.md`](references/components/icons.md): every icon with its export name, aliases, keywords and whether it mirrors in right to left, plus how to render it.
 
 Read the component's page before using it, instead of relying on memory: Ghost is recent and its contract is not in most models' training data.
 
@@ -25,6 +26,7 @@ Read the component's page before using it, instead of relying on memory: Ghost i
 | --------------------- | ---------------------------------------------------------------------------------------------------- |
 | `@ghost-ds/tokens`    | Always. CSS variables per brand, web and React Native token objects, JSON.                           |
 | `@ghost-ds/recipes`   | You render Ghost components. CSS classes per component, React Native style resolvers.                |
+| `@ghost-ds/icons`     | You show icons: the SVG string and data of each icon, and the CSS for their size.                    |
 | `@ghost-ds/behaviors` | You implement interaction yourself (React Native, canvas, custom renderers): input → states, events. |
 | `@ghost-ds/specs`     | You want the component contracts as data or TypeScript option types, for tooling.                    |
 | `@ghost-ds/skill`     | As a dev dependency, for this skill. Keep it on the same version as the others.                      |
@@ -89,6 +91,65 @@ vp add -D @ghost-ds/skill
 
 - Never hard-code values that exist as tokens: read them from the same token set (`tokens.space…`, `tokens.color…`).
 
+## Icons
+
+`@ghost-ds/icons` ships monochrome icons under Ghost's own names (`home`, `close`, `status-success`), one module each, so the app bundles only the ones it imports. Pick names from [`references/components/icons.md`](references/components/icons.md); a name that is not listed does not exist, and an alias is not an export. Each module `@ghost-ds/icons/icons/<name>` exports `icon<Name>` (PascalCase) with `svg` (an inline SVG string) and `data` (`{ viewBox, elements: [{ type, attrs }] }`). The package ships no component for any framework and no `react-native-svg` import. It needs `@ghost-ds/tokens` for the size and stroke variables.
+
+**Web.** Import `@ghost-ds/icons/css/icons.css` after the brand's tokens, and put the SVG string in the DOM (`innerHTML`, `v-html`, or a thin component of the app's own):
+
+```ts
+import { iconHome } from "@ghost-ds/icons/icons/home";
+
+el.innerHTML = iconHome.svg.replace(
+  "<svg",
+  '<svg class="ghost-icon" data-size="lg" aria-hidden="true"',
+);
+```
+
+- Add the class `ghost-icon` to the `<svg>`. It sets the size from `--icon-size-md`; `data-size="sm"` or `data-size="lg"` use `--icon-size-sm` and `--icon-size-lg`. It sets the stroke width from `--icon-stroke-width`. Without the stylesheet the icon draws at the browser's default size.
+- The color is the text color (`currentColor`): set `color` on the icon or an ancestor, never `stroke` or `fill`.
+- A decorative icon (next to text that says the same) takes `aria-hidden="true"`. An icon that carries meaning alone takes `role="img"` and an `aria-label`; one that is the only content of a button or link needs a text label on that control instead (`aria-label` on the control).
+- When the page direction is right to left (`dir="rtl"`) and the icon is marked `yes` in the reference's "Mirror in RTL" column (arrows, chevrons, `log-out`…), flip it horizontally (`transform: scaleX(-1)`). Do not mirror the others.
+
+**React Native.** Map `data` to the app's own `react-native-svg` (the app installs it; Ghost does not import it). Pass the color, and the stroke width from the token set, because the data has none:
+
+```tsx
+import Svg, { Circle, Ellipse, Line, Path, Polygon, Polyline, Rect } from "react-native-svg";
+import { iconHome } from "@ghost-ds/icons/icons/home";
+import { ghost } from "@ghost-ds/tokens/native/ghost";
+
+const shapes = {
+  path: Path,
+  circle: Circle,
+  rect: Rect,
+  line: Line,
+  ellipse: Ellipse,
+  polyline: Polyline,
+  polygon: Polygon,
+};
+const strokeWidth = ghost.light.icon["stroke-width"];
+
+const Icon = ({ icon, size, color }) => (
+  <Svg
+    width={size}
+    height={size}
+    viewBox={icon.data.viewBox}
+    fill="none"
+    stroke={color}
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    {icon.data.elements.map(({ type, attrs }, i) => {
+      const Shape = shapes[type];
+      return <Shape key={i} {...attrs} />;
+    })}
+  </Svg>
+);
+```
+
+Take the size from the token set too (`ghost.light["icon-size"].md`; the sizes are `--icon-size-sm`, `--icon-size-md` and `--icon-size-lg` in [`references/token-variables.md`](references/token-variables.md)). Mirror with `transform: [{ scaleX: -1 }]` under `I18nManager.isRTL` for the icons marked in the reference. Hide decorative icons from screen readers (`accessibilityElementsHidden`, `importantForAccessibility="no-hide-descendants"`) and label meaningful ones (`accessibilityRole="image"`, `accessibilityLabel`).
+
 ## Component tiers
 
 The components index lists each component's tier.
@@ -110,6 +171,9 @@ Ghost has no green, teal or cyan anywhere, including status colors: success uses
 | `@ghost-ds/tokens/web/<brand>`                     | `{ light, dark }` token objects with CSS-ready strings             |
 | `@ghost-ds/tokens/native/<brand>`                  | `{ light, dark }` token objects for React Native                   |
 | `@ghost-ds/tokens/json/<brand>-<mode>.json`        | Resolved token values for tools                                    |
+| `@ghost-ds/icons/icons/<name>`                     | `icon<Name>` with `svg` and `data` for one icon                    |
+| `@ghost-ds/icons/icons.json`                       | Every icon with aliases, keywords, `mirrorInRtl`, SVG and data     |
+| `@ghost-ds/icons/css/icons.css`                    | `.ghost-icon` and its `data-size` sizes                            |
 | `@ghost-ds/recipes/css/<component>.css`            | The component's CSS classes                                        |
 | `@ghost-ds/recipes/native/<component>`             | `<component>Styles(tokens, options, interaction)` for React Native |
 | `@ghost-ds/behaviors/<component>`                  | `create<Component>Behavior(onEmit)` and the input and event types  |

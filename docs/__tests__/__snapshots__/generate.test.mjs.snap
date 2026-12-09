@@ -222,7 +222,7 @@ import type { Icon as GhostIcon } from "@ghost-ds/icons";
 import { iconHome } from "@ghost-ds/icons/icons/home";
 import { nova } from "@ghost-ds/tokens/native/nova";
 
-const shapes: Record<string, ComponentType<Record<string, string>>> = { path: Path, rect: Rect };
+const shapes: Record<string, ComponentType<object>> = { path: Path, rect: Rect };
 const tokens = nova.light;
 
 // react-native-svg reads camelCase props; the data keeps SVG names (\`stroke-linecap\`, \`fill-rule\`).

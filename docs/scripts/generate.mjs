@@ -275,7 +275,7 @@ function iconsPage() {
     `import { icon${pascal(sample)} } from "@ghost-ds/icons/icons/${sample}";`,
     `import { ${brand} } from "@ghost-ds/tokens/native/${brand}";`,
     "",
-    `const shapes: Record<string, ComponentType<Record<string, string>>> = { ${shapes.map((t, i) => `${t}: ${components[i]}`).join(", ")} };`,
+    `const shapes: Record<string, ComponentType<object>> = { ${shapes.map((t, i) => `${t}: ${components[i]}`).join(", ")} };`,
     `const tokens = ${brand}.light;`,
     "",
     "// react-native-svg reads camelCase props; the data keeps SVG names (`stroke-linecap`, `fill-rule`).",

@@ -36,6 +36,7 @@ export default defineConfig({
             { text: "Getting started", link: "/guide/getting-started" },
             { text: "Architecture", link: "/guide/architecture" },
             { text: "Tokens", link: "/guide/tokens" },
+            { text: "Icons", link: "/guide/icons" },
           ],
         },
       ],

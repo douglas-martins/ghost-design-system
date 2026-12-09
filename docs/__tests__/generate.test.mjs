@@ -11,6 +11,7 @@ const SPEC_DOCS = join(ROOT, "packages/specs/dist/docs");
 const RECIPE_CSS = join(ROOT, "packages/recipes/dist/css");
 const BEHAVIOR_DOCS = join(ROOT, "packages/behaviors/dist/docs");
 const TOKENS_CSS = join(ROOT, "packages/tokens/dist/css");
+const ICONS_JSON = join(ROOT, "packages/icons/dist/icons.json");
 
 const generate = () => runScript(() => import("../scripts/generate.mjs"));
 const read = (path) => readFileSync(join(DOCS, path), "utf8");
@@ -20,6 +21,38 @@ const markdown = (title) => `# ${title}\n\n> Generated from x.\n\n## Part\n\nTex
 function sources(specs) {
   for (const dir of [SPEC_DIR, FIXTURES, GALLERY, SPEC_DOCS, RECIPE_CSS, BEHAVIOR_DOCS, TOKENS_CSS])
     rmSync(dir, { recursive: true, force: true });
+  const svg = (inner) => `<svg viewBox="0 0 24 24">${inner}</svg>`;
+  writeJson(ICONS_JSON, {
+    lucideVersion: "9.9.9",
+    icons: {
+      home: {
+        aliases: ["house", "start"],
+        mirrorInRtl: false,
+        keywords: ["main", "page"],
+        svg: svg('<path d="M0 0"/>'),
+        data: {
+          viewBox: "0 0 24 24",
+          elements: [
+            { type: "rect", attrs: { width: "1" } },
+            { type: "path", attrs: { d: "M0 0" } },
+          ],
+        },
+      },
+      "go-next": {
+        aliases: [],
+        mirrorInRtl: true,
+        keywords: [],
+        svg: svg('<rect width="1"/><path d="M1 1"/>'),
+        data: {
+          viewBox: "0 0 24 24",
+          elements: [
+            { type: "rect", attrs: { width: "1" } },
+            { type: "path", attrs: { d: "M1 1" } },
+          ],
+        },
+      },
+    },
+  });
   for (const spec of specs) {
     writeSpec(spec);
     writeFileSync(join(SPEC_DOCS, `${spec.name}.md`), markdown(spec.name));
@@ -207,4 +240,36 @@ test.each([
   const page = read("components/thing.md");
   expect(page).toContain("/* event */");
   expect(page).toContain("thingStyles(ghost.light, options, behavior.interactionStates());");
+});
+
+test("writes the icons page with a preview, render snippets and a table of every icon", async () => {
+  sources([thingSpec({ options: undefined })]);
+  writeFileSync(join(TOKENS_CSS, "nova.css"), "");
+  await generate();
+  const page = read("components/icons.md");
+  expect(page).toContain("title: Icons");
+  expect(page).toContain("(2 icons, built from Lucide 9.9.9)");
+  expect(page).toContain(
+    '<div class="ghost-icon-grid__item"><svg class="ghost-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M0 0"/></svg><span>home</span></div>',
+  );
+  expect(page).toContain('import { iconHome } from "@ghost-ds/icons/icons/home";');
+  expect(page).toContain('@import "@ghost-ds/tokens/css/nova.css";');
+  expect(page).toContain('import Svg, { Path, Rect } from "react-native-svg";');
+  expect(page).toContain("const shapes = { path: Path, rect: Rect };");
+  expect(page).toContain('import { nova } from "@ghost-ds/tokens/native/nova";');
+  expect(page).toContain("| `home` | `iconHome` | `house`, `start` | no | main, page |");
+  expect(page).toContain("| `go-next` | `iconGoNext` | — | yes | — |");
+  expect(read("components/index.md")).not.toContain("icons");
+  expect(read(".vitepress/theme/components.generated.css")).toContain(
+    '@import "@ghost-ds/icons/css/icons.css";',
+  );
+  expect(page).toMatchSnapshot("icons page");
+});
+
+test("names the default brand in the icons page when there is none", async () => {
+  sources([thingSpec({ options: undefined })]);
+  await generate();
+  expect(read("components/icons.md")).toContain(
+    'import { ghost } from "@ghost-ds/tokens/native/ghost";',
+  );
 });

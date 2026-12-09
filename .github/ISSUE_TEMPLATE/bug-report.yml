@@ -11,6 +11,7 @@ body:
           "@ghost-ds/tokens",
           "@ghost-ds/specs",
           "@ghost-ds/recipes",
+          "@ghost-ds/icons",
           "@ghost-ds/behaviors",
           "docs or gallery",
         ]

@@ -1,18 +1,27 @@
 {
   "packages/tokens": [],
+  "packages/icons": ["packages/tokens"],
   "packages/specs": ["packages/tokens"],
   "packages/recipes": ["packages/tokens", "packages/specs"],
   "packages/behaviors": ["packages/tokens", "packages/specs", "packages/recipes"],
   "packages/skill": [
     "packages/tokens",
+    "packages/icons",
     "packages/specs",
     "packages/recipes",
     "packages/behaviors",
     "docs"
   ],
-  "tools/gallery": ["packages/tokens", "packages/specs", "packages/recipes", "packages/behaviors"],
+  "tools/gallery": [
+    "packages/tokens",
+    "packages/icons",
+    "packages/specs",
+    "packages/recipes",
+    "packages/behaviors"
+  ],
   "docs": [
     "packages/tokens",
+    "packages/icons",
     "packages/specs",
     "packages/recipes",
     "packages/behaviors",

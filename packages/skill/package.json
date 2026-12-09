@@ -23,6 +23,7 @@
   "devDependencies": {
     "@ghost-ds/behaviors": "workspace:*",
     "@ghost-ds/docs": "workspace:*",
+    "@ghost-ds/icons": "workspace:*",
     "@ghost-ds/recipes": "workspace:*",
     "@ghost-ds/specs": "workspace:*",
     "@ghost-ds/tokens": "workspace:*",

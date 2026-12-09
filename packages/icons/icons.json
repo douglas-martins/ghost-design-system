@@ -1,0 +1,177 @@
+{
+  "$schema": "./schema/icons.schema.json",
+  "icons": {
+    "status-success": {
+      "source": "lucide:circle-check",
+      "aliases": ["check-circle", "success"],
+      "keywords": ["success", "done", "complete", "ok", "valid"]
+    },
+    "status-warning": {
+      "source": "lucide:triangle-exclamation-point",
+      "aliases": ["triangle-alert", "alert-triangle", "warning"],
+      "keywords": ["warning", "alert", "caution", "attention"]
+    },
+    "status-danger": {
+      "source": "lucide:circle-x",
+      "aliases": ["x-circle", "error", "danger"],
+      "keywords": ["error", "danger", "failed", "invalid"]
+    },
+    "status-info": {
+      "source": "lucide:info",
+      "aliases": ["information", "info"],
+      "keywords": ["info", "information", "help", "about"]
+    },
+    "close": {
+      "source": "lucide:x",
+      "aliases": ["x", "dismiss"],
+      "keywords": ["close", "dismiss", "cancel", "remove"]
+    },
+    "check": {
+      "source": "lucide:check",
+      "aliases": ["tick"],
+      "keywords": ["check", "done", "confirm", "selected"]
+    },
+    "chevron-down": {
+      "source": "lucide:chevron-down",
+      "keywords": ["chevron", "down", "expand", "dropdown"]
+    },
+    "chevron-up": {
+      "source": "lucide:chevron-up",
+      "keywords": ["chevron", "up", "collapse"]
+    },
+    "chevron-left": {
+      "source": "lucide:chevron-left",
+      "mirrorInRtl": true,
+      "keywords": ["chevron", "left", "previous", "back"]
+    },
+    "chevron-right": {
+      "source": "lucide:chevron-right",
+      "mirrorInRtl": true,
+      "keywords": ["chevron", "right", "next", "forward"]
+    },
+    "arrow-left": {
+      "source": "lucide:arrow-left",
+      "mirrorInRtl": true,
+      "keywords": ["arrow", "left", "back", "previous"]
+    },
+    "arrow-right": {
+      "source": "lucide:arrow-right",
+      "mirrorInRtl": true,
+      "keywords": ["arrow", "right", "next", "forward"]
+    },
+    "menu": {
+      "source": "lucide:menu",
+      "aliases": ["hamburger"],
+      "keywords": ["menu", "navigation", "hamburger", "drawer"]
+    },
+    "home": {
+      "source": "lucide:house",
+      "aliases": ["house"],
+      "keywords": ["home", "house", "start", "main"]
+    },
+    "more": {
+      "source": "lucide:ellipsis",
+      "aliases": ["ellipsis", "more-horizontal"],
+      "keywords": ["more", "options", "actions", "overflow"]
+    },
+    "more-vertical": {
+      "source": "lucide:ellipsis-vertical",
+      "aliases": ["ellipsis-vertical"],
+      "keywords": ["more", "options", "actions", "overflow", "vertical"]
+    },
+    "external-link": {
+      "source": "lucide:external-link",
+      "mirrorInRtl": true,
+      "keywords": ["external", "link", "open", "new", "window"]
+    },
+    "search": {
+      "source": "lucide:search",
+      "aliases": ["magnifier"],
+      "keywords": ["search", "find", "lookup", "magnifier"]
+    },
+    "plus": {
+      "source": "lucide:plus",
+      "aliases": ["add"],
+      "keywords": ["plus", "add", "new", "create"]
+    },
+    "minus": {
+      "source": "lucide:minus",
+      "aliases": ["subtract"],
+      "keywords": ["minus", "subtract", "remove", "less"]
+    },
+    "edit": {
+      "source": "lucide:pencil",
+      "aliases": ["pencil"],
+      "keywords": ["edit", "pencil", "write", "change"]
+    },
+    "delete": {
+      "source": "lucide:trash",
+      "aliases": ["trash", "trash-2", "remove"],
+      "keywords": ["delete", "trash", "bin", "remove"]
+    },
+    "copy": {
+      "source": "lucide:copy",
+      "aliases": ["duplicate"],
+      "keywords": ["copy", "duplicate", "clipboard"]
+    },
+    "download": {
+      "source": "lucide:download",
+      "keywords": ["download", "save", "import"]
+    },
+    "upload": {
+      "source": "lucide:upload",
+      "keywords": ["upload", "send", "export"]
+    },
+    "filter": {
+      "source": "lucide:funnel",
+      "aliases": ["funnel"],
+      "keywords": ["filter", "funnel", "refine", "narrow"]
+    },
+    "refresh": {
+      "source": "lucide:refresh-cw",
+      "aliases": ["reload", "refresh-cw"],
+      "keywords": ["refresh", "reload", "sync", "update"]
+    },
+    "log-out": {
+      "source": "lucide:log-out",
+      "aliases": ["sign-out", "logout"],
+      "mirrorInRtl": true,
+      "keywords": ["logout", "sign", "out", "exit", "leave"]
+    },
+    "settings": {
+      "source": "lucide:settings",
+      "aliases": ["gear", "preferences"],
+      "keywords": ["settings", "gear", "preferences", "configuration"]
+    },
+    "user": {
+      "source": "lucide:user",
+      "aliases": ["person", "profile"],
+      "keywords": ["user", "person", "profile", "account"]
+    },
+    "calendar": {
+      "source": "lucide:calendar",
+      "aliases": ["date"],
+      "keywords": ["calendar", "date", "schedule", "day"]
+    },
+    "bell": {
+      "source": "lucide:bell",
+      "aliases": ["notification"],
+      "keywords": ["bell", "notification", "alert", "reminder"]
+    },
+    "lock": {
+      "source": "lucide:lock",
+      "aliases": ["secure"],
+      "keywords": ["lock", "secure", "private", "password"]
+    },
+    "show": {
+      "source": "lucide:eye",
+      "aliases": ["eye", "visible"],
+      "keywords": ["show", "eye", "visible", "reveal", "view"]
+    },
+    "hide": {
+      "source": "lucide:eye-off",
+      "aliases": ["eye-off", "hidden"],
+      "keywords": ["hide", "eye", "hidden", "conceal", "private"]
+    }
+  }
+}

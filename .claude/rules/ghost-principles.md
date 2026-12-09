@@ -19,7 +19,7 @@ Ghost is a design system for the owner's own apps, and later possibly their own 
 ## Where things are
 
 - Repository guide (layout, commands, conventions, adding a component): `AGENTS.md`.
-- Packages: `packages/{tokens,specs,recipes,behaviors}` (published as `@ghost-ds/*`), `tools/gallery`, `docs` (VitePress). The docs site uses no Vue code of ours: demos are plain HTML with Ghost CSS.
+- Packages: `packages/{tokens,specs,recipes,behaviors,icons}` (published as `@ghost-ds/*`), `tools/gallery`, `docs` (VitePress). The docs site uses no Vue code of ours: demos are plain HTML with Ghost CSS.
 
 - Research, decisions and their reasons: `docs/research/` (start at `README.md`; decisions in 04, token architecture in 05).
 - Token work: use the `design-tokens` skill. Token rules load automatically when token files are touched.

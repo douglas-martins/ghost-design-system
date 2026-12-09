@@ -1,0 +1,42 @@
+{
+  "name": "@ghost-ds/icons",
+  "version": "0.0.0",
+  "description": "Ghost icons: a curated Lucide subset and Ghost-drawn icons under Ghost's own names, generated as per-icon ESM modules (SVG string and data for React Native) and JSON.",
+  "license": "MIT",
+  "files": [
+    "icons.json",
+    "custom",
+    "schema",
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./icons/*": {
+      "types": "./dist/icons/*.d.ts",
+      "default": "./dist/icons/*.js"
+    },
+    "./icons.json": "./dist/icons.json",
+    "./css/*": "./dist/css/*",
+    "./schema/*": "./schema/*",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@ghost-ds/tokens": "workspace:*",
+    "ajv": "^8.20.0",
+    "lucide-static": "1.89.0",
+    "vite-plus": "^1.9.0"
+  },
+  "peerDependencies": {
+    "@ghost-ds/tokens": "workspace:^"
+  }
+}

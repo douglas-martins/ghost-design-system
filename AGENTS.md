@@ -19,6 +19,7 @@ Decisions and their reasons live in `docs/research/` (start at its `README.md`; 
 | `packages/tokens`    | `@ghost-ds/tokens`    | DTCG 2025.10 tokens, brands × modes, Terrazzo → CSS, web, native, JSON                       |
 | `packages/specs`     | `@ghost-ds/specs`     | Component contracts (JSON), schema, generated types and docs                                 |
 | `packages/recipes`   | `@ghost-ds/recipes`   | Token rules per part/option/state → CSS classes and React Native resolvers                   |
+| `packages/icons`     | `@ghost-ds/icons`     | Curated Lucide subset and Ghost-drawn SVGs under Ghost names → per-icon ESM modules and JSON |
 | `packages/behaviors` | `@ghost-ds/behaviors` | State machines as data → DOM-free runtime for web and React Native                           |
 | `packages/skill`     | `@ghost-ds/skill`     | Usage skill for apps' AI agents: hand-written `SKILL.md`, references generated from the docs |
 | `tools/gallery`      | private               | Every component × brand × mode × state; visual regression baselines                          |
@@ -28,15 +29,16 @@ Packages find each other by package name (`import.meta.resolve("@ghost-ds/specs/
 
 Dependencies between them go one way. `package-graph.json` holds this graph, one entry per package; adding a package means adding its entry. The checks look only in `packages/`, `tools/` and `docs`: a new folder in `pnpm-workspace.yaml` must be added to them.
 
-| Package         | May use                                                       |
-| --------------- | ------------------------------------------------------------- |
-| `tokens`        | no other package                                              |
-| `specs`         | `tokens`                                                      |
-| `recipes`       | `tokens`, `specs`                                             |
-| `behaviors`     | `tokens`, `specs`, `recipes`                                  |
-| `skill`         | `tokens`, `specs`, `recipes`, `behaviors`, `docs` (its build) |
-| `tools/gallery` | `tokens`, `specs`, `recipes`, `behaviors`                     |
-| `docs`          | `tokens`, `specs`, `recipes`, `behaviors`, `tools/gallery`    |
+| Package         | May use                                                                |
+| --------------- | ---------------------------------------------------------------------- |
+| `tokens`        | no other package                                                       |
+| `specs`         | `tokens`                                                               |
+| `icons`         | `tokens`                                                               |
+| `recipes`       | `tokens`, `specs`                                                      |
+| `behaviors`     | `tokens`, `specs`, `recipes`                                           |
+| `skill`         | `tokens`, `icons`, `specs`, `recipes`, `behaviors`, `docs` (its build) |
+| `tools/gallery` | `tokens`, `icons`, `specs`, `recipes`, `behaviors`                     |
+| `docs`          | `tokens`, `icons`, `specs`, `recipes`, `behaviors`, `tools/gallery`    |
 
 A published package lists the others in `devDependencies` (build scripts and tests), plus `peerDependencies` for what ships, never in `dependencies`; its peers are never private.
 
@@ -74,14 +76,15 @@ All tests live in `__tests__/` folders:
 
 The generators and validators work when imported, so unit tests run them with `runScript` (`__tests__/support/`) on a virtual file system: reads fall through to the real files, writes never reach the disk.
 
-| Package   | `test` runs                                                                                              |
-| --------- | -------------------------------------------------------------------------------------------------------- |
-| tokens    | (build only: the lint enforces tier, naming and color rules)                                             |
-| specs     | (build only: schema plus GS-01 to GS-09)                                                                 |
-| recipes   | Browser CSS = recipe = React Native for every combination (Chrome)                                       |
-| behaviors | Exhaustive invariants with no DOM globals; behavior → recipe → tokens; Button vs real Chrome             |
-| skill     | Every import path, CSS variable and link in the skill exists in this version; every spec has a reference |
-| gallery   | Section screenshots vs `baselines/`; every case rendered                                                 |
+| Package   | `test` runs                                                                                                |
+| --------- | ---------------------------------------------------------------------------------------------------------- |
+| tokens    | (build only: the lint enforces tier, naming and color rules)                                               |
+| specs     | (build only: schema plus GS-01 to GS-09)                                                                   |
+| recipes   | Browser CSS = recipe = React Native for every combination (Chrome)                                         |
+| behaviors | Exhaustive invariants with no DOM globals; behavior → recipe → tokens; Button vs real Chrome               |
+| skill     | Every import path, CSS variable and link in the skill exists in this version; every spec has a reference   |
+| icons     | Every module and the JSON match the manifest (after the lint, the LICENSE notices check and the generator) |
+| gallery   | Section screenshots vs `baselines/`; every case rendered                                                   |
 
 Browser tests use `CHROME_PATH`, else `/usr/sbin/google-chrome-stable`, else Playwright's Chromium (`vpx playwright-core install chromium`).
 
@@ -161,7 +164,7 @@ Deliver in this order, each step with its own build passing:
 - Trunk-based: `main` is the only long-lived branch (`beta`/`alpha` for pre-releases). Short-lived branches named after their intention.
 - `main` is protected by the "Protect main" ruleset, with no bypass: every change reaches it through a pull request whose CI job ("Check and test", which includes the SonarQube Cloud quality gate and the mutation tests) passes on a branch up to date with `main`, with every review thread resolved. No direct pushes, force pushes or deletion.
 - Pull requests merge by rebase only, so `main` keeps a linear history of the branch's own commits, each already checked by commitlint (semantic-release reads them). Merged branches are deleted automatically.
-- [Conventional Commits](https://www.conventionalcommits.org/), enforced by commitlint in the `commit-msg` hook and in CI. Scopes: `tokens`, `specs`, `recipes`, `behaviors`, `skill`, `gallery`, `docs`, `root`.
+- [Conventional Commits](https://www.conventionalcommits.org/), enforced by commitlint in the `commit-msg` hook and in CI. Scopes: `tokens`, `specs`, `icons`, `recipes`, `behaviors`, `skill`, `gallery`, `docs`, `root`.
 - CodeRabbit reviews pull requests on GitHub (`.coderabbit.yaml`): it comments and suggests, never commits or approves, and is not a required check. Fix or answer each of its threads and resolve it before merging. If no review appears, comment `@coderabbitai review`. It doesn't replace the local review: run `code-reviewer` before opening.
 - Releases are automated by semantic-release: all `@ghost-ds/*` packages share one version. Commits with the `root` scope never release, whatever their type, so don't use it for a change apps receive. Don't hand-edit versions or changelogs.
 

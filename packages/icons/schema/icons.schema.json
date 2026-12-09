@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ghost.design/schemas/0.1/icons.schema.json",
+  "title": "Ghost icon manifest",
+  "description": "The icons Ghost ships: its own names, where each is drawn, other names it answers to, and whether it mirrors in right-to-left layouts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["icons"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "icons": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+        "description": "The Ghost name: kebab-case, unique across names and aliases."
+      },
+      "additionalProperties": { "$ref": "#/$defs/icon" }
+    }
+  },
+  "$defs": {
+    "icon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "keywords"],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^(lucide|custom):[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "lucide:<name> of the pinned lucide-static (a canonical name, not a deprecated alias), or custom:<file> for custom/<file>.svg."
+        },
+        "aliases": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+          "description": "Other names people and agents look it up by. Never a name of another icon."
+        },
+        "mirrorInRtl": {
+          "const": true,
+          "description": "Written only when the icon points in a reading direction, so apps flip it in right-to-left layouts."
+        },
+        "keywords": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9]+$" },
+          "description": "Lowercase words for search."
+        }
+      }
+    }
+  }
+}

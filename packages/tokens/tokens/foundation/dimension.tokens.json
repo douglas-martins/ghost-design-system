@@ -20,6 +20,10 @@
     "md": { "$value": { "value": 20, "unit": "px" } },
     "lg": { "$value": { "value": 24, "unit": "px" } }
   },
+  "icon": {
+    "$type": "dimension",
+    "stroke-width": { "$value": { "value": 2, "unit": "px" } }
+  },
   "border-width": {
     "$type": "dimension",
     "thin": { "$value": { "value": 1, "unit": "px" } },

@@ -86,6 +86,27 @@ test("brands and modes must define the same paths", async () => {
   expect(output).not.toContain("mode/");
 });
 
+test("a brand may override a foundation token when every brand defines it", async () => {
+  fixtures({
+    "foundation/icon": { icon: { "stroke-width": token("2px") } },
+    "brand/a": { shape: { radius: token("4px") }, icon: { "stroke-width": token("2px") } },
+    "brand/b": { shape: { radius: token("4px") }, icon: { "stroke-width": token("1.5px") } },
+  });
+  expect((await lint()).code).toBe(0);
+});
+
+test("an override only some brands define is reported", async () => {
+  fixtures({
+    "foundation/icon": { icon: { "stroke-width": token("2px") } },
+    "brand/a": { shape: { radius: token("4px") } },
+    "brand/b": { shape: { radius: token("4px") }, icon: { "stroke-width": token("1.5px") } },
+  });
+  const { code, output } = await lint();
+  expect(code).toBe(1);
+  expect(output).toContain("brand/a.tokens.json: missing 1 path(s)");
+  expect(output).toContain("icon.stroke-width");
+});
+
 test("only token files are read", async () => {
   fixtures();
   writeJson(join(TOKENS, "foundation/notes.json"), { palette: { x: token("#00ff00") } });

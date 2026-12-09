@@ -255,7 +255,13 @@ test("writes the icons page with a preview, render snippets and a table of every
   expect(page).toContain('import { iconHome } from "@ghost-ds/icons/icons/home";');
   expect(page).toContain('@import "@ghost-ds/tokens/css/nova.css";');
   expect(page).toContain('import Svg, { Path, Rect } from "react-native-svg";');
-  expect(page).toContain("const shapes = { path: Path, rect: Rect };");
+  expect(page).toContain(
+    "const shapes: Record<string, ComponentType<Record<string, string>>> = { path: Path, rect: Rect };",
+  );
+  expect(page).toContain('import type { Icon as GhostIcon } from "@ghost-ds/icons";');
+  expect(page).toContain("      color={color}\n      stroke={color}");
+  expect(page).toContain("<Shape key={i} {...toProps(attrs)} />");
+  expect(page).toContain("[k.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), v]");
   expect(page).toContain('import { nova } from "@ghost-ds/tokens/native/nova";');
   expect(page).toContain("| `home` | `iconHome` | `house`, `start` | no | main, page |");
   expect(page).toContain("| `go-next` | `iconGoNext` | — | yes | — |");

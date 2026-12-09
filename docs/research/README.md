@@ -10,18 +10,19 @@ Context documents saved from the first desk-research rounds (compiled 2026-10-24
 
 ## Files
 
-| File                                                                 | Content                                                                                                                     |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [01-market-landscape.md](01-market-landscape.md)                     | Popular libraries, large-company reference systems, standards, trends                                                       |
-| [02-framework-agnostic.md](02-framework-agnostic.md)                 | Platform reach, architecture options, tokens, web components, React Native, headless, repo layout, suggested direction      |
-| [03-open-questions-and-sources.md](03-open-questions-and-sources.md) | Unverified items, proposed spikes, all source links                                                                         |
-| [04-decisions-and-direction.md](04-decisions-and-direction.md)       | User decisions (2026-12-07), what Ghost contains, component test, revised next steps                                        |
-| [05-token-architecture.md](05-token-architecture.md)                 | Step 1: multi-brand token tiers, DTCG resolver, Terrazzo vs Style Dictionary spike, recommendation, color policy (no green) |
-| [06-component-spec-format.md](06-component-spec-format.md)           | Step 2: component spec format 0.1, schema, Ghost rules, Button and Dialog samples, generated types and docs                 |
-| [07-recipe-format.md](07-recipe-format.md)                           | Step 3: recipe format 0.1, style vocabulary, rule strength, CSS and React Native outputs, browser equivalence test          |
-| [08-visual-testing.md](08-visual-testing.md)                         | Gallery generated from specs, recipes and tokens; visual regression baselines; Playwright MCP; how it grows                 |
-| [09-behavior-format.md](09-behavior-format.md)                       | Step 4: Zag.js without a DOM (tested), behavior format 0.1, DOM-free runtime, model test, Chrome comparison, native flow    |
-| [10-repository-setup.md](10-repository-setup.md)                     | Step 5: monorepo from the spikes, uimed-vue reference, Vite+, VitePress docs, npm release, CI/CD, open items                |
+| File                                                                 | Content                                                                                                                                               |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01-market-landscape.md](01-market-landscape.md)                     | Popular libraries, large-company reference systems, standards, trends                                                                                 |
+| [02-framework-agnostic.md](02-framework-agnostic.md)                 | Platform reach, architecture options, tokens, web components, React Native, headless, repo layout, suggested direction                                |
+| [03-open-questions-and-sources.md](03-open-questions-and-sources.md) | Unverified items, proposed spikes, all source links                                                                                                   |
+| [04-decisions-and-direction.md](04-decisions-and-direction.md)       | User decisions (2026-12-07), what Ghost contains, component test, revised next steps                                                                  |
+| [05-token-architecture.md](05-token-architecture.md)                 | Step 1: multi-brand token tiers, DTCG resolver, Terrazzo vs Style Dictionary spike, recommendation, color policy (no green)                           |
+| [06-component-spec-format.md](06-component-spec-format.md)           | Step 2: component spec format 0.1, schema, Ghost rules, Button and Dialog samples, generated types and docs                                           |
+| [07-recipe-format.md](07-recipe-format.md)                           | Step 3: recipe format 0.1, style vocabulary, rule strength, CSS and React Native outputs, browser equivalence test                                    |
+| [08-visual-testing.md](08-visual-testing.md)                         | Gallery generated from specs, recipes and tokens; visual regression baselines; Playwright MCP; how it grows                                           |
+| [09-behavior-format.md](09-behavior-format.md)                       | Step 4: Zag.js without a DOM (tested), behavior format 0.1, DOM-free runtime, model test, Chrome comparison, native flow                              |
+| [10-repository-setup.md](10-repository-setup.md)                     | Step 5: monorepo from the spikes, uimed-vue reference, Vite+, VitePress docs, npm release, CI/CD, open items                                          |
+| [11-icons.md](11-icons.md)                                           | Icon sets compared (license, count, grid, weights), sourcing options, web and React Native outputs, fit in the layers, recommendation, open questions |
 
 ## Claude Code setup for this project
 

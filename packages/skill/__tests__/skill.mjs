@@ -3,6 +3,7 @@
 //     package's `exports` to a file that exists;
 //   - every CSS variable in token-variables.md exists in each brand's CSS, and the reverse;
 //   - every spec has a component reference and every guide page a guide reference;
+//   - references/components/icons.md lists exactly the icons of @ghost-ds/icons;
 //   - SKILL.md names every published package, and links between files resolve;
 //   - no site-only markup (HTML blocks, ::: markers) leaked into the references.
 // The page conversion has unit tests in reference.test.mjs.
@@ -99,6 +100,16 @@ for (const spec of readdirSync(join(SPECS, "components")).filter((f) => f.endsWi
 const DOCS = pkgDir("@ghost-ds/docs");
 for (const page of readdirSync(join(DOCS, "guide")).filter((f) => f.endsWith(".md")))
   check(existsSync(join(REFS, "guide", page)), `missing reference guide/${page}`);
+
+// Icons: every icon of the package is in the icons page reference, and the reference lists nothing else.
+const ICONS = pkgDir("@ghost-ds/icons");
+const iconNames = Object.keys(JSON.parse(read(join(ICONS, "dist/icons.json"))).icons);
+const iconsRef = read(join(REFS, "components/icons.md"));
+const listedIcons = [...iconsRef.matchAll(/^\| `([\w-]+)` \|/gm)].map((m) => m[1]);
+for (const name of iconNames)
+  check(listedIcons.includes(name), `components/icons.md: ${name} is missing`);
+for (const name of listedIcons)
+  check(iconNames.includes(name), `components/icons.md: ${name} is not an icon of this version`);
 
 // 4. SKILL.md names every published package; links resolve.
 const skill = read(join(SKILL, "SKILL.md"));

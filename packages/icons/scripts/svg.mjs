@@ -38,7 +38,8 @@ export function parseSvg(text) {
   };
   const readAttributes = () => {
     const attrs = {};
-    for (skipSpace(); !peek("/>") && !peek(">"); skipSpace()) {
+    skipSpace();
+    while (!peek("/>") && !peek(">")) {
       const name = readName();
       skipSpace();
       if (!peek("=")) fail(`attribute ${name} has no value`);
@@ -53,6 +54,7 @@ export function parseSvg(text) {
       if (Object.hasOwn(attrs, name)) fail(`attribute ${name} is repeated`);
       attrs[name] = value;
       at = end + 1;
+      skipSpace();
     }
     return attrs;
   };

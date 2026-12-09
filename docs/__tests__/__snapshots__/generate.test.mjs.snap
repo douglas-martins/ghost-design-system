@@ -217,19 +217,28 @@ Map \`data\` to the app's own \`react-native-svg\`. The generated data has no st
 
 \`\`\`tsx
 import Svg, { Path, Rect } from "react-native-svg";
+import type { ComponentType } from "react";
+import type { Icon as GhostIcon } from "@ghost-ds/icons";
 import { iconHome } from "@ghost-ds/icons/icons/home";
 import { nova } from "@ghost-ds/tokens/native/nova";
 
-const shapes = { path: Path, rect: Rect };
+const shapes: Record<string, ComponentType<Record<string, string>>> = { path: Path, rect: Rect };
 const tokens = nova.light;
 
-function Icon({ icon, size = 20, color }) {
+// react-native-svg reads camelCase props; the data keeps SVG names (\`stroke-linecap\`, \`fill-rule\`).
+const toProps = (attrs: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(attrs).map(([k, v]) => [k.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), v]),
+  );
+
+function Icon({ icon, size = 20, color }: { icon: GhostIcon; size?: number; color: string }) {
   return (
     <Svg
       width={size}
       height={size}
       viewBox={icon.data.viewBox}
       fill="none"
+      color={color}
       stroke={color}
       strokeWidth={tokens.icon["stroke-width"]}
       strokeLinecap="round"
@@ -237,7 +246,7 @@ function Icon({ icon, size = 20, color }) {
     >
       {icon.data.elements.map(({ type, attrs }, i) => {
         const Shape = shapes[type];
-        return <Shape key={i} {...attrs} />;
+        return Shape ? <Shape key={i} {...toProps(attrs)} /> : null;
       })}
     </Svg>
   );

@@ -42,6 +42,14 @@ export const ROOT_ATTRIBUTES = [
   "stroke-linecap",
   "stroke-linejoin",
 ];
+// What toSvg writes on the root of every icon. A root value that differs would be discarded, so the
+// lint rejects it: the author puts the value on the elements instead.
+export const ROOT_DEFAULTS = {
+  fill: "none",
+  stroke: "currentColor",
+  "stroke-linecap": "round",
+  "stroke-linejoin": "round",
+};
 export const COLOR_ATTRIBUTES = [
   "fill",
   "stroke",
@@ -75,6 +83,12 @@ export function lintIcon({ viewBox, rootAttrs, elements }) {
   const problems = [];
   if (viewBox !== VIEW_BOX) problems.push(`viewBox must be "${VIEW_BOX}" (found ${viewBox})`);
   problems.push(...lintAttributes(rootAttrs, ROOT_ATTRIBUTES, "<svg>"));
+  for (const [name, value] of Object.entries(ROOT_DEFAULTS)) {
+    if (Object.hasOwn(rootAttrs, name) && rootAttrs[name] !== value)
+      problems.push(
+        `<svg> ${name}="${rootAttrs[name]}" would be discarded: every icon is generated with ${name}="${value}" on the root, so put ${name} on the elements instead`,
+      );
+  }
   if (elements.length === 0) problems.push("it has no drawing element");
   for (const { type, attrs } of elements) {
     if (!ELEMENTS.includes(type))

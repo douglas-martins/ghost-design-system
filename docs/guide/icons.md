@@ -49,10 +49,12 @@ el.innerHTML = iconHome.svg.replace(
 
 ```tsx
 import Svg, { Circle, Ellipse, Line, Path, Polygon, Polyline, Rect } from "react-native-svg";
+import type { ComponentType } from "react";
+import type { Icon as GhostIcon } from "@ghost-ds/icons";
 import { iconHome } from "@ghost-ds/icons/icons/home";
 import { ghost } from "@ghost-ds/tokens/native/ghost";
 
-const shapes = {
+const shapes: Record<string, ComponentType<Record<string, string>>> = {
   path: Path,
   circle: Circle,
   rect: Rect,
@@ -63,12 +65,19 @@ const shapes = {
 };
 const strokeWidth = ghost.light.icon["stroke-width"];
 
-const Icon = ({ icon, size, color }) => (
+// react-native-svg reads camelCase props; the data keeps SVG names (`stroke-linecap`, `fill-rule`).
+const toProps = (attrs: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(attrs).map(([k, v]) => [k.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), v]),
+  );
+
+const Icon = ({ icon, size, color }: { icon: GhostIcon; size: number; color: string }) => (
   <Svg
     width={size}
     height={size}
     viewBox={icon.data.viewBox}
     fill="none"
+    color={color}
     stroke={color}
     strokeWidth={strokeWidth}
     strokeLinecap="round"
@@ -76,7 +85,7 @@ const Icon = ({ icon, size, color }) => (
   >
     {icon.data.elements.map(({ type, attrs }, i) => {
       const Shape = shapes[type];
-      return <Shape key={i} {...attrs} />;
+      return Shape ? <Shape key={i} {...toProps(attrs)} /> : null;
     })}
   </Svg>
 );
@@ -110,7 +119,7 @@ Ghost owns the names. `status-success` is today drawn from Lucide's `circle-chec
 The set is a manifest, `icons.json` at the package root, not all of Lucide. Each entry has a Ghost name, a `source` (`lucide:<name>` or `custom:<file>`), aliases and keywords. An icon is added by adding an entry. The build then checks every icon, whatever its source:
 
 - viewBox `0 0 24 24`;
-- colors only `currentColor` or `none`;
+- colors only `currentColor` or `none`, and a root `fill`, `stroke`, `stroke-linecap` or `stroke-linejoin` equal to the generated one (`none`, `currentColor`, `round`, `round`): put any other value on the elements;
 - only `path`, `circle`, `rect`, `line`, `ellipse`, `polyline` and `polygon`;
 - no `style`, `script`, `use`, `image`, event handlers or `data:` URIs;
 - every name and alias is unique, and every export name is unique.

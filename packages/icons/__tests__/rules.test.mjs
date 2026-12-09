@@ -139,6 +139,7 @@ test("the root may carry what is stripped later, but not styles, handlers or odd
     "<svg> attribute onload is forbidden",
     '<svg> fill="red" must be currentColor or none',
     expect.stringContaining("<svg> attribute id is not allowed (allowed: xmlns, viewBox"),
+    expect.stringContaining('<svg> fill="red" would be discarded'),
   ]);
 });
 
@@ -152,4 +153,32 @@ test("problems of several elements are all reported", () => {
     ],
   });
   expect(problems).toHaveLength(4);
+});
+
+test("a root fill, stroke, linecap or linejoin that differs from the generated defaults is rejected", () => {
+  const rootAttrs = {
+    viewBox: VIEW_BOX,
+    fill: "currentColor",
+    stroke: "none",
+    "stroke-linecap": "butt",
+    "stroke-linejoin": "miter",
+  };
+  expect(lintIcon(icon({ rootAttrs }))).toEqual([
+    '<svg> fill="currentColor" would be discarded: every icon is generated with fill="none" on the root, so put fill on the elements instead',
+    '<svg> stroke="none" would be discarded: every icon is generated with stroke="currentColor" on the root, so put stroke on the elements instead',
+    '<svg> stroke-linecap="butt" would be discarded: every icon is generated with stroke-linecap="round" on the root, so put stroke-linecap on the elements instead',
+    '<svg> stroke-linejoin="miter" would be discarded: every icon is generated with stroke-linejoin="round" on the root, so put stroke-linejoin on the elements instead',
+  ]);
+});
+
+test("root values equal to the generated defaults stay valid, and elements may set their own", () => {
+  const rootAttrs = {
+    viewBox: VIEW_BOX,
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+  };
+  const elements = [{ type: "path", attrs: { d: "M0 0", fill: "currentColor", stroke: "none" } }];
+  expect(lintIcon(icon({ rootAttrs, elements }))).toEqual([]);
 });

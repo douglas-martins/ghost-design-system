@@ -115,10 +115,12 @@ el.innerHTML = iconHome.svg.replace(
 
 ```tsx
 import Svg, { Circle, Ellipse, Line, Path, Polygon, Polyline, Rect } from "react-native-svg";
+import type { ComponentType } from "react";
+import type { Icon as GhostIcon } from "@ghost-ds/icons";
 import { iconHome } from "@ghost-ds/icons/icons/home";
 import { ghost } from "@ghost-ds/tokens/native/ghost";
 
-const shapes = {
+const shapes: Record<string, ComponentType<Record<string, string>>> = {
   path: Path,
   circle: Circle,
   rect: Rect,
@@ -129,12 +131,19 @@ const shapes = {
 };
 const strokeWidth = ghost.light.icon["stroke-width"];
 
-const Icon = ({ icon, size, color }) => (
+// react-native-svg reads camelCase props; the data keeps SVG names (`stroke-linecap`, `fill-rule`).
+const toProps = (attrs: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(attrs).map(([k, v]) => [k.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), v]),
+  );
+
+const Icon = ({ icon, size, color }: { icon: GhostIcon; size: number; color: string }) => (
   <Svg
     width={size}
     height={size}
     viewBox={icon.data.viewBox}
     fill="none"
+    color={color}
     stroke={color}
     strokeWidth={strokeWidth}
     strokeLinecap="round"
@@ -142,7 +151,7 @@ const Icon = ({ icon, size, color }) => (
   >
     {icon.data.elements.map(({ type, attrs }, i) => {
       const Shape = shapes[type];
-      return <Shape key={i} {...attrs} />;
+      return Shape ? <Shape key={i} {...toProps(attrs)} /> : null;
     })}
   </Svg>
 );

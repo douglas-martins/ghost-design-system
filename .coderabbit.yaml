@@ -94,7 +94,7 @@ reviews:
         Each rule says which token a part uses in a situation. Visual values are `{token}`
         references to the component's own tokens; only layout keywords are literal. Parts,
         options and states come from the spec, properties from packages/recipes/scripts/props.mjs.
-        Don't rely on rule order, and never combine `disabled` with an interaction state.
+        Don't rely on rule order. Never combine `disabled` with `hover` or `pressed`; `focus-visible` stays on when disabled, so style disabled with color tokens, not container `opacity`.
     - path: "packages/behaviors/behaviors/*.behavior.json"
       instructions: |
         State machines as data: no DOM, framework APIs, timers or element references. Inputs come

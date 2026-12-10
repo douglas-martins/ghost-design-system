@@ -82,9 +82,9 @@ The generators and validators work when imported, so unit tests run them with `r
 
 | Package   | `test` runs                                                                                                |
 | --------- | ---------------------------------------------------------------------------------------------------------- |
-| tokens    | (build only: the lint enforces tier, naming and color rules)                                               |
-| specs     | (build only: schema plus GS-01 to GS-09)                                                                   |
-| recipes   | Browser CSS = recipe = React Native for every combination (Chrome)                                         |
+| tokens    | (build only: the lint enforces tier, naming and color rules; `contrast.json` pairs meet WCAG 2.2 AA)       |
+| specs     | (build only: schema plus GS-01 to GS-10)                                                                   |
+| recipes   | Browser CSS = recipe = React Native for every combination, touch targets (Chrome); build: RC-10 to 14      |
 | behaviors | Exhaustive invariants with no DOM globals; behavior → recipe → tokens; Button vs real Chrome               |
 | skill     | Every import path, CSS variable and link in the skill exists in this version; every spec has a reference   |
 | icons     | Every module and the JSON match the manifest (after the lint, the LICENSE notices check and the generator) |
@@ -94,15 +94,17 @@ Browser tests use `CHROME_PATH`, else `/usr/sbin/google-chrome-stable`, else Pla
 
 Gallery baselines depend on the machine's Chrome and fonts. They were created on the owner's Linux machine; regenerate them (`vp run test:update` in `tools/gallery`) after reviewing the screenshots, never to silence a real difference. CI skips the gallery test until baselines are generated in a pinned CI image.
 
-Generated text and data (types, docs, CSS, modules, the style and input vocabularies) are checked with snapshots (`__tests__/__snapshots__/`) of made-up components. Update one with `vp test run -u <test file>` only when the output change is intended, and read the diff.
+Generated text and data (types, docs, CSS, modules, the style and input vocabularies) are checked with snapshots (`__tests__/__snapshots__/`) of made-up components. Update one with `vp test run <test file> -u` (with `-u` before the file, it updates every snapshot) only when the output change is intended, and read the diff.
 
 ### End-to-end tests
 
 `vp run --filter @ghost-ds/docs test:e2e` runs against the production build (`vitepress preview`, port 4175). They cover:
 
-- The critical flows: home → guide → component page → gallery, search, and the appearance toggle. Component states stay in the gallery and the recipe test.
+- The critical flows: home → guide → component page → gallery, search, and the appearance toggle. How component states look stays in the gallery and the recipe test.
 - Every component page: no errors. Where there is a demo (spec-only components have none), also that Ghost's CSS styles it, and an ARIA snapshot of it (what a screen reader gets).
 - [axe](https://github.com/dequelabs/axe-core) on every built page, light and dark, with the WCAG 2.0 to 2.2 A and AA rules and best practices. Any violation fails; a disabled rule needs its reason written next to it.
+- Interaction states (`states.spec.mjs`): every enabled gallery case, in every brand and mode, is hovered, focused with Tab and pressed with real input, then checked with axe (same rules) once its transitions end. Focus must also draw a visible outline. The states come from each spec; a new kind of interaction state needs its input added to the test.
+- Keyboard (`keyboard.spec.mjs`, the `keyboard-flow` check that specs cite): on every gallery and docs page that renders a component whose spec says it is focusable, Tab reaches each instance, disabled ones included, in order and shows a visible focus outline, the keys its behavior activates it with click each enabled one, Shift+Tab goes back, and focus gets past the last one. Also the three critical flows with the keyboard alone.
 
 The pages come from the build output, so a new component needs no new test code, only its snapshot if it has a demo (spec-only components have none): the first local run writes `__snapshots__/components-<name>.aria.yml` and CI fails without it. After an intended change, run `test:e2e:update` and read the diff. A snapshot fails on any element added or removed, but not on a state it doesn't list (a button that becomes disabled still matches). There are no screenshots here: visual regression stays in the gallery.
 
@@ -162,6 +164,8 @@ Deliver in this order, each step with its own build passing:
 5. **Gallery and docs** need no code: pages appear from the data. Add `tools/gallery/fixtures/<name>.json` only for sample text or layout hints. Review visually (skill `visual-review`), then create its baselines.
 6. Run `vp run --filter @ghost-ds/docs test:e2e`. For a component with a demo, read the ARIA snapshot it writes for the new page and commit it.
 7. `vp check` and `vp run -r test` pass.
+
+RC-14 and BV-10 read every spec, so a new spec that cites a check such as `contrast` fails the recipes build until its recipe exists (step 3), and one that cites `keyboard-model` fails the behaviors build until its behavior exists (step 4). That is expected until then.
 
 ## Usage skill
 

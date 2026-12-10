@@ -128,6 +128,10 @@ exports[`works before the pages are generated 1`] = `
               "link": "/guide/icons",
               "text": "Icons",
             },
+            {
+              "link": "/guide/accessibility",
+              "text": "Accessibility",
+            },
           ],
           "text": "Guide",
         },

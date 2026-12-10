@@ -122,6 +122,14 @@ function markup(spec) {
   return pretty(renderComponent(spec, fixtureFor(spec.name), defaults, []));
 }
 
+/** Whether the component's recipe sets a touch target, which its native styles return as `hitSlop`. */
+function hasTouchTarget(name) {
+  const file = join(RECIPES, "recipes", `${name}.recipe.json`);
+  return (
+    existsSync(file) && JSON.parse(read(file)).rules.some((r) => r.parts.container?.minTouchTarget)
+  );
+}
+
 function usage(spec) {
   const n = spec.name;
   const P = n.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase());
@@ -160,6 +168,11 @@ function usage(spec) {
       `const styles = ${n}Styles(${brands[0] ?? "ghost"}.light, options, behavior.interactionStates());`,
     );
   else lines.push("", `const styles = ${n}Styles(${brands[0] ?? "ghost"}.light, options, []);`);
+  if (hasTouchTarget(n))
+    lines.push(
+      "// Pressable: hitSlop={styles.hitSlop} gives it the minimum touch target.",
+      "// A hit slop can't extend past the parent view, so leave room around the pressable.",
+    );
   lines.push("```", "");
   return lines.join("\n");
 }

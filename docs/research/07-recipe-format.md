@@ -31,6 +31,7 @@ A recipe may only use these properties ([`scripts/props.mjs`](../../packages/rec
 | `text`                                      | typography       | five `font-*` / `line-height` / `letter-spacing` variables | spread of the native text style (absolute line height) |
 | `ringColor`, `ringWidth`, `ringOffset`      | color, dimension | outline                                                    | not mapped: native focus visuals are platform code     |
 | `transitionDuration`                        | duration         | `transition-duration`                                      | not mapped: native animation is platform code          |
+| `minTouchTarget` (container only)           | dimension        | transparent `::after` under `@media (pointer: coarse)`     | `hitSlop`, next to the parts                           |
 | `direction`, `alignItems`, `justifyContent` | keyword          | flex properties                                            | flex properties                                        |
 | `width`                                     | `auto` or `fill` | `inline-flex` / `flex` + `width: 100%`                     | `alignSelf: auto / stretch`                            |
 
@@ -44,7 +45,7 @@ When several rules set the same property on the same part ([`scripts/order.mjs`]
 2. Then the rule whose interaction states have higher precedence (hover 50, focus-visible 60, pressed 70), compared highest first.
 3. Then the later rule in the file. The validator warns when this tie-break is reached (RC-09).
 
-`disabled` cancels all interaction states. This follows the Spectrum Design Data state model already used by the spec format.
+`disabled` cancels `hover` and `pressed`, following the Spectrum Design Data state model already used by the spec format. It does not cancel `focus-visible` (changed 2026-12-10): disabled components stay reachable by Tab, so they must show focus (WCAG 2.4.7).
 
 ## Generated outputs
 
@@ -52,11 +53,13 @@ When several rules set the same property on the same part ([`scripts/order.mjs`]
 
 - Classes: `.ghost-button` on the container, `.ghost-button__label` and so on for parts.
 - Options and prop states are data attributes on the container: `data-variant="danger"`, `data-size="lg"`, `data-disabled`, `data-pending`, `data-full-width`, `data-icon-position="end"`. Omitted attributes mean the spec default.
-- Interaction states use `:hover`, `:focus-visible` and `:active`, each guarded by `:not([data-disabled])`.
+- Interaction states use `:hover`, `:focus-visible` and `:active`. `:hover` and `:active` are guarded by `:not([data-disabled])`.
 - Every container selector has the same specificity (0,1,0) and every part selector (0,2,0), using `:where()`. So the generated source order, which is the rule strength order above, decides. Apps can override with one class.
+- Text reflows (added 2026-12-10, WCAG 1.4.10): parts whose slot accepts text or content shrink and wrap, even inside a long word, and the component is never wider than its container. Other parts keep their size.
+- In forced colors (Windows contrast themes) the browser replaces every color, so a disabled component is drawn with the system color `GrayText` (added 2026-12-10). The `opacity` it used before survived forced colors; color tokens don't.
 - Values are `var(--token-path)`. The brand is chosen by which token CSS file is loaded, the mode by `data-mode`.
 
-**React Native** (`dist/native/<name>.ts`): `buttonStyles(tokens, options, interactionStates)` returns a style object per part. `tokens` is one brand and mode from the token package's native output. It uses a small runtime with no React dependency. Options and state names are typed from the spec.
+**React Native** (`dist/native/<name>.ts`): `buttonStyles(tokens, options, interactionStates)` returns a style object per part. `tokens` is one brand and mode from the token package's native output. Text parts get `flexShrink: 1`, because React Native shrinks nothing by default. It uses a small runtime with no React dependency. Options and state names are typed from the spec.
 
 ## Validator rules
 
@@ -64,13 +67,31 @@ When several rules set the same property on the same part ([`scripts/order.mjs`]
 | ----- | ------------------------------------------------------------------------------------------------------ |
 | RC-01 | A spec exists for the component; file is `<name>.recipe.json`                                          |
 | RC-02 | Conditions use the spec's options, values and states                                                   |
-| RC-03 | No rule combines `disabled` with an interaction state (it could never apply)                           |
+| RC-03 | No rule combines `disabled` with `hover` or `pressed` (it could never apply)                           |
 | RC-04 | Parts exist in the spec; parts that are other components are styled in their own recipe                |
 | RC-05 | Tokens exist and have the type the property needs                                                      |
 | RC-06 | A recipe only uses its own component tokens (`button.*`), so brands can override every visual decision |
 | RC-07 | A spec with `focus-visible` gets a focus ring (web removes the default outline)                        |
 | RC-08 | Warning: spec part with no styles                                                                      |
 | RC-09 | Warning: equal-strength rules set the same property; the later wins                                    |
+
+## Accessibility rules (added 2026-12-10)
+
+`scripts/accessibility.mjs` runs after the validator and resolves each recipe as the React Native runtime does, for every option combination, set of interaction states, brand and mode, with the built token values. Reasons are in file 13.
+
+| Rule  | Checks                                                                                                      |
+| ----- | ----------------------------------------------------------------------------------------------------------- |
+| RC-10 | Text is 4.5:1 and icons and spinners 3:1 against their background; a transparent part against every surface |
+| RC-11 | A focusable component, disabled or not, draws a focus ring that is 3:1 against every surface                |
+| RC-12 | A focusable component is at least 24 px high and wide                                                       |
+| RC-13 | A focusable component sets `minTouchTarget`, 44 or more                                                     |
+| RC-14 | A spec only cites checks that run for it                                                                    |
+
+Disabled combinations are exempt from RC-10, as in WCAG, but not from RC-11: the ring is checked there too, as faded by the container's `opacity`. `opacity` below 1 outside disabled is an error, because the contrast can't be computed.
+
+**Disabled looks are colors, not opacity.** Button used to fade the whole button to 40%, which faded its focus ring to between 1.5:1 and 2.2:1. CSS can't exempt an outline from its element's opacity, so each variant now has disabled color tokens.
+
+**Touch targets** keep the visual size. On web, a pseudo-element grows the clickable area only where the pointer is coarse, so mouse users see no change. React Native has no pseudo-elements, so the styles return `hitSlop` for the app to pass to its pressable; it can't extend past the parent view.
 
 ## Test results
 

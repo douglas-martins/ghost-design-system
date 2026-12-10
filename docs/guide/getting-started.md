@@ -42,7 +42,7 @@ Add `@ghost-ds/behaviors` where you implement interaction yourself (React Native
 </button>
 ```
 
-Options are data attributes (`data-variant`, `data-size`, `data-disabled`). Hover, focus and pressed come from CSS. Light and dark follow the operating system; set `data-mode="light"` or `data-mode="dark"` on an ancestor to force one.
+Options are data attributes (`data-variant`, `data-size`, `data-disabled`). A disabled button takes `data-disabled` and `aria-disabled="true"`, not the native `disabled` attribute, and your code [ignores its clicks](/guide/accessibility#disabled-buttons) (on a submit button, with `preventDefault()`, or the form is still sent). Hover, focus and pressed come from CSS. Light and dark follow the operating system; set `data-mode="light"` or `data-mode="dark"` on an ancestor to force one.
 
 ## React Native
 
@@ -57,9 +57,10 @@ const behavior = createButtonBehavior((event) => {
 // In a Pressable: onPressIn → behavior.send({ type: "PRESS_START", pointer: "touch" }),
 // onPressOut → behavior.send({ type: "PRESS_END", inside: true }) when onPress follows.
 const styles = buttonStyles(ghost.light, { variant: "primary" }, behavior.interactionStates());
+// <Pressable style={styles.container} hitSlop={styles.hitSlop}>: the minimum touch target.
 ```
 
-Each component page lists its inputs, states and events.
+Each component page lists its inputs, states and events. [Accessibility](/guide/accessibility) says what Ghost guarantees and what your app has to do.
 
 ## AI coding agents
 

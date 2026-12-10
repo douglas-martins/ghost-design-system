@@ -60,7 +60,8 @@ Both tools needed the same custom converters for web TS and React Native ([`scri
 - **Dark CSS must re-declare alias variables.** A CSS variable such as `--button-primary-bg: var(--color-accent-default)` is resolved where it is declared. So a `[data-mode="dark"]` block on an inner element must re-declare component variables too, not only colors. The spike lists `color.**` and `button.**` by hand. The real build should derive that list (for example every token that aliases a mode token), or new components will silently stay light inside dark sections.
 - **Colors are sRGB with hex.** React Native needs hex or rgb. Wider-gamut authoring (OKLCH) is possible later as long as the converters keep emitting hex for native.
 - **Fonts:** tokens carry family names only. Loading fonts stays with each platform.
-- **Not checked yet:** contrast checks between foreground and background pairs (Terrazzo has a lint system, rules not reviewed), iOS and Android outputs, and how Tamagui or Unistyles themes would consume the native output.
+- **Not checked yet:** iOS and Android outputs, and how Tamagui or Unistyles themes would consume the native output.
+- **Contrast** was also unchecked at first. Since 2026-12-10 the tokens build checks the pairs listed in `packages/tokens/contrast.json` in every brand and mode, with Ghost's own script: Terrazzo's contrast rule only checked the default theme (file 13).
 
 ## Color policy: no green (decided 2026-12-07)
 

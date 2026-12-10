@@ -61,6 +61,8 @@ From the root:
 - `vp run depcruise:graph` — the import graph in `reports/dependencies.svg`. Needs [Graphviz](https://graphviz.org/).
 - `vp run test` — unit tests of every package, with coverage. Fails below 100% of statements, branches, functions or lines. Needs no build.
 - `vp run -r test` — every test suite: the unit tests, then each package's checks on its built output.
+- `vp run test:consumer` — packs every package, installs the tarballs into an empty project outside the workspace (all together, then each with only the peers it declares), imports and type-checks every export and loads the published CSS in Chrome, with each brand (`scripts/consumer-test.mjs`). Builds the packages first.
+- `vp run --filter @ghost-ds/docs test:e2e` — [Playwright](https://playwright.dev) tests of the built docs site, gallery included. Builds it first.
 - `vp run test:mutations` — [Stryker](https://stryker-mutator.io/) mutation tests of the hand-written code. Fails when any mutant survives. Takes minutes; CI runs it.
 - `vp run --filter @ghost-ds/docs dev` — docs site at http://localhost:5173 (generates component pages first).
 - `vp run --filter @ghost-ds/gallery serve` — gallery at http://localhost:4173 (the only origin the Playwright MCP may open).
@@ -72,7 +74,9 @@ Inside a package folder, `vp run build` and `vp run test` do the same for that p
 All tests live in `__tests__/` folders:
 
 - `*.test.mjs` are unit tests (Vitest, bundled with Vite+; `describe`, `test`, `expect` and `vi` are globals). They run from the root with coverage, and every hand-written script and module must stay at 100%. Add tests in the same change as the code.
+- `*.spec.mjs` are the end-to-end tests of the docs site (`docs/__tests__/e2e/`, Playwright; below).
 - The other files are the checks on built output that each package's `test` task runs (below).
+- Lint rejects focused and skipped tests (`.only`, `.skip`, `.skipIf`, `.fixme`).
 
 The generators and validators work when imported, so unit tests run them with `runScript` (`__tests__/support/`) on a virtual file system: reads fall through to the real files, writes never reach the disk.
 
@@ -91,6 +95,18 @@ Browser tests use `CHROME_PATH`, else `/usr/sbin/google-chrome-stable`, else Pla
 Gallery baselines depend on the machine's Chrome and fonts. They were created on the owner's Linux machine; regenerate them (`vp run test:update` in `tools/gallery`) after reviewing the screenshots, never to silence a real difference. CI skips the gallery test until baselines are generated in a pinned CI image.
 
 Generated text and data (types, docs, CSS, modules, the style and input vocabularies) are checked with snapshots (`__tests__/__snapshots__/`) of made-up components. Update one with `vp test run -u <test file>` only when the output change is intended, and read the diff.
+
+### End-to-end tests
+
+`vp run --filter @ghost-ds/docs test:e2e` runs against the production build (`vitepress preview`, port 4175). They cover:
+
+- The critical flows: home → guide → component page → gallery, search, and the appearance toggle. Component states stay in the gallery and the recipe test.
+- Every component page: no errors, a demo styled by Ghost's CSS, and an ARIA snapshot of the demo (what a screen reader gets).
+- [axe](https://github.com/dequelabs/axe-core) on every built page, light and dark, with the WCAG 2.0 to 2.2 A and AA rules and best practices. Any violation fails; a disabled rule needs its reason written next to it.
+
+The pages come from the build output, so a new component needs no new test code, only its snapshot: the first local run writes `__snapshots__/components-<name>.aria.yml` and CI fails without it. After an intended change, run `test:e2e:update` and read the diff. A snapshot fails on any element added or removed, but not on a state it doesn't list (a button that becomes disabled still matches). There are no screenshots here: visual regression stays in the gallery.
+
+In CI a failure uploads the HTML report with a trace of the retry (`reports/e2e/`).
 
 ### Mutation tests
 
@@ -144,7 +160,8 @@ Deliver in this order, each step with its own build passing:
 3. **Recipe** (`packages/recipes/recipes/<name>.recipe.json`), full tier only. Skill `component-recipes`, agent `recipe-designer`.
 4. **Behavior** (`packages/behaviors/behaviors/<name>.behavior.json`). Skill `component-behaviors`, agent `behavior-designer`.
 5. **Gallery and docs** need no code: pages appear from the data. Add `tools/gallery/fixtures/<name>.json` only for sample text or layout hints. Review visually (skill `visual-review`), then create its baselines.
-6. `vp check` and `vp run -r test` pass.
+6. Run `vp run --filter @ghost-ds/docs test:e2e`, read the ARIA snapshot it writes for the new page and commit it.
+7. `vp check` and `vp run -r test` pass.
 
 ## Usage skill
 

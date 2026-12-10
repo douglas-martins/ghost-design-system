@@ -12,6 +12,8 @@
    vp run globals
    vp run -r test
    vp run --filter @ghost-ds/docs build
+   vp run test:consumer
+   vp run --filter @ghost-ds/docs test:e2e
    vp run test:mutations
    ```
 

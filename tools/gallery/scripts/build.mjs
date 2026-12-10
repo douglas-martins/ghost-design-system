@@ -163,7 +163,7 @@ for (const brand of brands) {
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(spec.displayName)} · ${brand}</title>
 <link rel="stylesheet" href="../tokens/${brand}.css"><link rel="stylesheet" href="../css/${spec.name}.preview.css">
 <link rel="stylesheet" href="../gallery.css"></head><body>
-<header><a href="../index.html">Ghost gallery</a> / <strong>${esc(spec.displayName)}</strong> <span class="meta">tier ${spec.tier}, spec ${spec.status}</span> <nav>Brand: ${nav}</nav></header>
+<header><a href="../index.html">Ghost gallery</a> / <h1>${esc(spec.displayName)}</h1> <span class="meta">tier ${spec.tier}, spec ${spec.status}</span> <nav>Brand: ${nav}</nav></header>
 <main>${sections.join("")}</main></body></html>\n`,
     );
     pages.push({ brand, component: spec.name, page });
@@ -209,7 +209,7 @@ for (const brand of brands) {
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Icons · ${brand}</title>
 <link rel="stylesheet" href="../tokens/${brand}.css"><link rel="stylesheet" href="../css/icons.css">
 <link rel="stylesheet" href="../gallery.css"></head><body>
-<header><a href="../index.html">Ghost gallery</a> / <strong>Icons</strong> <span class="meta">${Object.keys(icons).length} icons, sizes ${ICON_SIZES.join(", ")}</span> <nav>Brand: ${nav}</nav></header>
+<header><a href="../index.html">Ghost gallery</a> / <h1>Icons</h1> <span class="meta">${Object.keys(icons).length} icons, sizes ${ICON_SIZES.join(", ")}</span> <nav>Brand: ${nav}</nav></header>
 <main>${sections.join("")}</main></body></html>\n`,
   );
   pages.push({ brand, component: "icons", page });
@@ -219,15 +219,15 @@ writeFileSync(
   join(OUT, "gallery.css"),
   `body{margin:0;font:13px/1.4 system-ui,sans-serif;color:#1c232a;background:#e9edf1}
 header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;padding:12px 16px;background:#fff;border-bottom:1px solid #d4dbe2}
-header a{color:#2547d1}.meta{color:#556371}nav a[aria-current]{font-weight:600;text-decoration:none;color:#1c232a}
+header a{color:#2547d1}header h1{margin:0;font-size:inherit}.meta{color:#556371}nav a[aria-current]{font-weight:600;text-decoration:none;color:#1c232a}
 main{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:16px}
 .mode{width:max-content;padding:16px;border-radius:8px;background:var(--color-bg-canvas);color:var(--color-fg-muted)}
 .mode h2{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 table{border-collapse:collapse}th{text-align:left;font-weight:500;padding:6px 12px 6px 0;white-space:nowrap}td{padding:6px 8px;vertical-align:top}
-.case{display:inline-block}.cap{font-size:10px;margin-top:4px;opacity:.7}
+.case{display:inline-block}.cap{font-size:10px;margin-top:4px}
 .icons{display:grid;grid-template-columns:repeat(8,128px);gap:12px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;color:var(--color-fg-default)}
-.sizes{display:flex;align-items:center;gap:8px}.tile .cap{max-width:112px;overflow-wrap:anywhere;text-align:center}\n`,
+.sizes{display:flex;align-items:center;gap:8px}.tile .cap{max-width:112px;overflow-wrap:anywhere;text-align:center;opacity:.7}\n`,
 );
 
 const rows = specs
@@ -243,7 +243,7 @@ const iconRow = `<tr><td>Icons</td><td>—</td><td>—</td><td>yes</td><td>${cas
 writeFileSync(
   join(OUT, "index.html"),
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ghost gallery</title><link rel="stylesheet" href="gallery.css"></head><body>
-<header><strong>Ghost gallery</strong><span class="meta">Generated from specs, recipes and tokens. Do not edit.</span><a href="cases.json">cases.json</a></header>
+<header><h1>Ghost gallery</h1><span class="meta">Generated from specs, recipes and tokens. Do not edit.</span><a href="cases.json">cases.json</a></header>
 <main><table style="background:#fff;border-radius:8px"><tr><th>Component</th><th>Tier</th><th>Spec</th><th>Recipe</th><th>Cases</th><th>Pages</th></tr>${rows}${iconRow}</table></main></body></html>\n`,
 );
 writeFileSync(

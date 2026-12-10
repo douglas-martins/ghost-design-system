@@ -44,11 +44,12 @@ export default defineConfig({
       },
     },
   ],
-  // The production build, which is what gets published.
+  // The production build, which is what gets published. Never a server that is already running,
+  // which could be serving another checkout: a busy port is an error.
   webServer: {
     command: "vitepress preview . --port 4175",
     cwd: fromHere("../../"),
     url: URL_,
-    reuseExistingServer: !CI,
+    reuseExistingServer: false,
   },
 });

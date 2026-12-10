@@ -1,7 +1,7 @@
 // axe on every built page, in light and dark. No rule is disabled: if one ever has to be, write
 // the reason next to it.
-import { test } from "@playwright/test";
-import { expectNoAccessibilityViolations, sitePages } from "./support.mjs";
+import { expect, test } from "@playwright/test";
+import { accessibilityViolations, sitePages } from "./support.mjs";
 
 for (const colorScheme of ["light", "dark"]) {
   test.describe(colorScheme, () => {
@@ -11,7 +11,7 @@ for (const colorScheme of ["light", "dark"]) {
     for (const url of sitePages()) {
       test(`${url} has no accessibility violations`, async ({ page }) => {
         await page.goto(url, { waitUntil: "networkidle" });
-        await expectNoAccessibilityViolations(page);
+        expect(await accessibilityViolations(page)).toEqual([]);
       });
     }
   });

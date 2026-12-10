@@ -1,0 +1,20 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`imports every export and type-checks the code from inside the project > imports script 1`] = `
+"import { accessSync, readFileSync } from "node:fs";
+const failures = [];
+for (const { specifier, kind } of JSON.parse(readFileSync("entries.json", "utf8"))) {
+  try {
+    if (kind === "module") await import(specifier);
+    if (kind === "json") await import(specifier, { with: { type: "json" } });
+    if (kind === "file") accessSync(new URL(import.meta.resolve(specifier)));
+  } catch (error) {
+    failures.push(specifier + ": " + error.message);
+  }
+}
+if (failures.length) {
+  console.error(failures.join("\\n"));
+  process.exit(1);
+}
+"
+`;

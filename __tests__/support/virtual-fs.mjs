@@ -106,6 +106,21 @@ export function readdirSync(p, options) {
   );
 }
 
+export function mkdtempSync(prefix) {
+  const path = abs(`${prefix}virtual`);
+  mkdirSync(path, { recursive: true });
+  return path;
+}
+
+export function statSync(p, options) {
+  const path = abs(p);
+  const isFile = state.files.has(path);
+  if (isFile || (state.dirs.has(path) && !onDisk(path)))
+    return { isFile: () => isFile, isDirectory: () => !isFile };
+  if (isRemoved(path)) throw missing(path);
+  return real.statSync(path, options);
+}
+
 export function copyFileSync(from, to) {
   writeFileSync(to, readFileSync(from));
 }
@@ -133,6 +148,8 @@ export const fs = {
   mkdirSync,
   rmSync,
   readdirSync,
+  mkdtempSync,
+  statSync,
   copyFileSync,
   cpSync,
 };

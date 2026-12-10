@@ -24,6 +24,11 @@ export default defineConfig({
       test: { command: "vp test run --coverage", cache: false },
       // Mutation tests (stryker.config.json). Fails when any mutant survives.
       "test:mutations": { command: "stryker run", cache: false },
+      // Packs the packages and uses them from an empty project (scripts/consumer-test.mjs).
+      "test:consumer": {
+        command: 'vp run --filter "./packages/*" build && node scripts/consumer-test.mjs',
+        cache: false,
+      },
       // Import rules (.dependency-cruiser.cjs) and package boundaries (package-graph.json).
       depcruise: {
         command: `node scripts/check-package-graph.mjs && ${cruise} --output-type err-long`,
@@ -68,7 +73,24 @@ export default defineConfig({
       thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
     },
   },
-  lint: {},
+  lint: {
+    overrides: [
+      {
+        // A focused or skipped test makes a green run mean less than it says. Not the jest rules:
+        // they miss Playwright's specs, which import `test` from elsewhere.
+        files: ["**/__tests__/**/*.{test,spec}.mjs"],
+        rules: {
+          "no-restricted-properties": [
+            "error",
+            { property: "only" },
+            { property: "skip" },
+            { property: "skipIf" },
+            { property: "fixme" },
+          ],
+        },
+      },
+    ],
+  },
   fmt: {
     ignorePatterns: [
       "**/dist/**",

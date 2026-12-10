@@ -66,6 +66,7 @@ For every reachable state × option combination × input, an invariant applies w
 | BV-07 | error           | Every spec rule and keyboard key is covered or in `notModeled`; no unknown `covers`       |
 | BV-08 | error           | Invariants reference real inputs, events and states                                       |
 | BV-09 | warning         | Transition after an unconditional one is unreachable                                      |
+| BV-10 | error           | A spec citing the `keyboard-model` check has a behavior with a `keyboard:*` invariant     |
 
 ## Tests
 

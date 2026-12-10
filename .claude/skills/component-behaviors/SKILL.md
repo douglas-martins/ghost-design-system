@@ -15,7 +15,7 @@ Behavior package: `packages/behaviors/`.
 - Behaviors: `behaviors/<component>.behavior.json` (named after the spec)
 - Schema: `schema/behavior.schema.json` (format version 0.1)
 - Input vocabulary and platform bindings: `scripts/inputs.mjs`
-- Validator (schema plus BV-01 to BV-09): `scripts/validate.mjs`
+- Validator (schema plus BV-01 to BV-10): `scripts/validate.mjs`
 - Generator: `scripts/generate.mjs` → `dist/runtime.ts`, `dist/<c>.behavior.ts`, `dist/docs/<c>.behavior.md`
 - Runtime source: `scripts/runtime.ts`
 - Tests: `__tests__/model.mjs` (exhaustive invariants, no DOM globals), `__tests__/browser.mjs` (Button vs real Chrome), `__tests__/native-flow.mjs` (behavior → recipe → tokens)

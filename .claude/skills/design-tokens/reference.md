@@ -13,11 +13,12 @@
 ## Current semantic color set (mode files)
 
 - `color.bg`: `canvas`, `surface`, `subtle`
-- `color.fg`: `default`, `muted`, `on-accent`
+- `color.fg`: `default`, `muted`, `on-accent`, `disabled`, `on-accent-disabled`
 - `color.border`: `default`, `strong`
-- `color.accent`: `default`, `hover`, `active`, `subtle`, `fg`
+- `color.accent`: `default`, `hover`, `active`, `subtle`, `fg`, `disabled`
 - `color.focus.ring`
 - `color.status.<danger|success|warning|info>`: `fg`, `bg`, `solid`
+- `color.status.danger` also: `solid-hover`, `solid-disabled`
 
 Extend these before inventing component-local colors.
 

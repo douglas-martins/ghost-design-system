@@ -10,6 +10,8 @@ A design system for any frontend framework, or none, on web and mobile. Tokens, 
 | [`@ghost-ds/behaviors`](packages/behaviors) | DOM-free behavior runtime for web and React Native        |
 | [`@ghost-ds/icons`](packages/icons)         | Curated Lucide subset and own icons, as SVG and data      |
 
+Accessibility: Ghost conforms to WCAG 2.2 level AA; the [accessibility statement](docs/guide/accessibility.md) says what that covers and what stays with the app.
+
 Docs: the VitePress site in [`docs/`](docs) (`vp run --filter @ghost-ds/docs dev`). Research and decisions: [`docs/research/`](docs/research/README.md).
 
 ## Develop

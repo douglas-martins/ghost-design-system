@@ -14,6 +14,7 @@ Token package: `packages/tokens/`.
 - Build config: `terrazzo/terrazzo.config.mjs` (Terrazzo writes `build/`; `vp pack` compiles it into `dist/`, see `vite.config.ts`)
 - Value converters for web TS and React Native: `scripts/values.mjs`
 - Rule checks: `scripts/lint-tokens.mjs` (tiers, naming, same paths, and the no-green color policy in `scripts/color-policy.mjs`)
+- Contrast checks: `scripts/check-contrast.mjs` on the pairs in `contrast.json` (private, not a token file)
 
 Tier rules are in `.claude/rules/design-tokens.md` and load when token files are touched. Value formats and examples: [reference.md](reference.md).
 
@@ -25,7 +26,7 @@ Tier rules are in `.claude/rules/design-tokens.md` and load when token files are
    ```bash
    vp run build
    ```
-   This runs the lint, Terrazzo and `vp pack`. `Token lint: ok` is required. Then rebuild what depends on tokens: `vp run test` in `packages/recipes/` and `tools/gallery/` (or `vp run -r test` from the root).
+   This runs the lint, Terrazzo, the contrast check and `vp pack`. `Token lint: ok` and `Contrast check: ok` are required. Then rebuild what depends on tokens: `vp run test` in `packages/recipes/` and `tools/gallery/` (or `vp run -r test` from the root).
 4. **Spot-check output** for the token you changed in `dist/json/<brand>-<mode>.json` and, for native, `dist/native/<brand>.js`.
 5. **Report** what changed, which tiers, and the build result. If something was skipped, say so.
 
@@ -33,7 +34,12 @@ Tier rules are in `.claude/rules/design-tokens.md` and load when token files are
 
 ### Add a semantic color
 
-Add the path to **both** `mode/light.tokens.json` and `mode/dark.tokens.json`, each aliasing a palette step (`{palette.primary.600}`). Check contrast against the background it will sit on; automated contrast checks are not in place yet.
+Add the path to **both** `mode/light.tokens.json` and `mode/dark.tokens.json`, each aliasing a palette step (`{palette.primary.600}`). Then account for it in `contrast.json`, or the build fails:
+
+- Add it to a pair with every color it is used with: `use: "text"` needs 4.5:1, `"non-text"` (focus rings and other indicators needed to understand the UI) needs 3:1. Each entry is every foreground on every background, in every brand and mode.
+- Or add it to `exempt` with the reason no ratio applies (decorative, or no component uses it yet). Never exempt a pair to get a failing color through: change the color.
+
+Colors with alpha can't be paired. `surfaces` lists the page backgrounds.
 
 ### Add a brand
 

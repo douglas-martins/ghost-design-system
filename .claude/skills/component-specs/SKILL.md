@@ -11,8 +11,8 @@ when_to_use: Use when the user wants to spec a new component, add or change an o
 Spec package: `packages/specs/`.
 
 - Specs: `components/<name>.spec.json`
-- Schema: `schema/component.schema.json` (format version 0.1)
-- Validator (schema plus rules GS-01 to GS-09): `scripts/validate.mjs`
+- Schema: `schema/component.schema.json` (format version 0.2)
+- Validator (schema plus rules GS-01 to GS-10): `scripts/validate.mjs`
 - Generator (types and docs into `dist/`): `scripts/generate.mjs`
 
 Content rules are in `.claude/rules/component-specs.md` and load when spec files are touched. Field reference, standard states and accessibility checklist: [reference.md](reference.md). Starting point: [template.spec.json](template.spec.json).

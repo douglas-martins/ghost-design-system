@@ -5,7 +5,7 @@
   "description": "Replace: what the component is for, in one or two sentences.",
   "category": "actions",
   "tier": "full",
-  "specVersion": "0.1",
+  "specVersion": "0.2",
   "status": "draft",
   "options": {
     "variant": {
@@ -54,7 +54,20 @@
       { "name": "aria-disabled", "value": "true", "when": { "states": ["disabled"] } }
     ],
     "focus": { "focusable": true },
-    "wcag": [{ "criterion": "2.1.1", "level": "A", "title": "Keyboard" }]
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard",
+        "checks": ["keyboard-model", "keyboard-flow"]
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value",
+        "manual": "Replace: what a person must do to verify it."
+      }
+    ]
   },
   "behavior": {
     "events": [{ "name": "press", "description": "Replace: what happened." }],

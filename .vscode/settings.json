@@ -8,5 +8,9 @@
       "fileMatch": ["**/*.behavior.json"],
       "url": "./packages/behaviors/schema/behavior.schema.json"
     }
-  ]
+  ],
+  "sonarlint.connectedMode.project": {
+    "connectionId": "douglas-martins",
+    "projectKey": "douglas-martins_ghost-design-system"
+  }
 }

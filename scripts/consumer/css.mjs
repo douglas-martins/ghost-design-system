@@ -1,16 +1,28 @@
 // Checks of the published CSS as an app gets it.
 
-// A variable used without a fallback, and a variable being set.
+// A variable used without a fallback.
 const USED = /var\(\s*(--[\w-]+)\s*\)/g;
-const SET = /(--[\w-]+)\s*:/g;
+// Every variable name, with the colon that follows when it is being set. The colon is optional so
+// that a match never fails after the name, which would make the search backtrack.
+// Stryker disable next-line Regex: requiring the colon finds the same variables, only slower.
+const NAME = /(--[\w-]+)\s*(:?)/g;
 const CLASS = /\.(ghost-[a-z0-9-]+)/g;
 
 const found = (texts, pattern) =>
   new Set(texts.flatMap((text) => Array.from(text.matchAll(pattern), (match) => match[1])));
 
+const setBy = (texts) =>
+  new Set(
+    texts.flatMap((text) =>
+      Array.from(text.matchAll(NAME))
+        .filter(([, , colon]) => colon)
+        .map(([, name]) => name),
+    ),
+  );
+
 /** The variables the stylesheets use that none of them sets. */
 export function unsetVariables(stylesheets) {
-  const set = found(stylesheets, SET);
+  const set = setBy(stylesheets);
   return [...found(stylesheets, USED)].filter((name) => !set.has(name));
 }
 

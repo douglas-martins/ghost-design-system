@@ -48,6 +48,8 @@ export function renderComponent(spec, fixture, opts, interaction) {
     .filter(([k, v]) => options[k] && (options[k].type !== "boolean" || v))
     .map(([k, v]) => (options[k].type === "boolean" ? attrFor(k) : `${attrFor(k)}="${esc(v)}"`));
   if (interaction.length) attrs.push(`data-preview="${interaction.join(" ")}"`);
+  // Says the control is inactive, which exempts it from contrast requirements.
+  if (active.has("disabled")) attrs.push('aria-disabled="true"');
   const role =
     typeof spec.accessibility.role === "string"
       ? spec.accessibility.role

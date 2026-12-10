@@ -129,3 +129,19 @@ test("joins nested parts, root parts and preview states, and leaves hidden ones 
     'data-preview="hover pressed"',
   );
 });
+
+test("says a disabled control is inactive, so it is exempt from contrast checks", () => {
+  const off = {
+    name: "off",
+    options: { isDisabled: { type: "boolean" } },
+    states: [{ name: "disabled", trigger: "prop" }],
+    anatomy: [{ name: "container" }],
+    accessibility: { role: "button" },
+  };
+  expect(renderComponent(off, {}, { isDisabled: true }, [])).toBe(
+    '<button class="ghost-off" type="button" data-disabled aria-disabled="true"></button>',
+  );
+  expect(renderComponent(off, {}, { isDisabled: false }, [])).toBe(
+    '<button class="ghost-off" type="button" ></button>',
+  );
+});

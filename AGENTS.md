@@ -104,7 +104,7 @@ Generated text and data (types, docs, CSS, modules, the style and input vocabula
 - Every component page: no errors, a demo styled by Ghost's CSS, and an ARIA snapshot of the demo (what a screen reader gets).
 - [axe](https://github.com/dequelabs/axe-core) on every built page, light and dark, with the WCAG 2.0 to 2.2 A and AA rules and best practices. Any violation fails; a disabled rule needs its reason written next to it.
 
-The pages come from the build output, so a new component needs no new test code, only its snapshot: the first local run writes `__snapshots__/components-<name>.aria.yml` and CI fails without it. After an intended change, run `test:e2e:update` and read the diff. A snapshot fails on any element added or removed, but not on a state it doesn't list (a button that becomes disabled still matches). There are no screenshots here: visual regression stays in the gallery.
+The pages come from the build output, so a new component needs no new test code, only its snapshot if it has a demo (spec-only components have none): the first local run writes `__snapshots__/components-<name>.aria.yml` and CI fails without it. After an intended change, run `test:e2e:update` and read the diff. A snapshot fails on any element added or removed, but not on a state it doesn't list (a button that becomes disabled still matches). There are no screenshots here: visual regression stays in the gallery.
 
 In CI a failure uploads the HTML report with a trace of the retry (`reports/e2e/`).
 
@@ -160,7 +160,7 @@ Deliver in this order, each step with its own build passing:
 3. **Recipe** (`packages/recipes/recipes/<name>.recipe.json`), full tier only. Skill `component-recipes`, agent `recipe-designer`.
 4. **Behavior** (`packages/behaviors/behaviors/<name>.behavior.json`). Skill `component-behaviors`, agent `behavior-designer`.
 5. **Gallery and docs** need no code: pages appear from the data. Add `tools/gallery/fixtures/<name>.json` only for sample text or layout hints. Review visually (skill `visual-review`), then create its baselines.
-6. Run `vp run --filter @ghost-ds/docs test:e2e`, read the ARIA snapshot it writes for the new page and commit it.
+6. Run `vp run --filter @ghost-ds/docs test:e2e`. For a component with a demo, read the ARIA snapshot it writes for the new page and commit it.
 7. `vp check` and `vp run -r test` pass.
 
 ## Usage skill

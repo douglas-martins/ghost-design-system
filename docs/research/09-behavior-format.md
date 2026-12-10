@@ -91,6 +91,7 @@ Decided: behavior is **neutral data** (`<component>.behavior.json`), like recipe
 | BV-07 | Every spec behavior rule and keyboard key is covered by an invariant or listed in `notModeled` |
 | BV-08 | Invariants are well formed                                                                     |
 | BV-09 | Warning: a transition after an unconditional one can never run                                 |
+| BV-10 | A spec that cites the `keyboard-model` check has a behavior with a `keyboard:*` invariant      |
 
 ## Outputs
 

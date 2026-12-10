@@ -30,7 +30,7 @@ Not adopted: Spectrum's per-binding UUIDs and relationship objects (too heavy fo
 | `name`, `displayName`, `description`       | yes      | `name` is kebab-case and matches the file name                                                          |
 | `category`                                 | yes      | actions, containers, feedback, inputs, navigation, overlays, status, typography                         |
 | `tier`                                     | yes      | `full` or `spec-only` (the component test in file 04)                                                   |
-| `specVersion`, `status`                    | yes      | `"0.1"`; draft, stable or deprecated                                                                    |
+| `specVersion`, `status`                    | yes      | `"0.2"`; draft, stable or deprecated                                                                    |
 | `options`                                  | no       | camelCase name → `type` (enum, boolean, string, number), `values`, `default`, `required`, `description` |
 | `slots`                                    | no       | Content the user provides: `accepts` text, icon, content or a named component                           |
 | `anatomy`                                  | yes      | Parts: `required`, `slot`, `component`, `contains`, `presentWhen`                                       |
@@ -38,6 +38,8 @@ Not adopted: Spectrum's per-binding UUIDs and relationship objects (too heavy fo
 | `accessibility`                            | yes      | `role` (or a conditional list), `accessibleName`, `keyboard`, `attributes`, `focus`, `wcag`             |
 | `behavior`                                 | no       | `events` (with typed payload) and numbered `rules` every implementation must follow                     |
 | `guidelines`, `platformNotes`, `lifecycle` | no       | Do/don't, where web and native must differ (notes only), version history                                |
+
+Each `wcag` entry has `criterion`, `level`, `title` and how it is verified: `checks` (`contrast`, `focus-ring`, `target-size`, `keyboard-model`, `keyboard-flow`, `axe`), `manual` (what a person must do), or both. Added in 0.2 (file 13).
 
 A **condition** (`presentWhen`, `when`) is `{ "options": {…}, "states": […] }`, and all of it must hold.
 
@@ -54,6 +56,7 @@ A **condition** (`presentWhen`, `when`) is `{ "options": {…}, "states": […] 
 | GS-07 | Standard state names keep their standard trigger and precedence; custom states have a description; each prop state has a matching boolean option (`disabled` → `isDisabled`) |
 | GS-08 | A role list has exactly one default; a focus trap says where focus returns                                                                                                   |
 | GS-09 | Behavior rule ids are unique and share one prefix                                                                                                                            |
+| GS-10 | Every `wcag` entry says how it is verified (`checks`, `manual` or both), and each check can verify that criterion                                                            |
 
 Tested: both sample specs pass. A broken copy with 9 planted errors (one or more per rule, plus a schema error) reported all 9 and no false errors after one fix to the validator.
 
@@ -67,14 +70,14 @@ Tested: both sample specs pass. A broken copy with 9 planted errors (one or more
 `pnpm build` validates, then writes per component:
 
 - `dist/types/<name>.ts`: option types, events, slot and state names. They pass `tsc --strict`. Any framework adapter or app can import them.
-- `dist/docs/<name>.md`: a docs page with options, slots, anatomy, states, accessibility, keyboard table, behavior rules and guidelines.
+- `dist/docs/<name>.md`: a docs page with options, slots, anatomy, states, accessibility, keyboard and WCAG tables, manual checks, behavior rules and guidelines.
 
 ## Gaps found
 
 - **Option constraints.** Dialog needs "an alert is never dismissable". Today that is behavior rule DLG-04 in prose. Spectrum has an option `constraints` list (when/require). Add it to the schema when a second component needs one.
 - **Spec and tokens are not cross-checked yet.** Button's variant values match the `button.*` token groups by convention only. The recipe (step 3) is where that link becomes checked.
 - **Native accessibility mapping** (ARIA role to React Native role) is assumed to be direct and is not verified.
-- **Format version 0.1** will change. Bump `specVersion` with any breaking change.
+- **The format is still 0.x** and will change. Bump `specVersion` with any breaking change.
 
 ## Suggested next step
 

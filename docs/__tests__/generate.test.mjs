@@ -9,6 +9,7 @@ const FIXTURES = join(ROOT, "tools/gallery/fixtures");
 const GALLERY = join(ROOT, "tools/gallery/dist");
 const SPEC_DOCS = join(ROOT, "packages/specs/dist/docs");
 const RECIPE_CSS = join(ROOT, "packages/recipes/dist/css");
+const RECIPE_DIR = join(ROOT, "packages/recipes/recipes");
 const BEHAVIOR_DOCS = join(ROOT, "packages/behaviors/dist/docs");
 const TOKENS_CSS = join(ROOT, "packages/tokens/dist/css");
 const ICONS_JSON = join(ROOT, "packages/icons/dist/icons.json");
@@ -240,6 +241,41 @@ test.each([
   const page = read("components/thing.md");
   expect(page).toContain("/* event */");
   expect(page).toContain("thingStyles(ghost.light, options, behavior.interactionStates());");
+});
+
+const TOUCH_NOTE = [
+  "const styles = thingStyles(ghost.light, options, []);",
+  "// Pressable: hitSlop={styles.hitSlop} gives it the minimum touch target.",
+  "// A hit slop can't extend past the parent view, so leave room around the pressable.",
+  "```",
+].join("\n");
+
+test("passes the hit slop to the pressable when any rule sets a touch target", async () => {
+  sources([thingSpec({ options: undefined })]);
+  writeFileSync(join(RECIPE_CSS, "thing.css"), "");
+  writeJson(join(RECIPE_DIR, "thing.recipe.json"), {
+    rules: [
+      { parts: { label: { text: "{thing.text}" } } },
+      { parts: { container: { minTouchTarget: "{thing.target}" } } },
+    ],
+  });
+  await generate();
+  expect(read("components/thing.md")).toContain(TOUCH_NOTE);
+});
+
+test("leaves the hit slop out when the recipe sets no touch target", async () => {
+  sources([thingSpec({ options: undefined })]);
+  writeFileSync(join(RECIPE_CSS, "thing.css"), "");
+  writeJson(join(RECIPE_DIR, "thing.recipe.json"), {
+    rules: [
+      { parts: { label: { text: "{thing.text}" } } },
+      { parts: { container: { minHeight: "{thing.size}" } } },
+    ],
+  });
+  await generate();
+  const page = read("components/thing.md");
+  expect(page).toContain("const styles = thingStyles(ghost.light, options, []);\n```");
+  expect(page).not.toContain("hitSlop");
 });
 
 test("writes the icons page with a preview, render snippets and a table of every icon", async () => {

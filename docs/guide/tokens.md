@@ -12,6 +12,10 @@ Tokens merge in this order; a tier may only reference earlier ones.
 4. **Mode**: colors per mode (`color.bg.canvas`, `color.accent.default`), light and dark.
 5. **Component**: one group per component (`button.primary.bg`). Recipes use only these, so a brand can restyle any component.
 
+## Contrast
+
+The build checks the contrast of Ghost's color pairs in every brand and mode, so use them together as listed in [Colors you can rely on](/guide/accessibility#colors-you-can-rely-on).
+
 ## Outputs
 
 | Import                                      | Use                                                                                  |

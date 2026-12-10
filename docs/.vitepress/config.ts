@@ -105,6 +105,7 @@ export default defineConfig({
             { text: "Architecture", link: "/guide/architecture" },
             { text: "Tokens", link: "/guide/tokens" },
             { text: "Icons", link: "/guide/icons" },
+            { text: "Accessibility", link: "/guide/accessibility" },
           ],
         },
       ],

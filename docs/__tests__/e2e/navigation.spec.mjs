@@ -1,10 +1,6 @@
-// The critical flows through the site.
+// The critical flows through the site, with a pointer. keyboard.spec.mjs does them with a keyboard.
 import { expect, test } from "@playwright/test";
-import { collectErrors } from "./support.mjs";
-
-const heading = (page, name) => page.getByRole("heading", { level: 1, name });
-// A click before VitePress has hydrated the page does nothing.
-const open = (page, url) => page.goto(url, { waitUntil: "networkidle" });
+import { collectErrors, heading, open } from "./support.mjs";
 
 test("from the home page to the guide, a component and its gallery", async ({ page }) => {
   const errors = collectErrors(page);

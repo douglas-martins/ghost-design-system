@@ -1,0 +1,17 @@
+- text: variant
+- button "Save"
+- button "Save"
+- button "Save"
+- text: size
+- button "Save"
+- button "Save"
+- button "Save"
+- text: iconPosition
+- button "Save"
+- button "Save"
+- text: isDisabled
+- button "Save" [disabled]
+- text: isPending
+- button "Save"
+- text: isFullWidth
+- button "Save"

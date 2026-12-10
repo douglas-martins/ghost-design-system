@@ -52,6 +52,22 @@ jobs:
       - name: Build docs
         run: vp run --filter @ghost-ds/docs build
 
+      # Packs the packages, installs them into an empty project and uses them.
+      - name: Package install test
+        run: vp run test:consumer
+
+      # Playwright on the built docs site and gallery, in the runner's Chrome.
+      - name: Docs end-to-end tests
+        id: e2e
+        run: vp run --filter @ghost-ds/docs test:e2e
+
+      - name: Upload end-to-end report
+        if: ${{ failure() && steps.e2e.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-report
+          path: reports/e2e/
+
       # SonarQube Cloud: analyzes the pull request and fails when its quality gate fails.
       # Fork pull requests have no secrets, so the step is skipped for them.
       - name: Static analysis

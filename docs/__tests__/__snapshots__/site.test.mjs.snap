@@ -5,8 +5,66 @@ exports[`works before the pages are generated 1`] = `
   "base": "/",
   "cleanUrls": true,
   "description": "A framework-agnostic design system: neutral sources, generated web and React Native outputs.",
+  "head": [
+    [
+      "script",
+      {},
+      "{
+  const root = document.documentElement;
+  const sync = () => {
+    root.dataset.mode = root.classList.contains("dark") ? "dark" : "light";
+    document.querySelectorAll(".VPHome, .NotFound").forEach((el) => el.setAttribute("role", "main"));
+  };
+  new MutationObserver(sync).observe(root, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ["class"],
+  });
+  sync();
+}",
+    ],
+  ],
   "lang": "en",
   "lastUpdated": true,
+  "markdown": {
+    "colorReplacements": {
+      "github-dark": {
+        "#144620": "var(--color-accent-subtle)",
+        "#176f2c": "var(--color-accent-subtle)",
+        "#17e5e6": "var(--color-accent-fg)",
+        "#2188ff": "#268bf9",
+        "#22863a": "var(--color-accent-fg)",
+        "#28a745": "var(--color-accent-fg)",
+        "#2b6a30": "var(--color-accent-subtle)",
+        "#34d058": "var(--color-accent-fg)",
+        "#39c5cf": "var(--color-accent-fg)",
+        "#56d4dd": "var(--color-accent-fg)",
+        "#586069": "#818e99",
+        "#6a737d": "#818e99",
+        "#85e89d": "var(--color-accent-fg)",
+        "#dcffe4": "var(--color-accent-fg)",
+        "#ea4a5a": "#ef5564",
+      },
+      "github-light": {
+        "#0366d6": "#0663d0",
+        "#138934": "var(--color-accent-fg)",
+        "#159739": "var(--color-accent-fg)",
+        "#1b7c83": "var(--color-accent-fg)",
+        "#22863a": "var(--color-accent-fg)",
+        "#24943e": "var(--color-accent-fg)",
+        "#28a745": "var(--color-accent-fg)",
+        "#3192aa": "var(--color-accent-fg)",
+        "#34d058": "var(--color-accent-fg)",
+        "#6a737d": "#62687b",
+        "#959da5": "#6c676f",
+        "#b08800": "#846312",
+        "#cb2431": "#c82430",
+        "#d73a49": "#c62739",
+        "#e36209": "#c13617",
+        "#f0fff4": "var(--color-accent-subtle)",
+      },
+    },
+  },
   "srcExclude": [
     "research/**",
     "**/README.md",
@@ -29,6 +87,9 @@ exports[`works before the pages are generated 1`] = `
         "text": "Gallery",
       },
     ],
+    "notFound": {
+      "linkLabel": "Take me home",
+    },
     "outline": [
       2,
       3,

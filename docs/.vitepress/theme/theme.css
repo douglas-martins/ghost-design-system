@@ -1,0 +1,63 @@
+/* VitePress's color variables, set from Ghost's tokens. Only colors: fonts and radii stay
+   VitePress's. The tokens switch with the mode, so one block covers light and dark.
+   Success is the brand's primary color, and no variable here is green. */
+:root,
+.dark {
+  --vp-c-bg: var(--color-bg-surface);
+  --vp-c-bg-alt: var(--color-bg-canvas);
+  --vp-c-bg-elv: var(--color-bg-surface);
+  --vp-c-bg-soft: var(--color-bg-canvas);
+
+  --vp-c-text-1: var(--color-fg-default);
+  --vp-c-text-2: var(--color-fg-muted);
+  --vp-c-text-3: var(--color-fg-muted);
+
+  --vp-c-border: var(--color-border-strong);
+  --vp-c-divider: var(--color-border-default);
+  --vp-c-gutter: var(--color-border-default);
+
+  --vp-c-default-1: var(--color-border-strong);
+  --vp-c-default-2: var(--color-border-default);
+  --vp-c-default-3: var(--color-bg-subtle);
+  --vp-c-default-soft: var(--color-bg-subtle);
+
+  --vp-c-brand-1: var(--color-accent-fg);
+  --vp-c-brand-2: var(--color-accent-hover);
+  --vp-c-brand-3: var(--color-accent-default);
+  --vp-c-brand-soft: var(--color-accent-subtle);
+
+  --vp-c-success-1: var(--color-status-success-fg);
+  --vp-c-success-2: var(--color-status-success-fg);
+  --vp-c-success-3: var(--color-status-success-solid);
+  --vp-c-success-soft: var(--color-status-success-bg);
+  --vp-c-green-1: var(--color-status-success-fg);
+  --vp-c-green-2: var(--color-status-success-fg);
+  --vp-c-green-3: var(--color-status-success-solid);
+  --vp-c-green-soft: var(--color-status-success-bg);
+
+  --vp-c-warning-1: var(--color-status-warning-fg);
+  --vp-c-warning-2: var(--color-status-warning-fg);
+  --vp-c-warning-3: var(--color-status-warning-solid);
+  --vp-c-warning-soft: var(--color-status-warning-bg);
+
+  --vp-c-danger-1: var(--color-status-danger-fg);
+  --vp-c-danger-2: var(--color-status-danger-fg);
+  --vp-c-danger-3: var(--color-status-danger-solid);
+  --vp-c-danger-soft: var(--color-status-danger-bg);
+  --vp-c-caution-1: var(--color-status-danger-fg);
+  --vp-c-caution-2: var(--color-status-danger-fg);
+  --vp-c-caution-3: var(--color-status-danger-solid);
+  --vp-c-caution-soft: var(--color-status-danger-bg);
+
+  --vp-c-important-1: var(--color-status-info-fg);
+  --vp-c-important-2: var(--color-status-info-fg);
+  --vp-c-important-3: var(--color-status-info-solid);
+  --vp-c-important-soft: var(--color-status-info-bg);
+
+  --vp-button-brand-text: var(--color-fg-on-accent);
+  --vp-button-brand-bg: var(--color-accent-default);
+  --vp-button-brand-hover-text: var(--color-fg-on-accent);
+  --vp-button-brand-hover-bg: var(--color-accent-hover);
+  --vp-button-brand-active-text: var(--color-fg-on-accent);
+  --vp-button-brand-active-bg: var(--color-accent-active);
+}

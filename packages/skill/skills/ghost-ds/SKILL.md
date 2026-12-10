@@ -14,6 +14,8 @@ References for this version, generated from the docs:
 - [`references/guide/getting-started.md`](references/guide/getting-started.md): packages, install, web and React Native setup.
 - [`references/guide/tokens.md`](references/guide/tokens.md): token tiers, brands, modes and outputs.
 - [`references/guide/architecture.md`](references/guide/architecture.md): how the layers fit.
+- [`references/guide/icons.md`](references/guide/icons.md): installing and rendering icons.
+- [`references/guide/accessibility.md`](references/guide/accessibility.md): the accessibility statement, the color pairs with a contrast guarantee, and what the app is responsible for.
 - [`references/components/index.md`](references/components/index.md): every component with its tier, then one page per component: markup, React Native usage, options, slots, parts, states, accessibility, keyboard and behavior.
 - [`references/token-variables.md`](references/token-variables.md): every CSS variable with its value per brand and mode.
 - [`references/components/icons.md`](references/components/icons.md): every icon with its export name, aliases, keywords and whether it mirrors in right to left, plus how to render it.
@@ -53,10 +55,14 @@ vp add -D @ghost-ds/skill
 - Render the exact markup from the component's page: the root class `ghost-<component>`, one element per anatomy part with class `ghost-<component>__<part>`, and options as data attributes (`variant` → `data-variant="secondary"`, `iconPosition` → `data-icon-position="end"`, a boolean `isDisabled` → the bare attribute `data-disabled`). Use the element and role the page's accessibility section names (a real `<button type="button">` for Button).
 - In a framework, write a thin component that outputs that markup and maps its props to the data attributes. Keep option names and values as the spec defines them.
 - Style Ghost components only through their options. Never add classes, inline styles or CSS rules that target `ghost-*` classes or their parts, and never set colors on them: a brand restyles every component through tokens, and overrides break that.
+- A disabled component takes `data-disabled` and `aria-disabled="true"`, never the native `disabled` attribute: it stays in the Tab order and shows the focus ring. The browser still fires `click` on it, so don't act on it: let the component's behavior decide, or ignore the click while `aria-disabled="true"` or `aria-busy="true"`. On a `type="submit"` button, call `preventDefault()` on that click in either case: the behavior doesn't stop the form from being sent.
+- On touch screens (`pointer: coarse`) the CSS extends a component's clickable area to at least 44 by 44 pixels with a transparent `::after`. Don't use that pseudo-element or force `position: static` on the component. An ancestor with `overflow: hidden` clips the area, and components placed very close together have overlapping areas.
+- If the app overrides Button color tokens (such as `--button-primary-bg`), it must override the matching `-disabled` ones too (`--button-primary-bg-disabled`, `--button-primary-fg-disabled`). The same applies if it relied on `--button-disabled-opacity`, which no longer has any effect.
+- Long text labels wrap, and a component with text is never wider than its container. A button that is itself a child of a row still needs the app's layout to let it shrink. In forced colors, disabled components use the system `GrayText` color.
 - Hover, focus-visible and pressed come from the CSS. Do not add them as attributes on the web (`data-preview` exists only for the gallery).
 - Light and dark follow the operating system. To force one, set `data-mode="light"` or `data-mode="dark"` on an ancestor, usually `<html>`.
 - For the app's own UI, use the semantic variables from [`references/token-variables.md`](references/token-variables.md) (`var(--color-bg-canvas)`, `var(--color-fg-default)`, `var(--space-4)`, `var(--radius-control)`…) instead of raw values. Component variables (`--button-*`) belong to that component; don't reuse them for other elements. Check the variable exists in the reference before using it.
-- Accessibility is part of the contract: give every component the accessible name, ARIA attributes and keyboard handling its page lists (for example `aria-disabled="true"` with `data-disabled`, `aria-busy="true"` while pending).
+- Accessibility is part of the contract: give every component the accessible name, ARIA attributes and keyboard handling its page lists (for example `aria-busy="true"` while pending). See [Accessibility](#accessibility).
 
 ## React Native: rules
 
@@ -70,7 +76,12 @@ vp add -D @ghost-ds/skill
   const tokens = ghost[useColorScheme() === "dark" ? "dark" : "light"];
   const styles = buttonStyles(tokens, { variant: "secondary", size: "md" }, interaction);
   // styles.container, styles.label, styles.icon…: one style object per anatomy part
+  // styles.hitSlop: not a style; pass it to the pressable
   ```
+
+- Pass `hitSlop` to the pressable (`<Pressable style={styles.container} hitSlop={styles.hitSlop}>`): it gives the component its minimum touch target without changing its size. It can't reach past the parent view, so leave room around the pressable.
+- Text parts have `flexShrink: 1`, so long labels wrap. A button that is itself a child of a row still needs the app's layout to let it shrink.
+- The styles contain no focus ring: draw one when the `focus-visible` state is on, for example with `tokens.color.focus.ring`. Set `accessibilityRole`, the accessible name and `accessibilityState` (disabled, busy) on the pressable.
 
 - Drive the interaction states with the component's behavior, which also decides when events fire (for example, Button never emits `press` while disabled or pending). Translate the platform's events into the behavior's inputs, listed on the component's page, and pass the current options with each input so its guards apply:
 
@@ -158,6 +169,23 @@ const Icon = ({ icon, size, color }: { icon: GhostIcon; size: number; color: str
 ```
 
 Take the size from the token set too (`ghost.light["icon-size"].md`; the sizes are `--icon-size-sm`, `--icon-size-md` and `--icon-size-lg` in [`references/token-variables.md`](references/token-variables.md)). Mirror with `transform: [{ scaleX: -1 }]` under `I18nManager.isRTL` for the icons marked in the reference. Hide decorative icons from screen readers (`accessibilityElementsHidden`, `importantForAccessibility="no-hide-descendants"`) and label meaningful ones (`accessibilityRole="image"`, `accessibilityLabel`).
+
+## Accessibility
+
+Ghost conforms to WCAG 2.2 level AA. That covers what Ghost ships (its tokens, recipe styles and component contracts, for a component rendered as its spec says), **not the app**, not implementations of spec-only components, and not the theme of Ghost's docs site.
+
+Ghost's build and tests guarantee, in every brand and mode: contrast of the color pairs listed in [`references/guide/accessibility.md`](references/guide/accessibility.md) and of component text (4.5:1) and icons (3:1); on web, a 3:1 focus ring on focusable components, disabled ones included; targets of at least 24 by 24 pixels, with 44 by 44 for touch on web and at least 44 high on React Native; and the specified keyboard behavior. Disabled colors are exempt from contrast. Decorative borders and the solid success, warning and info fills have no guarantee.
+
+The app is responsible for:
+
+- accessible names, and the markup, ARIA attributes and keyboard handling on each component page;
+- not acting on a disabled or pending button;
+- on React Native, `hitSlop`, focus visuals and accessibility props;
+- everything in a spec-only component, including focus trapping and focus return;
+- its own colors, brands and style overrides, which Ghost's checks never see;
+- its layouts: 200% zoom, reflow, focus order, focus not hidden behind other content, and color never being the only signal.
+
+Automated checks don't cover everything. Do the "Manual checks" of each component page: keyboard, 200% zoom, forced colors, a screen reader on web and mobile, and the component's own steps. Don't tell a user the app conforms because it uses Ghost.
 
 ## Component tiers
 

@@ -38,7 +38,7 @@
         "solid": { "$value": "{palette.primary.600}" }
       },
       "warning": {
-        "fg": { "$value": "{palette.amber.700}" },
+        "fg": { "$value": "{palette.amber.900}" },
         "bg": { "$value": "{palette.amber.50}" },
         "solid": { "$value": "{palette.amber.500}" }
       },

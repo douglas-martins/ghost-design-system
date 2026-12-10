@@ -14,6 +14,10 @@
     "12": { "$value": { "value": 48, "unit": "px" } },
     "16": { "$value": { "value": 64, "unit": "px" } }
   },
+  "target-size": {
+    "$type": "dimension",
+    "touch": { "$value": { "value": 44, "unit": "px" } }
+  },
   "icon-size": {
     "$type": "dimension",
     "sm": { "$value": { "value": 16, "unit": "px" } },

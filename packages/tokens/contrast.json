@@ -1,0 +1,98 @@
+{
+  "surfaces": ["color.bg.canvas", "color.bg.surface", "color.bg.subtle"],
+  "pairs": [
+    {
+      "use": "text",
+      "foreground": ["color.fg.default", "color.fg.muted"],
+      "background": ["color.bg.canvas", "color.bg.surface", "color.bg.subtle"]
+    },
+    {
+      "use": "text",
+      "foreground": ["color.accent.fg"],
+      "background": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.subtle",
+        "color.accent.subtle"
+      ]
+    },
+    {
+      "use": "text",
+      "foreground": ["color.fg.default"],
+      "background": [
+        "color.accent.subtle",
+        "color.status.danger.bg",
+        "color.status.success.bg",
+        "color.status.warning.bg",
+        "color.status.info.bg"
+      ]
+    },
+    {
+      "use": "text",
+      "foreground": ["color.fg.on-accent"],
+      "background": [
+        "color.accent.default",
+        "color.accent.hover",
+        "color.accent.active",
+        "color.status.danger.solid",
+        "color.status.danger.solid-hover"
+      ]
+    },
+    {
+      "use": "text",
+      "foreground": ["color.status.danger.fg"],
+      "background": [
+        "color.status.danger.bg",
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.subtle"
+      ]
+    },
+    {
+      "use": "text",
+      "foreground": ["color.status.success.fg"],
+      "background": [
+        "color.status.success.bg",
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.subtle"
+      ]
+    },
+    {
+      "use": "text",
+      "foreground": ["color.status.warning.fg"],
+      "background": [
+        "color.status.warning.bg",
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.subtle"
+      ]
+    },
+    {
+      "use": "text",
+      "foreground": ["color.status.info.fg"],
+      "background": [
+        "color.status.info.bg",
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.subtle"
+      ]
+    },
+    {
+      "use": "non-text",
+      "foreground": ["color.focus.ring"],
+      "background": ["color.bg.canvas", "color.bg.surface", "color.bg.subtle"]
+    }
+  ],
+  "exempt": {
+    "color.fg.disabled": "Disabled text: used only by disabled controls, and WCAG 1.4.3 and 1.4.11 exempt inactive components.",
+    "color.fg.on-accent-disabled": "Label on a disabled solid fill: used only by disabled controls, and WCAG 1.4.3 and 1.4.11 exempt inactive components.",
+    "color.accent.disabled": "Disabled accent fill: used only by disabled controls, and WCAG 1.4.3 and 1.4.11 exempt inactive components.",
+    "color.status.danger.solid-disabled": "Disabled danger fill: used only by disabled controls, and WCAG 1.4.3 and 1.4.11 exempt inactive components.",
+    "color.border.default": "Decorative: dividers and outlines that carry no information, so WCAG 1.4.11 does not apply. Kept light on purpose.",
+    "color.border.strong": "Decorative outline of the secondary Button, which its label identifies (WCAG 1.4.11 does not require a button boundary). Form controls get their own border token with Text field (#16).",
+    "color.status.success.solid": "No Ghost component uses this fill yet, and color.fg.on-accent on it fails 4.5:1 in nova dark. Deferred to the first component that does (Badge #5, Alert #12).",
+    "color.status.warning.solid": "No Ghost component uses this fill yet, and color.fg.on-accent on it fails 4.5:1 in light. Deferred to the first component that does (Badge #5, Alert #12).",
+    "color.status.info.solid": "No Ghost component uses this fill yet. Its pairs are decided by the first component that does (Badge #5, Alert #12)."
+  }
+}

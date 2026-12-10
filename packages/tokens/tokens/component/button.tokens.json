@@ -6,7 +6,11 @@
     "gap": { "$type": "dimension", "$value": "{space.2}" },
     "text": { "$type": "typography", "$value": "{text.label}" },
     "transition": { "$type": "duration", "$value": "{duration.fast}" },
-    "disabled-opacity": { "$type": "number", "$value": "{opacity.disabled}" },
+    "disabled-opacity": {
+      "$type": "number",
+      "$value": "{opacity.disabled}",
+      "$description": "Not used by Button, which has disabled colors per variant. Kept for apps that read it."
+    },
     "min-height": {
       "$type": "dimension",
       "sm": { "$value": "{space.8}" },
@@ -19,6 +23,7 @@
       "md": { "$value": "{space.4}" },
       "lg": { "$value": "{space.5}" }
     },
+    "touch-target": { "$type": "dimension", "$value": "{target-size.touch}" },
     "icon-size": {
       "$type": "dimension",
       "sm": { "$value": "{icon-size.sm}" },
@@ -35,20 +40,27 @@
       "bg": { "$value": "{color.accent.default}" },
       "bg-hover": { "$value": "{color.accent.hover}" },
       "bg-active": { "$value": "{color.accent.active}" },
-      "fg": { "$value": "{color.fg.on-accent}" }
+      "bg-disabled": { "$value": "{color.accent.disabled}" },
+      "fg": { "$value": "{color.fg.on-accent}" },
+      "fg-disabled": { "$value": "{color.fg.on-accent-disabled}" }
     },
     "secondary": {
       "$type": "color",
       "bg": { "$value": "{color.bg.surface}" },
       "bg-hover": { "$value": "{color.bg.subtle}" },
+      "bg-disabled": { "$value": "{color.bg.surface}" },
       "fg": { "$value": "{color.fg.default}" },
-      "border": { "$value": "{color.border.strong}" }
+      "fg-disabled": { "$value": "{color.fg.disabled}" },
+      "border": { "$value": "{color.border.strong}" },
+      "border-disabled": { "$value": "{color.border.default}" }
     },
     "danger": {
       "$type": "color",
       "bg": { "$value": "{color.status.danger.solid}" },
       "bg-hover": { "$value": "{color.status.danger.solid-hover}" },
-      "fg": { "$value": "{color.fg.on-accent}" }
+      "bg-disabled": { "$value": "{color.status.danger.solid-disabled}" },
+      "fg": { "$value": "{color.fg.on-accent}" },
+      "fg-disabled": { "$value": "{color.fg.on-accent-disabled}" }
     }
   }
 }

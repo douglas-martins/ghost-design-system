@@ -8,7 +8,7 @@ const components = readdirSync(new URL("./behaviors/", import.meta.url))
 export default defineConfig({
   run: {
     tasks: {
-      // Validate (BV-01 to BV-09), generate TypeScript and docs into build/, compile into dist/.
+      // Validate (BV-01 to BV-10), generate TypeScript and docs into build/, compile into dist/.
       build: {
         command: "node scripts/validate.mjs && node scripts/generate.mjs && vp pack",
         dependsOn: ["@ghost-ds/specs#build"],

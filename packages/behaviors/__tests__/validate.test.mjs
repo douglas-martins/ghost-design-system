@@ -1,6 +1,6 @@
-import { rmSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { thingSpec, writeSpec } from "../../../__tests__/support/fixtures.mjs";
+import { SPEC_DIR, thingSpec, writeSpec } from "../../../__tests__/support/fixtures.mjs";
 import { pathFrom, runScript, writeJson } from "../../../__tests__/support/script.mjs";
 
 const PACKAGE = pathFrom(import.meta.url, "../");
@@ -35,6 +35,8 @@ const behavior = (changes = {}) => ({
 
 async function validateOnly(data, { spec = thingSpec(), file = "thing.behavior.json" } = {}) {
   rmSync(BEHAVIORS, { recursive: true, force: true });
+  // The real specs go too: without their behaviors, BV-10 would reject them.
+  rmSync(SPEC_DIR, { recursive: true, force: true });
   writeJson(join(BEHAVIORS, file), data);
   writeSpec(spec);
   return validate();
@@ -266,4 +268,68 @@ test("a spec may have behavior rules and no events", async () => {
   const spec = thingSpec({ behavior: { rules: [{ id: "THG-01", text: "A rule." }] } });
   const { output } = await validateOnly(behavior(), { spec });
   expect(output).toContain("emits.press: not an event in the spec");
+});
+
+/** A thing spec whose only WCAG entry is verified this way. */
+const verifiedBy = (verification, changes) =>
+  thingSpec({
+    accessibility: {
+      role: "button",
+      keyboard: [{ key: "Enter", action: "Go." }],
+      wcag: [{ criterion: "2.1.1", level: "A", title: "Keyboard", ...verification }],
+    },
+    ...changes,
+  });
+
+const keyboardModel = { checks: ["axe", "keyboard-model"] };
+const keyboardInvariant = { covers: "keyboard:Enter", never: { emit: "press" } };
+const ruleInvariant = { covers: "THG-01", never: { emit: "press" } };
+
+test("BV-10 accepts keyboard-model when an invariant covers a keyboard key", async () => {
+  const { code } = await validateOnly(
+    behavior({ invariants: [ruleInvariant, keyboardInvariant], notModeled: undefined }),
+    { spec: verifiedBy(keyboardModel) },
+  );
+  expect(code).toBe(0);
+});
+
+test("BV-10 rejects keyboard-model when every keyboard key is left to the platform", async () => {
+  const { code, output } = await validateOnly(behavior(), { spec: verifiedBy(keyboardModel) });
+  expect(code).toBe(1);
+  expect(output).toContain(
+    'BV-10 WCAG 2.1.1 cites "keyboard-model", but no invariant covers a keyboard key of the spec',
+  );
+});
+
+test("BV-10 rejects keyboard-model on a spec without a behavior", async () => {
+  rmSync(BEHAVIORS, { recursive: true, force: true });
+  rmSync(SPEC_DIR, { recursive: true, force: true });
+  writeJson(join(BEHAVIORS, "thing.behavior.json"), behavior());
+  writeSpec(thingSpec());
+  writeSpec(verifiedBy(keyboardModel, { name: "lonely" }));
+  // Only specs are read.
+  writeFileSync(join(SPEC_DIR, "notes.md"), "Not a spec.");
+  const { code, output } = await validate();
+  expect(code).toBe(1);
+  expect(output).toBe(
+    [
+      "ok   thing.behavior.json",
+      "FAIL lonely.spec.json",
+      '     BV-10 WCAG 2.1.1 cites "keyboard-model", but there is no lonely.behavior.json to verify it',
+      "\n1 problem(s) in 1 behavior(s)",
+    ].join("\n"),
+  );
+});
+
+test("BV-10 asks nothing of specs that don't cite keyboard-model", async () => {
+  rmSync(BEHAVIORS, { recursive: true, force: true });
+  rmSync(SPEC_DIR, { recursive: true, force: true });
+  writeJson(join(BEHAVIORS, "thing.behavior.json"), behavior());
+  writeSpec(verifiedBy({ checks: ["keyboard-flow"] }));
+  writeSpec(verifiedBy({ manual: "Press every key." }, { name: "by-hand" }));
+  writeSpec(thingSpec({ name: "no-wcag" }));
+  writeSpec(thingSpec({ name: "no-accessibility", accessibility: undefined }));
+  const { code, output } = await validate();
+  expect(output).toBe("ok   thing.behavior.json\n\nAll 1 behavior(s) valid");
+  expect(code).toBe(0);
 });

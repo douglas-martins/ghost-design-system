@@ -2,7 +2,7 @@
 // Usage: node scripts/validate.mjs
 import schema from "../schema/behavior.schema.json" with { type: "json" };
 import Ajv from "ajv/dist/2020.js";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { INPUTS } from "./inputs.mjs";
 import { BEHAVIORS, SPECS, behaviorFiles, readJson, valuesOf, coverageTargets } from "./spec.mjs";
@@ -10,6 +10,11 @@ import { BEHAVIORS, SPECS, behaviorFiles, readJson, valuesOf, coverageTargets } 
 const validateSchema = new Ajv({ allErrors: true, strict: false }).compile(schema);
 let problems = 0;
 const files = behaviorFiles();
+
+// BV-10: the entry of a spec that cites keyboard-model, the check made of its keyboard invariants.
+const keyboardClaim = (spec) =>
+  spec.accessibility?.wcag?.find((w) => w.checks?.includes("keyboard-model"));
+const unverified = ({ criterion }) => `BV-10 WCAG ${criterion} cites "keyboard-model", but`;
 
 for (const file of files) {
   const b = readJson(join(BEHAVIORS, file));
@@ -129,7 +134,20 @@ for (const file of files) {
     if (!targets.includes(c))
       errs.push(`BV-07 "${c}" is not a rule id or keyboard key in the spec`);
 
+  // BV-10 a cited keyboard-model has an invariant to run: notModeled satisfies BV-07, not this.
+  const claim = keyboardClaim(spec);
+  if (claim && !b.invariants.some((inv) => inv.covers.startsWith("keyboard:")))
+    errs.push(`${unverified(claim)} no invariant covers a keyboard key of the spec`);
+
   report(file, errs, warn);
+}
+
+// BV-10 also applies to specs without a behavior, which the loop above never reads.
+for (const file of readdirSync(SPECS).filter((f) => f.endsWith(".spec.json"))) {
+  const behaviorFile = file.replace(".spec.json", ".behavior.json");
+  if (files.includes(behaviorFile)) continue;
+  const claim = keyboardClaim(readJson(join(SPECS, file)));
+  if (claim) report(file, [`${unverified(claim)} there is no ${behaviorFile} to verify it`], []);
 }
 
 function report(file, errs, warn) {

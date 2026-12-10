@@ -17,7 +17,7 @@ Each component's inputs, states and events are documented in `docs/<name>.behavi
 ## Develop
 
 ```sh
-vp run build   # rules BV-01 to BV-09, TypeScript and docs into build/, vp pack into dist/
+vp run build   # rules BV-01 to BV-10, TypeScript and docs into build/, vp pack into dist/
 vp run test    # exhaustive invariants (no DOM globals), behavior → recipe → tokens, Button vs real Chrome
 vp run zag     # the recorded Zag.js no-DOM experiment (not part of the build)
 ```

@@ -1,0 +1,18 @@
+// axe on every built page, in light and dark. No rule is disabled: if one ever has to be, write
+// the reason next to it.
+import { test } from "@playwright/test";
+import { expectNoAccessibilityViolations, sitePages } from "./support.mjs";
+
+for (const colorScheme of ["light", "dark"]) {
+  test.describe(colorScheme, () => {
+    // Reduced motion: a color caught halfway through a transition has the wrong contrast.
+    test.use({ colorScheme, contextOptions: { reducedMotion: "reduce" } });
+
+    for (const url of sitePages()) {
+      test(`${url} has no accessibility violations`, async ({ page }) => {
+        await page.goto(url, { waitUntil: "networkidle" });
+        await expectNoAccessibilityViolations(page);
+      });
+    }
+  });
+}

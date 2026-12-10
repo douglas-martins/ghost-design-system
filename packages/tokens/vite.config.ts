@@ -10,9 +10,10 @@ export default defineConfig({
   run: {
     tasks: {
       build: {
-        // Lint first: tier rules, naming and the color policy (no green).
+        // Lint first: tier rules, naming and the color policy (no green). Then the contrast
+        // pairs of contrast.json, on the values Terrazzo resolved.
         command:
-          "node scripts/lint-tokens.mjs && tz build --config terrazzo/terrazzo.config.mjs && vp pack",
+          "node scripts/lint-tokens.mjs && tz build --config terrazzo/terrazzo.config.mjs && node scripts/check-contrast.mjs && vp pack",
       },
     },
   },

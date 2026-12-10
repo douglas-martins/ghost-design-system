@@ -5,12 +5,14 @@
   "description": "Ghost documentation site (VitePress). Component pages are generated from specs, recipes and behaviors; demos are plain HTML with Ghost CSS.",
   "type": "module",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@ghost-ds/behaviors": "workspace:*",
     "@ghost-ds/gallery": "workspace:*",
     "@ghost-ds/icons": "workspace:*",
     "@ghost-ds/recipes": "workspace:*",
     "@ghost-ds/specs": "workspace:*",
     "@ghost-ds/tokens": "workspace:*",
+    "@playwright/test": "1.65.2",
     "vite-plus": "^1.9.0",
     "vitepress": "2.0.0-alpha.21"
   }

@@ -47,6 +47,10 @@ export const PROPS = {
     native: null,
   },
   ringOffset: { token: "dimension", css: ["outline-offset"], native: null },
+  // Smallest area a finger can hit, on the container only. Not a style of the component's box:
+  // generate.mjs writes it as a bigger clickable area on touch screens, and the native runtime
+  // returns it as `hitSlop`.
+  minTouchTarget: { token: "dimension", css: [], native: null },
   // Motion: web uses CSS transitions; native animation is platform code.
   transitionDuration: { token: "duration", css: ["transition-duration"], native: null },
   // Layout keywords.

@@ -89,6 +89,26 @@ test("names a data attribute after each option and a selector for each interacti
   expect(css).toContain(".ghost-thing:where(:active) {");
 });
 
+test("keyboard focus is not turned off by disabled", async () => {
+  const spec = thingSpec({
+    states: [
+      { name: "hover", trigger: "interaction", precedence: 50 },
+      { name: "focus-visible", trigger: "interaction", precedence: 60 },
+      { name: "disabled", trigger: "prop" },
+    ],
+  });
+  const on = (...states) => ({ when: { states }, parts: { container: { gap: "{thing.gap}" } } });
+  await generate(
+    [on("focus-visible"), on("disabled", "focus-visible"), on("focus-visible", "hover")],
+    spec,
+  );
+  const css = read("css/thing.css");
+  expect(css).toContain(".ghost-thing:where(:focus-visible) {");
+  expect(css).toContain(".ghost-thing:where([data-disabled]:focus-visible) {");
+  // With a state that disabled does cancel, the rule is off when disabled.
+  expect(css).toContain(".ghost-thing:where(:focus-visible:hover:not([data-disabled])) {");
+});
+
 test("reads only recipe files", async () => {
   rmSync(RECIPES, { recursive: true, force: true });
   writeJson(join(RECIPES, "notes.json"), {});
@@ -107,4 +127,153 @@ test("removes the earlier build", async () => {
   mkdirSync(join(PACKAGE, "recipes"));
   await runScript(() => import("../scripts/generate.mjs"), { cwd: PACKAGE });
   expect(existsSync(stale)).toBe(false);
+});
+
+test("a touch target makes the clickable area bigger on touch screens, and gives hitSlop", async () => {
+  await generate([
+    { parts: { container: { gap: "{thing.gap}", minTouchTarget: "{thing.touch}" } } },
+    // A rule that sets nothing else: no empty CSS block.
+    {
+      when: { options: { variant: "loud" }, states: ["hover"] },
+      parts: { container: { minTouchTarget: "{thing.touch.loud}" } },
+    },
+    { when: { options: { variant: "loud" } }, parts: { label: { gap: "{thing.gap}" } } },
+  ]);
+  const css = read("css/thing.css");
+  expect(css).toContain(`}
+@media (pointer: coarse) {
+  :where(.ghost-thing) {
+    position: relative;
+  }
+  .ghost-thing::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    translate: -50% -50%;
+  }
+  .ghost-thing::after {
+    min-width: var(--thing-touch);
+    min-height: var(--thing-touch);
+  }
+  .ghost-thing:where([data-variant="loud"]:hover:not([data-disabled]))::after {
+    min-width: var(--thing-touch-loud);
+    min-height: var(--thing-touch-loud);
+  }
+}
+`);
+  expect(css).not.toContain("{\n\n}");
+  expect(css.slice(0, css.indexOf("@media"))).not.toContain("touch");
+  expect(read("css/thing.preview.css")).toContain(
+    '.ghost-thing:where([data-variant="loud"]:is(:hover, [data-preview~="hover"]):not([data-disabled]))::after {',
+  );
+
+  const native = read("native/thing.ts");
+  expect(native).toContain('"minTouchTarget": "thing.touch"');
+  expect(native.slice(native.indexOf("/** Style objects"))).toMatchSnapshot("native function");
+  expect(native).toContain(
+    "import { resolveRecipe, toNativeStyles, type CompiledRecipe, toHitSlop, type HitSlop } from './runtime.ts';",
+  );
+});
+
+test("without a touch target there is no touch media query and no hitSlop", async () => {
+  await generate(rules);
+  expect(read("css/thing.css")).not.toContain("pointer: coarse");
+  expect(read("css/thing.css")).not.toContain("::after");
+  expect(read("native/thing.ts")).not.toContain("HitSlop");
+});
+
+// One part per kind of slot, a part without a slot and a part that is another component.
+const slottedSpec = (changes) =>
+  thingSpec({
+    anatomy: [
+      { name: "container", contains: ["label", "body", "icon", "line", "close"] },
+      { name: "label", slot: "label" },
+      { name: "body", slot: "default" },
+      { name: "icon", slot: "start" },
+      { name: "line" },
+      { name: "close", component: "button", slot: "label" },
+    ],
+    slots: [
+      { name: "label", accepts: "text" },
+      { name: "default", accepts: "content" },
+      { name: "start", accepts: "icon" },
+    ],
+    ...changes,
+  });
+
+test("forced colors say disabled with a system color, on the container and each part", async () => {
+  await generate(rules, slottedSpec());
+  const forced = `
+@media (forced-colors: active) {
+  .ghost-thing:where([data-disabled]) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+  .ghost-thing:where([data-disabled]) .ghost-thing__label {
+    color: GrayText;
+  }
+  .ghost-thing:where([data-disabled]) .ghost-thing__body {
+    color: GrayText;
+  }
+  .ghost-thing:where([data-disabled]) .ghost-thing__icon {
+    color: GrayText;
+  }
+  .ghost-thing:where([data-disabled]) .ghost-thing__line {
+    color: GrayText;
+  }
+}
+`;
+  expect(read("css/thing.css").endsWith(forced)).toBe(true);
+  expect(read("css/thing.preview.css").endsWith(forced)).toBe(true);
+});
+
+test("without a disabled state there is nothing to say in forced colors", async () => {
+  await generate([rules[0]], slottedSpec({ states: undefined }));
+  expect(read("css/thing.css")).not.toContain("forced-colors");
+  expect(read("css/thing.css")).not.toContain("GrayText");
+});
+
+test("parts that hold text or content shrink and wrap; the rest keep their size", async () => {
+  await generate(rules, slottedSpec());
+  const css = read("css/thing.css");
+  expect(css).toContain(
+    ".ghost-thing {\n  box-sizing: border-box;\n  margin: 0;\n  max-width: 100%;\n",
+  );
+  for (const part of ["label", "body"])
+    expect(css).toContain(
+      `\n.ghost-thing__${part} {\n  min-width: 0;\n  overflow-wrap: break-word;\n}\n`,
+    );
+  for (const part of ["icon", "line"])
+    expect(css).toContain(`\n.ghost-thing__${part} {\n  flex-shrink: 0;\n}\n`);
+  expect(css).not.toContain(".ghost-thing__close");
+
+  const native = read("native/thing.ts");
+  expect(native).toContain(
+    "import { resolveRecipe, toNativeStyles, type CompiledRecipe, letShrink } from './runtime.ts';",
+  );
+  expect(native).toContain(
+    '  return letShrink(toNativeStyles(resolveRecipe(thingRecipe, options, interaction), tokens, nativeMap), ["label","body"]);',
+  );
+});
+
+test("text parts shrink in React Native next to a touch target too", async () => {
+  await generate([{ parts: { container: { minTouchTarget: "{thing.touch}" } } }], slottedSpec());
+  expect(read("native/thing.ts")).toContain(
+    '  return { ...letShrink(toNativeStyles(neutral, tokens, nativeMap), ["label","body"]), ...toHitSlop(neutral, tokens) };',
+  );
+});
+
+test.each([
+  ["no slots", { slots: undefined }],
+  ["only icon slots", { slots: [{ name: "start", accepts: "icon" }] }],
+])("with %s nothing is made to shrink", async (_, changes) => {
+  await generate(rules, slottedSpec(changes));
+  const css = read("css/thing.css");
+  expect(css).not.toContain("max-width");
+  expect(css).not.toContain("overflow-wrap");
+  expect(css).toContain(".ghost-thing__label {\n  flex-shrink: 0;\n}");
+  expect(read("native/thing.ts")).not.toContain("letShrink");
 });

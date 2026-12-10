@@ -23,9 +23,9 @@ check("back to idle background", bg(), idle);
 b.send({ type: "PRESS_START", pointer: "touch" });
 check("still pressed in the machine", b.interactionStates().join(), "pressed");
 check(
-  "disabled cancels the pressed look (plain bg token)",
+  "disabled cancels the pressed look (disabled bg token)",
   bg({ isDisabled: true }),
-  tokens.button.primary.bg,
+  tokens.button.primary["bg-disabled"],
 );
 b.send({ type: "PRESS_END", inside: true }, { isDisabled: true });
 check("no press while disabled", pressed.length, 1);

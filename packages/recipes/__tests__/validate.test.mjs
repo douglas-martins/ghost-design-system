@@ -73,7 +73,34 @@ test("RC-03 rejects disabled combined with an interaction state", async () => {
   const { output } = await validateOnly(
     recipe([base, label, { when: { states: ["disabled", "gone", "hover"] }, parts: base.parts }]),
   );
-  expect(output).toContain("RC-03 rule 3: disabled cancels interaction states");
+  expect(output).toContain(
+    "RC-03 rule 3: disabled cancels interaction states other than focus-visible",
+  );
+});
+
+test.each([
+  ["focus-visible", 0],
+  ["hover", 1],
+  ["pressed", 1],
+  ["pending", 0],
+])("RC-03: disabled combined with %s gives %s problem(s)", async (state, problems) => {
+  const spec = thingSpec({
+    states: [
+      { name: "hover", trigger: "interaction", precedence: 50 },
+      { name: "focus-visible", trigger: "interaction", precedence: 60 },
+      { name: "pressed", trigger: "interaction", precedence: 70 },
+      { name: "disabled", trigger: "prop" },
+      { name: "pending", trigger: "prop" },
+    ],
+  });
+  const ring = {
+    when: { states: ["focus-visible"] },
+    parts: { container: { ringColor: "{thing.bg}", ringWidth: "{thing.size}" } },
+  };
+  const rule = { when: { states: ["disabled", state] }, parts: label.parts };
+  const { code, output } = await validateOnly(recipe([base, label, ring, rule]), { spec });
+  expect(code).toBe(problems);
+  expect(output.includes("RC-03")).toBe(Boolean(problems));
 });
 
 test("RC-04 parts must be this component's own", async () => {
@@ -82,6 +109,22 @@ test("RC-04 parts must be this component's own", async () => {
   );
   expect(output).toContain('part "nope" is not in the spec anatomy');
   expect(output).toContain('part "close" is the button component');
+});
+
+test("only the container takes a touch target", async () => {
+  const on = (part) =>
+    recipe([base, label, { parts: { [part]: { minTouchTarget: "{thing.size}" } } }]);
+  expect((await validateOnly(on("container"))).code).toBe(0);
+  const { code, output } = await validateOnly(on("label"));
+  expect(code).toBe(1);
+  expect(output).toContain("schema /rules/2/parts/label/minTouchTarget boolean schema is false");
+});
+
+test("other parts still take only known properties", async () => {
+  const { output } = await validateOnly(
+    recipe([base, { parts: { label: { nope: "{thing.gap}" } } }]),
+  );
+  expect(output).toContain("schema /rules/1/parts/label must NOT have additional properties");
 });
 
 test("RC-05 and RC-06 check the tokens used", async () => {

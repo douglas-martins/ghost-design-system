@@ -36,7 +36,12 @@
             "type": "object",
             "minProperties": 1,
             "propertyNames": { "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
-            "additionalProperties": { "$ref": "#/$defs/style" }
+            "properties": { "container": { "$ref": "#/$defs/style" } },
+            "additionalProperties": {
+              "type": "object",
+              "$ref": "#/$defs/style",
+              "properties": { "minTouchTarget": false }
+            }
           }
         }
       }
@@ -63,6 +68,10 @@
         "ringColor": { "$ref": "#/$defs/tokenRef" },
         "ringWidth": { "$ref": "#/$defs/tokenRef" },
         "ringOffset": { "$ref": "#/$defs/tokenRef" },
+        "minTouchTarget": {
+          "$ref": "#/$defs/tokenRef",
+          "description": "Smallest area a finger can hit. Container only."
+        },
         "transitionDuration": { "$ref": "#/$defs/tokenRef" },
         "direction": { "enum": ["row", "row-reverse", "column"] },
         "alignItems": { "enum": ["start", "center", "end", "stretch"] },

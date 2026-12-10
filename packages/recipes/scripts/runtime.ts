@@ -16,6 +16,12 @@ type NativeEntry = {
   keyword?: Record<string, Record<string, string>>;
 };
 
+/**
+ * Whether being disabled turns an interaction state off. Not keyboard focus: a disabled component
+ * can still be focused, and must show it (WCAG 2.4.7). The CSS generator and the validator use this too.
+ */
+export const cancelledByDisabled = (state: string) => state !== "focus-visible";
+
 /** Resolve options and interaction states to neutral styles: part → property → token path or keyword. */
 export function resolveRecipe(
   recipe: CompiledRecipe,
@@ -29,9 +35,10 @@ export function resolveRecipe(
       .filter(([, opt]) => opts[opt] === true)
       .map(([state]) => state),
   );
-  // Disabled cancels interaction states.
-  if (!active.has("disabled"))
-    for (const s of interaction) if (recipe.interactionStates.includes(s)) active.add(s);
+  const disabled = active.has("disabled");
+  for (const s of interaction)
+    if (recipe.interactionStates.includes(s) && !(disabled && cancelledByDisabled(s)))
+      active.add(s);
 
   const out: Record<string, Record<string, string>> = {};
   for (const rule of recipe.rules) {
@@ -46,6 +53,32 @@ export function resolveRecipe(
 
 const lookup = (tokens: any, path: string) =>
   path.split(".").reduce((node, key) => node?.[key], tokens);
+
+/** How far past each edge a pressable also responds to touches. */
+export type HitSlop = { top: number; bottom: number; left: number; right: number };
+
+/**
+ * `hitSlop` that extends the container from its `minHeight` to its `minTouchTarget`, the same on
+ * every side. Nothing when the recipe sets no touch target.
+ */
+export function toHitSlop(
+  neutral: Record<string, Record<string, string>>,
+  tokens: unknown,
+): { hitSlop?: HitSlop } {
+  const { minTouchTarget, minHeight } = neutral.container ?? {};
+  if (!minTouchTarget || !minHeight) return {};
+  const side = Math.max(0, (lookup(tokens, minTouchTarget) - lookup(tokens, minHeight)) / 2);
+  return { hitSlop: { top: side, bottom: side, left: side, right: side } };
+}
+
+/**
+ * Lets these parts shrink, so their text wraps instead of overflowing: React Native's `flexShrink`
+ * is 0 unless set.
+ */
+export function letShrink(styles: Record<string, Record<string, unknown>>, parts: string[]) {
+  for (const part of parts) styles[part] = { ...styles[part], flexShrink: 1 };
+  return styles;
+}
 
 /** Map neutral styles to React Native style objects using a native token set (from the token package). */
 export function toNativeStyles(

@@ -23,6 +23,23 @@ const CANONICAL = {
   open: { trigger: "prop" },
 };
 
+// The WCAG criteria each automated check can verify, and where the check lives.
+const CHECKS = {
+  contrast: ["1.4.3", "1.4.11"], // recipes rule RC-10
+  "focus-ring": ["1.4.11", "2.4.7"], // recipes rule RC-11
+  "target-size": ["2.5.8"], // recipes rule RC-12
+  "keyboard-model": ["2.1.1"], // behavior invariants keyboard:*
+  "keyboard-flow": ["2.1.1", "2.1.2", "2.4.7"], // docs end-to-end tests
+  axe: ["1.4.3", "4.1.2"], // docs end-to-end tests
+};
+
+// GS-10, first half. It also runs on specs that fail the schema, so the message is never hidden.
+const unverified = (spec) =>
+  [spec.accessibility?.wcag]
+    .flat()
+    .filter((w) => w && !w.checks && !w.manual)
+    .map((w) => `GS-10 WCAG ${w.criterion} needs "checks", "manual" or both`);
+
 const valuesOf = (opt) => opt.values.map((v) => (typeof v === "string" ? v : v.value));
 const camel = (kebab) => kebab.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 const propOptionFor = (state) => "is" + camel(state)[0].toUpperCase() + camel(state).slice(1);
@@ -41,6 +58,7 @@ for (const [file, spec] of Object.entries(specs)) {
   if (!validateSchema(spec)) {
     for (const e of validateSchema.errors)
       errs.push(`schema ${e.instancePath || "/"} ${e.message}`);
+    errs.push(...unverified(spec));
     report(file, errs, warn);
     continue;
   }
@@ -153,6 +171,17 @@ for (const [file, spec] of Object.entries(specs)) {
   if (new Set(ids).size !== ids.length) errs.push("GS-09 behavior rule ids must be unique");
   if (new Set(ids.map((id) => id.split("-")[0])).size > 1)
     errs.push("GS-09 behavior rule ids must share one prefix");
+
+  // GS-10 every WCAG criterion says how it is verified (the schema requires it, see unverified),
+  // and cites only checks that can verify it.
+  a11y.wcag?.forEach(({ criterion, checks }) =>
+    checks?.forEach((check) => {
+      if (!CHECKS[check].includes(criterion))
+        errs.push(
+          `GS-10 WCAG ${criterion}: check "${check}" can't verify it, only ${CHECKS[check].join(", ")}`,
+        );
+    }),
+  );
 
   report(file, errs, warn);
 }

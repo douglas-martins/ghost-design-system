@@ -26,7 +26,7 @@ test("handles a spec with every optional section left out", async () => {
     name: "bare",
     displayName: "Bare",
     description: "Nothing optional.",
-    specVersion: "0.1",
+    specVersion: "0.2",
     status: "draft",
     tier: "spec-only",
     anatomy: [{ name: "container", description: "Surface." }],
@@ -38,6 +38,7 @@ test("handles a spec with every optional section left out", async () => {
   expect(docs("bare")).toContain("Accessible name: optional");
   expect(docs("bare")).toContain("| `container` | optional |");
   expect(docs("bare")).not.toContain("WCAG");
+  expect(docs("bare")).toContain("## Manual checks");
   expect(docs("bare")).not.toContain("## Platform notes");
 });
 
@@ -47,7 +48,7 @@ test("describes the less common shapes of a spec", async () => {
     name: "odd",
     displayName: "Odd",
     description: "Odd shapes.",
-    specVersion: "0.1",
+    specVersion: "0.2",
     status: "draft",
     tier: "full",
     options: {
@@ -144,8 +145,20 @@ const everything = {
       { key: "Escape", action: "Close." },
     ],
     wcag: [
-      { criterion: "2.1.1", title: "Keyboard", level: "A" },
-      { criterion: "2.4.7", title: "Focus Visible", level: "AA" },
+      {
+        criterion: "2.1.1",
+        title: "Keyboard",
+        level: "A",
+        checks: ["keyboard-model", "keyboard-flow"],
+      },
+      { criterion: "2.4.3", title: "Focus | Order", level: "A", manual: "Tab | through." },
+      {
+        criterion: "4.1.2",
+        title: "Name, Role, Value",
+        level: "A",
+        checks: ["axe"],
+        manual: "Listen.",
+      },
     ],
   },
   behavior: {
@@ -170,12 +183,27 @@ const minimal = {
   name: "bare",
   displayName: "Bare",
   description: "Nothing optional.",
-  specVersion: "0.1",
+  specVersion: "0.2",
   status: "draft",
   tier: "spec-only",
   anatomy: [{ name: "container", description: "Surface." }],
   accessibility: { role: "none", accessibleName: { required: false, from: ["x"] }, keyboard: [] },
 };
+
+test("every page has the same manual checks, followed by the spec's own", async () => {
+  await generateOnly(everything, minimal);
+  const section = (name) => docs(name).split("## Manual checks\n")[1].split("\n## ")[0].trim();
+  const fixed = section("bare");
+  expect(fixed.match(/^- \*\*[^*]+\*\*/gm)).toEqual([
+    "- **Keyboard**",
+    "- **200% zoom**",
+    "- **Forced colors**",
+    "- **Screen reader**",
+  ]);
+  expect(section("date-field")).toBe(
+    `${fixed}\n- **2.4.3 Focus | Order**: Tab | through.\n- **4.1.2 Name, Role, Value**: Listen.`,
+  );
+});
 
 test.each([everything, minimal])("types and docs of $name", async (spec) => {
   await generateOnly(spec);

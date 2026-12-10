@@ -12,7 +12,7 @@ export const thingSpec = (changes = {}) => ({
   name: "thing",
   displayName: "Thing",
   description: "A thing.",
-  specVersion: "0.1",
+  specVersion: "0.2",
   status: "draft",
   tier: "full",
   options: {

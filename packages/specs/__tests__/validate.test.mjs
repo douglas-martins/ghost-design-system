@@ -14,7 +14,7 @@ const spec = (changes = {}) => ({
   description: "A thing.",
   category: "actions",
   tier: "full",
-  specVersion: "0.1",
+  specVersion: "0.2",
   status: "draft",
   anatomy: [{ name: "container", description: "Surface." }],
   accessibility: {
@@ -362,4 +362,65 @@ test("rule id prefixes are compared whole", async () => {
   ];
   const { output } = await validateOnly(spec({ behavior: { rules } }));
   expect(output).toContain("GS-09 behavior rule ids must share one prefix");
+});
+
+/** A spec whose accessibility lists these WCAG entries. */
+const withWcag = (...wcag) => spec({ accessibility: { ...spec().accessibility, wcag } });
+const criterion = (number, how) => ({ criterion: number, level: "A", title: "A title", ...how });
+
+test.each([
+  ["contrast", ["1.4.3", "1.4.11"]],
+  ["focus-ring", ["1.4.11", "2.4.7"]],
+  ["target-size", ["2.5.8"]],
+  ["keyboard-model", ["2.1.1"]],
+  ["keyboard-flow", ["2.1.1", "2.1.2", "2.4.7"]],
+  ["axe", ["1.4.3", "4.1.2"]],
+])("GS-10 accepts %s only for the criteria it can verify", async (check, criteria) => {
+  const cite = (number) => criterion(number, { checks: [check] });
+  expect((await validateOnly(withWcag(...criteria.map(cite)))).code).toBe(0);
+  const { code, output } = await validateOnly(withWcag(cite("3.3.1")));
+  expect(output).toContain(
+    `GS-10 WCAG 3.3.1: check "${check}" can't verify it, only ${criteria.join(", ")}`,
+  );
+  expect(code).toBe(1);
+});
+
+test("GS-10 checks every check of an entry, even next to a manual step", async () => {
+  const { output } = await validateOnly(
+    withWcag(criterion("2.1.1", { checks: ["keyboard-model", "axe"], manual: "Press it." })),
+  );
+  expect(output).toContain('GS-10 WCAG 2.1.1: check "axe" can\'t verify it');
+  expect(output).toContain("1 problem(s)");
+});
+
+test.each([
+  ["checks", { checks: ["axe"] }],
+  ["a manual step", { manual: "Listen." }],
+  ["both", { checks: ["axe"], manual: "Listen." }],
+])("a WCAG entry may be verified by %s", async (_, how) => {
+  expect((await validateOnly(withWcag(criterion("4.1.2", how)))).code).toBe(0);
+});
+
+test("GS-10 names the entries that say nothing about how they are verified", async () => {
+  const { code, output } = await validateOnly(
+    withWcag(
+      criterion("2.1.1"),
+      criterion("2.4.7", { checks: ["focus-ring"] }),
+      criterion("2.4.3", { manual: "Tab." }),
+    ),
+  );
+  expect(code).toBe(1);
+  expect(output).toContain("schema /accessibility/wcag/0 must match a schema in anyOf");
+  expect(output.match(/GS-10.*/g)).toEqual(['GS-10 WCAG 2.1.1 needs "checks", "manual" or both']);
+});
+
+test.each([
+  ["an empty list of checks", { checks: [] }, "checks must NOT have fewer than 1 items"],
+  ["a repeated check", { checks: ["axe", "axe"] }, "checks must NOT have duplicate items"],
+  ["an unknown check", { checks: ["lighthouse"] }, "checks/0 must be equal to one of"],
+  ["an empty manual step", { manual: "" }, "manual must NOT have fewer than 1 characters"],
+])("the schema rejects %s", async (_, how, message) => {
+  const { code, output } = await validateOnly(withWcag(criterion("4.1.2", how)));
+  expect(output).toContain(`schema /accessibility/wcag/0/${message}`);
+  expect(code).toBe(1);
 });

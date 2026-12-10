@@ -5,7 +5,7 @@
   "description": "Starts an action in the current context, such as saving a form or opening a dialog.",
   "category": "actions",
   "tier": "full",
-  "specVersion": "0.1",
+  "specVersion": "0.2",
   "status": "draft",
   "options": {
     "variant": {
@@ -93,10 +93,43 @@
     ],
     "focus": { "focusable": true },
     "wcag": [
-      { "criterion": "2.1.1", "level": "A", "title": "Keyboard" },
-      { "criterion": "2.4.7", "level": "AA", "title": "Focus Visible" },
-      { "criterion": "2.5.8", "level": "AA", "title": "Target Size (Minimum)" },
-      { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
+      {
+        "criterion": "1.4.3",
+        "level": "AA",
+        "title": "Contrast (Minimum)",
+        "checks": ["contrast"]
+      },
+      {
+        "criterion": "1.4.11",
+        "level": "AA",
+        "title": "Non-text Contrast",
+        "checks": ["contrast"]
+      },
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard",
+        "checks": ["keyboard-model", "keyboard-flow"]
+      },
+      {
+        "criterion": "2.4.7",
+        "level": "AA",
+        "title": "Focus Visible",
+        "checks": ["focus-ring", "keyboard-flow"]
+      },
+      {
+        "criterion": "2.5.8",
+        "level": "AA",
+        "title": "Target Size (Minimum)",
+        "checks": ["target-size"]
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value",
+        "checks": ["axe"],
+        "manual": "With a screen reader, focus the button and check that it announces its name and the button role, that it says disabled when isDisabled is true, and that it says busy when isPending is true."
+      }
     ]
   },
   "behavior": {
@@ -128,7 +161,7 @@
   ],
   "platformNotes": {
     "web": "Render a native button element. Inside forms, default the type attribute to \"button\" so it does not submit by accident.",
-    "native": "Use a pressable with an accessibility role of button. Keep the touch target at least 44 by 44 points."
+    "native": "Use a pressable with an accessibility role of button. Give the pressable the hit slop that comes with the generated styles: it makes the touch target at least 44 points high, and as wide as that for any button with an icon or a few characters. A hit slop cannot reach past the parent view, so leave room around the button."
   },
   "lifecycle": { "introduced": "0.1" }
 }

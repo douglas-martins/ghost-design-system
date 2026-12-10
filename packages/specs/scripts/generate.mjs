@@ -18,6 +18,51 @@ const cond = (c) =>
   ].join(" and ");
 const cell = (s) => String(s ?? "").replace(/\|/g, "\\|");
 
+// What no automated check covers, the same for every component.
+const MANUAL_CHECKS = [
+  [
+    "Keyboard",
+    "Without a mouse, reach and use every control. The focused one must always be visible, and you must always be able to move on or close what you opened.",
+  ],
+  [
+    "200% zoom",
+    "On web, zoom the browser to 200%. All text and controls must stay visible and usable, with nothing cut off or overlapping.",
+  ],
+  [
+    "Forced colors",
+    "On web, turn on a Windows contrast theme, or emulate forced colors in the browser's developer tools. Text, icons, control boundaries and the focus indicator must stay visible.",
+  ],
+  [
+    "Screen reader",
+    "On web (NVDA or VoiceOver) and on mobile (VoiceOver and TalkBack), move through the component. Each part must be announced with its name, role and state.",
+  ],
+];
+
+function wcagTable(wcag) {
+  return [
+    "| WCAG criterion | Level | Checked by | Manual step |",
+    "|---|---|---|---|",
+    ...wcag.map((w) => {
+      const checks = w.checks?.map((c) => `\`${c}\``).join(", ") ?? "Manual only";
+      return `| ${w.criterion} ${cell(w.title)} | ${w.level} | ${checks} | ${cell(w.manual ?? "None")} |`;
+    }),
+    "",
+  ];
+}
+
+function manualChecks(wcag) {
+  return [
+    "## Manual checks",
+    "",
+    "Automated checks can't cover everything. Do these by hand on every implementation.",
+    "",
+    ...MANUAL_CHECKS.map(([name, step]) => `- **${name}**: ${step}`),
+    ...(wcag?.filter((w) => w.manual).map((w) => `- **${w.criterion} ${w.title}**: ${w.manual}`) ??
+      []),
+    "",
+  ];
+}
+
 function types(spec) {
   const P = pascal(spec.name);
   const lines = [`// Generated from ${spec.name}.spec.json. Do not edit.`, ""];
@@ -131,9 +176,8 @@ function docs(spec) {
       (k) => `| ${k.key} | ${cell(k.action)}${k.when ? ` Only when ${cond(k.when)}.` : ""} |`,
     ),
     "",
-    ...(a.wcag?.length
-      ? ["WCAG: " + a.wcag.map((w) => `${w.criterion} ${w.title} (${w.level})`).join(", "), ""]
-      : []),
+    ...(a.wcag?.length ? wcagTable(a.wcag) : []),
+    ...manualChecks(a.wcag),
     "## Behavior",
     "",
     ...(spec.behavior?.events ?? []).map((e) => `- Event \`${e.name}\`: ${e.description}`),

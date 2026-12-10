@@ -23,6 +23,7 @@ Context documents saved from the first desk-research rounds (compiled 2026-10-24
 | [09-behavior-format.md](09-behavior-format.md)                       | Step 4: Zag.js without a DOM (tested), behavior format 0.1, DOM-free runtime, model test, Chrome comparison, native flow                              |
 | [10-repository-setup.md](10-repository-setup.md)                     | Step 5: monorepo from the spikes, uimed-vue reference, Vite+, VitePress docs, npm release, CI/CD, open items                                          |
 | [11-icons.md](11-icons.md)                                           | Icon sets compared (license, count, grid, weights), sourcing options, web and React Native outputs, fit in the layers, recommendation, open questions |
+| [12-e2e-testing.md](12-e2e-testing.md)                               | E2E quality gate: gaps, accessibility and install measurements, pattern to adopt, docs site e2e and package consumer test, rollout, open questions    |
 
 ## Claude Code setup for this project
 

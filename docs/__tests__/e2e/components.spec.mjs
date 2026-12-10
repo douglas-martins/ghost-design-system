@@ -7,7 +7,8 @@ const demoed = demoedComponents();
 
 /**
  * The Ghost components in the demo that look the same without their class, which means their CSS
- * didn't apply. Also returns how many were compared.
+ * didn't apply. Also returns how many were compared. The copies are compared outside the demo,
+ * where the docs' own styles (such as the color of the icons in the grid) don't reach them.
  */
 const compareWithUnstyled = (demo) =>
   demo.evaluate((element) => {
@@ -24,10 +25,12 @@ const compareWithUnstyled = (demo) =>
       [...node.classList].some(isComponent),
     );
     const unstyled = components.filter((node) => {
+      const styled = node.cloneNode(true);
       const bare = node.cloneNode(true);
       bare.removeAttribute("class");
-      node.after(bare);
-      const same = look(node) === look(bare);
+      document.body.append(styled, bare);
+      const same = look(styled) === look(bare);
+      styled.remove();
       bare.remove();
       return same;
     });

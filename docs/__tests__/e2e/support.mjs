@@ -3,7 +3,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
-import { expect } from "@playwright/test";
 
 const DIST = fileURLToPath(new URL("../../.vitepress/dist/", import.meta.url));
 
@@ -58,14 +57,12 @@ export function collectErrors(page) {
   return errors;
 }
 
-/** Fails on any accessibility violation axe finds, naming the rule and the elements. */
-export async function expectNoAccessibilityViolations(page) {
+/** The accessibility violations axe finds, each with its rule and elements. */
+export async function accessibilityViolations(page) {
   const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-  expect(
-    violations.map(({ id, help, nodes }) => ({
-      id,
-      help,
-      elements: nodes.map((node) => node.target.join(" ")),
-    })),
-  ).toEqual([]);
+  return violations.map(({ id, help, nodes }) => ({
+    id,
+    help,
+    elements: nodes.map((node) => node.target.join(" ")),
+  }));
 }

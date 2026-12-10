@@ -11,6 +11,9 @@ jobs:
   release:
     name: Release packages and build docs
     runs-on: ubuntu-latest
+    env:
+      # The runner image ships Google Chrome here; the package install test uses it.
+      CHROME_PATH: /usr/bin/google-chrome
     permissions:
       contents: write
       issues: write
@@ -42,6 +45,10 @@ jobs:
 
       - name: Unit tests and coverage
         run: vp run test
+
+      # What is about to be published, installed and used as an app would.
+      - name: Package install test
+        run: vp run test:consumer
 
       # SonarQube Cloud: analyzes the branch (the baseline pull requests compare against) and stops
       # the release when the quality gate fails.

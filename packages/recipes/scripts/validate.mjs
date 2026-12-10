@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { PROPS, isTokenRef, refPath } from "./props.mjs";
 import { loadTokenTypes } from "./tokens.mjs";
 import { rank, compareRank } from "./order.mjs";
+import { cancelledByDisabled } from "./runtime.ts";
 import { dirname as __dirname_of } from "node:path";
 import { fileURLToPath as __toPath } from "node:url";
 /** Folder of a workspace or installed package, found through its package name. */
@@ -65,12 +66,13 @@ for (const file of files) {
     for (const s of ruleStates)
       if (!states.has(s)) errs.push(`RC-02 ${at}: state "${s}" is not in the spec`);
 
-    // RC-03 disabled cancels interaction states, so combining them can never apply.
-    if (
-      ruleStates.includes("disabled") &&
-      ruleStates.some((s) => states.get(s)?.trigger === "interaction")
-    ) {
-      errs.push(`RC-03 ${at}: disabled cancels interaction states; this rule can never apply`);
+    // RC-03 disabled cancels interaction states except focus-visible, so combining it with one it
+    // cancels can never apply.
+    const cancelled = (s) => states.get(s)?.trigger === "interaction" && cancelledByDisabled(s);
+    if (ruleStates.includes("disabled") && ruleStates.some(cancelled)) {
+      errs.push(
+        `RC-03 ${at}: disabled cancels interaction states other than focus-visible; this rule can never apply`,
+      );
     }
 
     for (const [part, style] of Object.entries(rule.parts)) {

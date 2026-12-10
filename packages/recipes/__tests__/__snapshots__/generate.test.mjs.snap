@@ -1,5 +1,14 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`a touch target makes the clickable area bigger on touch screens, and gives hitSlop > native function 1`] = `
+"/** Style objects per part for React Native. \`tokens\` is one brand and mode from the token package's native output. \`hitSlop\` extends the container to its minimum touch target: pass it to the pressable. It can't reach past the parent view. */
+export function thingStyles(tokens: unknown, options: ThingStyleOptions = {}, interaction: ThingInteractionState[] = []): ReturnType<typeof toNativeStyles> & { hitSlop?: HitSlop } {
+  const neutral = resolveRecipe(thingRecipe, options, interaction);
+  return { ...toNativeStyles(neutral, tokens, nativeMap), ...toHitSlop(neutral, tokens) };
+}
+"
+`;
+
 exports[`generates app CSS, preview CSS and the React Native sources > css 1`] = `
 "/* Generated from thing.recipe.json and thing.spec.json. Do not edit. */
 /* Options are data attributes on .ghost-thing: data-variant, data-disabled, data-text. */
@@ -44,6 +53,15 @@ exports[`generates app CSS, preview CSS and the React Native sources > css 1`] =
 }
 .ghost-thing:where(:hover:not([data-disabled])) .ghost-thing__label {
   color: var(--thing-fg);
+}
+@media (forced-colors: active) {
+  .ghost-thing:where([data-disabled]) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+  .ghost-thing:where([data-disabled]) .ghost-thing__label {
+    color: GrayText;
+  }
 }
 "
 `;
@@ -327,6 +345,15 @@ exports[`generates app CSS, preview CSS and the React Native sources > preview c
 }
 .ghost-thing:where(:is(:hover, [data-preview~="hover"]):not([data-disabled])) .ghost-thing__label {
   color: var(--thing-fg);
+}
+@media (forced-colors: active) {
+  .ghost-thing:where([data-disabled]) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+  .ghost-thing:where([data-disabled]) .ghost-thing__label {
+    color: GrayText;
+  }
 }
 "
 `;

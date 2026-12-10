@@ -59,6 +59,7 @@ exports[`every property and keyword maps to the same CSS 1`] = `
   "minHeight": {
     "min-height": "var(--a-b)",
   },
+  "minTouchTarget": {},
   "opacity": {
     "opacity": "var(--a-b)",
   },
@@ -117,6 +118,7 @@ exports[`every property takes the same token type and maps to the same React Nat
   "gap": "dimension",
   "justifyContent": undefined,
   "minHeight": "dimension",
+  "minTouchTarget": "dimension",
   "opacity": "number",
   "paddingX": "dimension",
   "radius": "dimension",

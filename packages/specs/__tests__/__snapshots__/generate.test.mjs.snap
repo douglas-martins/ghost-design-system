@@ -3,7 +3,7 @@
 exports[`types and docs of bare > docs 1`] = `
 "# Bare
 
-> Generated from \`bare.spec.json\` (spec 0.1, draft, tier: spec-only). Do not edit.
+> Generated from \`bare.spec.json\` (spec 0.2, draft, tier: spec-only). Do not edit.
 
 Nothing optional.
 
@@ -33,6 +33,15 @@ Nothing optional.
 
 | Key | Action |
 |---|---|
+
+## Manual checks
+
+Automated checks can't cover everything. Do these by hand on every implementation.
+
+- **Keyboard**: Without a mouse, reach and use every control. The focused one must always be visible, and you must always be able to move on or close what you opened.
+- **200% zoom**: On web, zoom the browser to 200%. All text and controls must stay visible and usable, with nothing cut off or overlapping.
+- **Forced colors**: On web, turn on a Windows contrast theme, or emulate forced colors in the browser's developer tools. Text, icons, control boundaries and the focus indicator must stay visible.
+- **Screen reader**: On web (NVDA or VoiceOver) and on mobile (VoiceOver and TalkBack), move through the component. Each part must be announced with its name, role and state.
 
 ## Behavior
 
@@ -104,7 +113,22 @@ Every section.
 | Enter | Go \\| stop. Only when iconSide is end. |
 | Escape | Close. |
 
-WCAG: 2.1.1 Keyboard (A), 2.4.7 Focus Visible (AA)
+| WCAG criterion | Level | Checked by | Manual step |
+|---|---|---|---|
+| 2.1.1 Keyboard | A | \`keyboard-model\`, \`keyboard-flow\` | None |
+| 2.4.3 Focus \\| Order | A | Manual only | Tab \\| through. |
+| 4.1.2 Name, Role, Value | A | \`axe\` | Listen. |
+
+## Manual checks
+
+Automated checks can't cover everything. Do these by hand on every implementation.
+
+- **Keyboard**: Without a mouse, reach and use every control. The focused one must always be visible, and you must always be able to move on or close what you opened.
+- **200% zoom**: On web, zoom the browser to 200%. All text and controls must stay visible and usable, with nothing cut off or overlapping.
+- **Forced colors**: On web, turn on a Windows contrast theme, or emulate forced colors in the browser's developer tools. Text, icons, control boundaries and the focus indicator must stay visible.
+- **Screen reader**: On web (NVDA or VoiceOver) and on mobile (VoiceOver and TalkBack), move through the component. Each part must be announced with its name, role and state.
+- **2.4.3 Focus | Order**: Tab | through.
+- **4.1.2 Name, Role, Value**: Listen.
 
 ## Behavior
 

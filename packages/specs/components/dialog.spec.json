@@ -5,7 +5,7 @@
   "description": "A window over the page that asks for a decision or shows a focused task. The rest of the page waits until it closes.",
   "category": "overlays",
   "tier": "spec-only",
-  "specVersion": "0.1",
+  "specVersion": "0.2",
   "status": "draft",
   "options": {
     "isOpen": {
@@ -115,9 +115,24 @@
       "restoreTo": "The element that opened the dialog."
     },
     "wcag": [
-      { "criterion": "2.1.2", "level": "A", "title": "No Keyboard Trap" },
-      { "criterion": "2.4.3", "level": "A", "title": "Focus Order" },
-      { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
+      {
+        "criterion": "2.1.2",
+        "level": "A",
+        "title": "No Keyboard Trap",
+        "manual": "Open the dialog with the keyboard and press Tab and Shift+Tab through it. Close it without a pointer: with Escape when it is dismissable, and with one of its buttons when it is an alert or not dismissable."
+      },
+      {
+        "criterion": "2.4.3",
+        "level": "A",
+        "title": "Focus Order",
+        "manual": "Open the dialog with the keyboard. Focus must start on the first focusable element in the body (on the least destructive action for an alert), follow the reading order with Tab, wrap without leaving the dialog, and return to the element that opened it on close."
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value",
+        "manual": "With a screen reader, open the dialog and check that it is announced as a dialog (an alert dialog for an alert) named by its title, that the close button has a name, and that content behind the dialog can't be reached."
+      }
     ]
   },
   "behavior": {

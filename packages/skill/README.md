@@ -35,7 +35,7 @@ Other agents that read Markdown instructions can use the same file.
 | Path                                            | What                                                                        |
 | ----------------------------------------------- | --------------------------------------------------------------------------- |
 | `skills/ghost-ds/SKILL.md`                      | Packages, web and React Native rules, tiers, entry points, breaking changes |
-| `skills/ghost-ds/references/guide/*.md`         | Getting started, architecture, tokens                                       |
+| `skills/ghost-ds/references/guide/*.md`         | Getting started, architecture, tokens, icons, accessibility                 |
 | `skills/ghost-ds/references/components/*.md`    | Each component: markup, React Native usage, contract, behavior              |
 | `skills/ghost-ds/references/token-variables.md` | Every CSS variable with its value per brand and mode                        |
 

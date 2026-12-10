@@ -101,7 +101,7 @@ Generated text and data (types, docs, CSS, modules, the style and input vocabula
 `vp run --filter @ghost-ds/docs test:e2e` runs against the production build (`vitepress preview`, port 4175). They cover:
 
 - The critical flows: home → guide → component page → gallery, search, and the appearance toggle. Component states stay in the gallery and the recipe test.
-- Every component page: no errors, a demo styled by Ghost's CSS, and an ARIA snapshot of the demo (what a screen reader gets).
+- Every component page: no errors. Where there is a demo (spec-only components have none), also that Ghost's CSS styles it, and an ARIA snapshot of it (what a screen reader gets).
 - [axe](https://github.com/dequelabs/axe-core) on every built page, light and dark, with the WCAG 2.0 to 2.2 A and AA rules and best practices. Any violation fails; a disabled rule needs its reason written next to it.
 
 The pages come from the build output, so a new component needs no new test code, only its snapshot if it has a demo (spec-only components have none): the first local run writes `__snapshots__/components-<name>.aria.yml` and CI fails without it. After an intended change, run `test:e2e:update` and read the diff. A snapshot fails on any element added or removed, but not on a state it doesn't list (a button that becomes disabled still matches). There are no screenshots here: visual regression stays in the gallery.

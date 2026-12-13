@@ -321,7 +321,7 @@ for (const file of readdirSync("dist/native").filter(
   const textParts = spec.anatomy
     .filter((p) => {
       const slot = spec.slots?.find((s) => s.name === p.slot);
-      return p.name !== "container" && ["text", "content"].includes(slot?.accepts);
+      return p.name !== "container" && !p.component && ["text", "content"].includes(slot?.accepts);
     })
     .map((p) => p.name);
 

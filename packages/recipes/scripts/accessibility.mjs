@@ -31,6 +31,8 @@ const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const lookup = (tokens, path) => path.split(".").reduce((node, key) => node[key], tokens);
 const valuesOf = (opt) => opt.values.map((v) => (typeof v === "string" ? v : v.value));
 const subsets = (list) => list.reduce((all, x) => all.concat(all.map((s) => [...s, x])), [[]]);
+// A built dimension, in px: rem counts 16, as in the generators.
+const toPx = (dimension) => Number.parseFloat(dimension) * (dimension.endsWith("rem") ? 16 : 1);
 // Rounded down, so a failing ratio never prints as the minimum.
 const shown = (ratio) => (Math.floor(ratio * 100) / 100).toFixed(2);
 
@@ -45,14 +47,15 @@ if (!themes.length || !surfaces?.length) {
   process.exit(1);
 }
 
-/** Every combination of the options a recipe can branch on. */
-function combinations(options) {
+/** Every combination of the options a recipe can branch on, given its and the spec's conditions. */
+function combinations(options, conditions) {
   let all = [{}];
   for (const [name, opt] of Object.entries(options)) {
     let values;
     if (opt.type === "enum") values = valuesOf(opt);
     else if (opt.type === "boolean") values = [false, true];
-    else continue;
+    // Any other option: each value a condition names, and undefined, which stands for the rest.
+    else values = [...new Set([undefined, ...conditions.map((when) => when?.options?.[name])])];
     all = all.flatMap((c) => values.map((v) => ({ ...c, [name]: v })));
   }
   return all;
@@ -83,7 +86,7 @@ function checkContrast(spec, { styles, options, active, theme }, fail) {
     const slot = accepts.get(part.slot);
     // A part with a size, no text, no slot and nothing inside is a drawing, such as a spinner.
     const isIcon = slot === "icon" || (own.size && !own.text && !part.slot && !part.contains);
-    const isText = slot === "text" || own.text;
+    const isText = slot === "text" || slot === "content" || own.text;
     // Any other part is only a box, unless it sets a color of its own.
     if (!own.foreground && !isIcon && !isText) continue;
 
@@ -113,7 +116,7 @@ function checkContrast(spec, { styles, options, active, theme }, fail) {
 function checkFocusRing({ styles, theme }, fail) {
   const { ringColor, ringWidth, ringOffset, background, opacity } = styles.container ?? {};
   const value = (path) => lookup(theme.tokens, path);
-  const px = (path) => (path ? Number.parseFloat(value(path)) : 0);
+  const px = (path) => (path ? toPx(value(path)) : 0);
   if (!ringColor || !(px(ringWidth) > 0)) {
     fail(
       `RC-11 container: focus-visible needs a ringColor and a ringWidth above 0 in ${theme.name}`,
@@ -141,7 +144,7 @@ function checkFocusRing({ styles, theme }, fail) {
 /** RC-12 and RC-13: big enough to hit, with a pointer and with a finger. */
 function checkTargetSize({ styles, theme }, fail) {
   const { minHeight, paddingX, minTouchTarget } = styles.container ?? {};
-  const px = (path) => (path ? Number.parseFloat(lookup(theme.tokens, path)) : 0);
+  const px = (path) => (path ? toPx(lookup(theme.tokens, path)) : 0);
   const height = px(minHeight);
   if (!(height >= MIN_TARGET))
     fail(
@@ -169,7 +172,11 @@ function checkRecipe(spec, recipe, fail) {
   if (focusable && !hasFocusState)
     fail('RC-11 the component is focusable, so its spec needs the "focus-visible" state');
 
-  for (const combination of combinations(spec.options ?? {})) {
+  const conditions = [
+    ...recipe.rules.map((rule) => rule.when),
+    ...spec.anatomy.map((part) => part.presentWhen),
+  ];
+  for (const combination of combinations(spec.options ?? {}, conditions)) {
     for (const interaction of subsets(compiled.interactionStates)) {
       const options = { ...compiled.defaults, ...combination };
       const propStates = Object.entries(compiled.propStates)
@@ -178,7 +185,9 @@ function checkRecipe(spec, recipe, fail) {
       const active = new Set([...propStates, ...interaction]);
       const styles = resolveRecipe(compiled, combination, interaction);
       const example = [
-        ...Object.entries(combination).map(([k, v]) => `${k}=${v}`),
+        ...Object.entries(combination)
+          .filter(([, v]) => v !== undefined)
+          .map(([k, v]) => `${k}=${v}`),
         ...interaction,
       ].join(" ");
       const failHere = (message) => fail(message, example);

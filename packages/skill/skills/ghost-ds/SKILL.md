@@ -172,7 +172,7 @@ Take the size from the token set too (`ghost.light["icon-size"].md`; the sizes a
 
 ## Accessibility
 
-Ghost conforms to WCAG 2.2 level AA. That covers what Ghost ships (its tokens, recipe styles and component contracts, for a component rendered as its spec says), **not the app**, not implementations of spec-only components, and not the theme of Ghost's docs site. Not yet verified by hand: TalkBack on Android, and React Native accessibility on devices.
+Ghost conforms to WCAG 2.2 level AA. That covers what Ghost ships (its tokens, recipe styles and component contracts, for a component rendered as its spec says), **not the app**, not implementations of spec-only components, and not the theme of Ghost's docs site. Not yet verified by hand: React Native accessibility on devices.
 
 Ghost's build and tests guarantee, in every brand and mode: contrast of the color pairs listed in [`references/guide/accessibility.md`](references/guide/accessibility.md) and of component text (4.5:1) and icons (3:1); on web, a 3:1 focus ring on focusable components, disabled ones included; targets of at least 24 by 24 pixels, with 44 by 44 for touch on web and at least 44 high on React Native; and the specified keyboard behavior. Disabled colors are exempt from contrast. Decorative borders and the solid success, warning and info fills have no guarantee.
 

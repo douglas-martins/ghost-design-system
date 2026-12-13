@@ -109,7 +109,7 @@ axe checks what is on the page. It doesn't test focus order or whether a keyboar
 
 ## Outcomes (2026-12-10)
 
-Implemented in #58. The user-facing result is the guide page `docs/guide/accessibility.md`, which claims conformance with WCAG 2.2 AA for what Ghost ships. The pull request is to be merged only after the owner has run the manual checklist, screen readers on web and mobile included, and it passes.
+Implemented in #58. The user-facing result is the guide page `docs/guide/accessibility.md`, which claims conformance with WCAG 2.2 AA for what Ghost ships. It also depends on the manual checklist, screen readers on web and mobile included, which passed (see Manual check record). #58 merged before the TalkBack row was run; the statement said so until it passed.
 
 ### What was built
 
@@ -139,23 +139,22 @@ The gap in "Target size" above is closed in the data (decision 2): the recipe se
 
 ## Manual check record
 
-**Status: pending.** Only the rows marked Pass have been run. The pull request for #58 isn't merged until every row is filled in and passing, because the conformance claim in the accessibility statement depends on it.
+**Status: complete.** Every row passed on 2026-12-13. The conformance claim in the accessibility statement depends on these checks, so run them again when a change could affect them.
 
-Watch the Button spec's screen reader step: it expects "busy" to be announced for `aria-busy`. Screen reader support for `aria-busy` on a button may be patchy (untested).
+The Button spec's screen reader step expects "busy" to be announced for `aria-busy`. NVDA, VoiceOver and TalkBack all passed it.
 
-| Check                                     | Date       | Browser / device   | Screen reader | Result  |
-| ----------------------------------------- | ---------- | ------------------ | ------------- | ------- |
-| Keyboard                                  | 2026-12-13 | Chrome, Windows 11 | —             | Pass    |
-| 200% zoom (web)                           | 2026-12-13 | Chrome, Windows 11 | —             | Pass    |
-| Forced colors (web)                       | 2026-12-13 | Chrome, Windows 11 | —             | Pass    |
-| Screen reader, web (NVDA or VoiceOver)    | 2026-12-13 | Chrome, Windows 11 | NVDA          | Pass    |
-| Screen reader, iOS (VoiceOver)            | 2026-12-13 | iPhone 15, Comet   | VoiceOver     | Pass    |
-| Screen reader, Android (TalkBack)         |            |                    |               | Pending |
-| Button, 4.1.2: name, role, disabled, busy | 2026-12-13 | Chrome, Windows 11 | NVDA          | Pass    |
+| Check                                     | Date       | Browser / device   | Screen reader | Result |
+| ----------------------------------------- | ---------- | ------------------ | ------------- | ------ |
+| Keyboard                                  | 2026-12-13 | Chrome, Windows 11 | —             | Pass   |
+| 200% zoom (web)                           | 2026-12-13 | Chrome, Windows 11 | —             | Pass   |
+| Forced colors (web)                       | 2026-12-13 | Chrome, Windows 11 | —             | Pass   |
+| Screen reader, web (NVDA or VoiceOver)    | 2026-12-13 | Chrome, Windows 11 | NVDA          | Pass   |
+| Screen reader, iOS (VoiceOver)            | 2026-12-13 | iPhone 15, Comet   | VoiceOver     | Pass   |
+| Screen reader, Android (TalkBack)         | 2026-12-13 | Galaxy S26 Ultra   | TalkBack      | Pass   |
+| Button, 4.1.2: name, role, disabled, busy | 2026-12-13 | Chrome, Windows 11 | NVDA          | Pass   |
 
 ## Not checked
 
-- TalkBack on Android (pending: Manual check record).
 - React Native accessibility on devices: the phone check used the web demo in a browser.
 - Reflow on narrow screens by hand.
 - Legal requirements in any country.

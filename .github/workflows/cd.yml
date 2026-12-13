@@ -60,7 +60,10 @@ jobs:
       # One version for every @ghost-ds package (config in the root package.json).
       # The preset stays on the major the action's conventional-changelog-writer can render
       # (10 needs writer 9); raise both together.
+      # Off until the project is ready to publish (issue #62): nothing is tagged or published, and the
+      # docs still deploy. Turn on with the repository variable RELEASES_ENABLED set to "true".
       - name: Semantic Release
+        if: vars.RELEASES_ENABLED == 'true'
         id: release
         uses: cycjimmy/semantic-release-action@ad51787758d9654d5a75150a89a6fa9b3ccef95e # v8.1.4
         with:

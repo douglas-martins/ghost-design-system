@@ -4,6 +4,8 @@
 
 **Ghost conforms to WCAG 2.2 level AA.**
 
+Not yet verified by hand: TalkBack on Android, and React Native accessibility on devices.
+
 The claim covers what Ghost ships: the color tokens of its brands in light and dark mode, the CSS and React Native styles generated from its recipes, and the accessibility contract in its component specs, for a component rendered as its spec says. Meeting it takes both the automated checks in [What Ghost guarantees](#what-ghost-guarantees), which Ghost's build and tests run, and the [manual checks](#manual-checks), which only a person can do.
 
 It does not cover:

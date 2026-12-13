@@ -205,6 +205,15 @@ test("every page has the same manual checks, followed by the spec's own", async 
   );
 });
 
+test("a manual step with line breaks stays in its table row and list item", async () => {
+  const manual = "Open it.\nPress Escape.\r\nIt closes.";
+  const wcag = [{ criterion: "2.1.2", title: "No Trap", level: "A", manual }];
+  await generateOnly({ ...minimal, accessibility: { ...minimal.accessibility, wcag } });
+  const page = docs("bare");
+  expect(page).toContain("| Manual only | Open it. Press Escape. It closes. |");
+  expect(page).toContain("- **2.1.2 No Trap**: Open it. Press Escape. It closes.");
+});
+
 test.each([everything, minimal])("types and docs of $name", async (spec) => {
   await generateOnly(spec);
   expect(types(spec.name)).toMatchSnapshot("types");

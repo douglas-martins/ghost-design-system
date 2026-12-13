@@ -16,7 +16,9 @@ const cond = (c) =>
     ...Object.entries(c.options ?? {}).map(([k, v]) => `${k} is ${v}`),
     ...(c.states ?? []).map((s) => `${s}`),
   ].join(" and ");
-const cell = (s) => String(s ?? "").replace(/\|/g, "\\|");
+// A line break would end a table row or a list item.
+const oneLine = (s) => String(s ?? "").replace(/\r?\n/g, " ");
+const cell = (s) => oneLine(s).replace(/\|/g, "\\|");
 
 // What no automated check covers, the same for every component.
 const MANUAL_CHECKS = [
@@ -57,8 +59,9 @@ function manualChecks(wcag) {
     "Automated checks can't cover everything. Do these by hand on every implementation.",
     "",
     ...MANUAL_CHECKS.map(([name, step]) => `- **${name}**: ${step}`),
-    ...(wcag?.filter((w) => w.manual).map((w) => `- **${w.criterion} ${w.title}**: ${w.manual}`) ??
-      []),
+    ...(wcag
+      ?.filter((w) => w.manual)
+      .map((w) => `- **${w.criterion} ${w.title}**: ${oneLine(w.manual)}`) ?? []),
     "",
   ];
 }

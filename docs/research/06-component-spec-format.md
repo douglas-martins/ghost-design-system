@@ -51,7 +51,7 @@ A **condition** (`presentWhen`, `when`) is `{ "options": {…}, "states": […] 
 | GS-02 | Boolean options start with `is` or `has`                                                                                                                                     |
 | GS-03 | Every optional option has a default, and the default is valid                                                                                                                |
 | GS-04 | Conditions name real options, valid values and declared states                                                                                                               |
-| GS-05 | Part names are unique, `contains` names real parts, one parent per part, a conditional part is not required                                                                  |
+| GS-05 | Part names are unique, `contains` names real parts, one parent per part, no part inside itself, a conditional part is not required                                           |
 | GS-06 | Every slot is rendered by a part                                                                                                                                             |
 | GS-07 | Standard state names keep their standard trigger and precedence; custom states have a description; each prop state has a matching boolean option (`disabled` → `isDisabled`) |
 | GS-08 | A role list has exactly one default; a focus trap says where focus returns                                                                                                   |

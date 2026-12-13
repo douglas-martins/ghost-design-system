@@ -95,7 +95,7 @@ Precedence follows Spectrum Design Data: when several interaction states apply, 
 | GS-02 | Boolean options start with `is` or `has`                                                            |
 | GS-03 | Optional options have a valid default                                                               |
 | GS-04 | Conditions name real options, values and states                                                     |
-| GS-05 | Parts: unique, real children, one parent, conditional parts not required                            |
+| GS-05 | Parts: unique, real children, one parent, no cycle, conditional parts not required                  |
 | GS-06 | Every slot is rendered by a part                                                                    |
 | GS-07 | Standard states keep trigger and precedence; custom states described; prop states have their option |
 | GS-08 | Role list has one default; focus trap has `restoreTo`                                               |

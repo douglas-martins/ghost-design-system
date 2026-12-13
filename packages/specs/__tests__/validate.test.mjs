@@ -102,6 +102,16 @@ test.each([
     spec({ anatomy: [{ name: "container", description: "a", contains: ["nope"] }] }),
   ],
   [
+    'GS-05 part "label" contains itself',
+    spec({
+      anatomy: [
+        { name: "container", description: "a" },
+        { name: "label", description: "b", contains: ["label", "icon"] },
+        { name: "icon", description: "c" },
+      ],
+    }),
+  ],
+  [
     'GS-05 part "label" has two parents: "container" and "icon"',
     spec({
       anatomy: [

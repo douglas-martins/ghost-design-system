@@ -126,6 +126,17 @@ for (const [file, spec] of Object.entries(specs)) {
     }
   }
 
+  // Whatever walks up or down the anatomy would never end.
+  for (const { name } of spec.anatomy) {
+    const seen = new Set();
+    let at = name;
+    while (parents.has(at) && !seen.has(at)) {
+      seen.add(at);
+      at = parents.get(at);
+    }
+    if (seen.size && at === name) errs.push(`GS-05 part "${name}" contains itself`);
+  }
+
   // GS-06 every slot is rendered by some part.
   for (const [name, { component }] of slots) {
     if (!spec.anatomy.some((p) => p.slot === name))

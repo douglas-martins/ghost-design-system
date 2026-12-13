@@ -56,11 +56,20 @@ Arguments: `$ARGUMENTS` (mode, empty means `quick`, then an optional target bran
 
 Run the long steps with `timeout: 600000`. Don't stop at the first failure: run every step and report all of them, saying when one failed only because an earlier one did. A failed task stops the other tasks of the same command, so run each command above on its own.
 
+## Accessibility
+
+Ghost claims WCAG 2.2 AA (`docs/guide/accessibility.md`). Both modes check part of it, and a passing run never proves conformance:
+
+- Step 2: token contrast, recipe contrast, focus ring and target sizes (RC-10 to RC-14), and specs naming how each criterion is verified.
+- Step 10 (`full` only): axe on every page, also on hover, focus and pressed, and keyboard use.
+- No step: the manual checks (keyboard, 200% zoom, forced colors, screen readers), listed in "Manual checks" of the accessibility guide and on each component page.
+
 ## 3. Report
 
 - A table with each step, ✅, ⚠ or ❌ and its duration.
 - For each failure, the minimal excerpt with `file:line`, without stack traces. A dead link names only the file: find the line with `grep -n` on the link target. A formatting error names only the file: report it and suggest `vp check --fix`.
 - Uncovered lines and branches, with the command that reproduces them (`vp test run --coverage <folder>`). The coverage table truncates paths: get the full ones with `vp test run --coverage --coverage.reporter=json-summary` and the entries under 100% in `coverage/coverage-summary.json`.
+- When the branch changes tokens, recipes, specs, behaviors or the demo renderer (`tools/gallery/scripts/`), or the working tree does: a reminder to run the manual checks and record them in "Manual check record" (`docs/research/13-accessibility-wcag.md`). In `quick` mode, also say that the browser accessibility checks did not run.
 - The suggested next step, e.g. which layer agent (`token-architect`, `spec-author`, `recipe-designer`, `behavior-designer`, `docs-writer`) owns a failure.
 
 Don't fix anything yourself.

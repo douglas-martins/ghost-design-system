@@ -25,10 +25,10 @@ export function renderComponent(spec, fixture, opts, interaction) {
   });
   const parts = new Map(spec.anatomy.map((p) => [p.name, p]));
   const children = new Set(spec.anatomy.flatMap((p) => p.contains));
-  const shown = (p) =>
-    !p.presentWhen ||
-    (Object.entries(p.presentWhen.options ?? {}).every(([k, v]) => opts[k] === v) &&
-      (p.presentWhen.states ?? []).every((s) => active.has(s)));
+  // A spec condition; none always holds.
+  const holds = (condition) =>
+    Object.entries(condition?.options ?? {}).every(([k, v]) => opts[k] === v) &&
+    (condition?.states ?? []).every((s) => active.has(s));
   const slotContent = (name) => {
     const slot = spec.slots?.find((s) => s.name === name);
     if (fixture.slots?.[name] !== undefined) return esc(fixture.slots[name]);
@@ -37,7 +37,7 @@ export function renderComponent(spec, fixture, opts, interaction) {
     return "Content";
   };
   const part = (p) => {
-    if (!shown(p)) return "";
+    if (!holds(p.presentWhen)) return "";
     const inner =
       (p.slot ? slotContent(p.slot) : (fixture.glyphs?.[p.name] ?? GLYPHS[p.name] ?? "")) +
       (p.contains ?? []).map((c) => part(parts.get(c))).join("");
@@ -48,8 +48,10 @@ export function renderComponent(spec, fixture, opts, interaction) {
     .filter(([k, v]) => options[k] && (options[k].type !== "boolean" || v))
     .map(([k, v]) => (options[k].type === "boolean" ? attrFor(k) : `${attrFor(k)}="${esc(v)}"`));
   if (interaction.length) attrs.push(`data-preview="${interaction.join(" ")}"`);
-  // Says the control is inactive, which exempts it from contrast requirements.
-  if (active.has("disabled")) attrs.push('aria-disabled="true"');
+  // ARIA states from the spec, such as aria-busy. aria-disabled also exempts from contrast checks.
+  for (const { name, value, when } of spec.accessibility.attributes ?? []) {
+    if (holds(when)) attrs.push(`${name}="${esc(value)}"`);
+  }
   const role =
     typeof spec.accessibility.role === "string"
       ? spec.accessibility.role

@@ -136,7 +136,10 @@ test("says a disabled control is inactive, so it is exempt from contrast checks"
     options: { isDisabled: { type: "boolean" } },
     states: [{ name: "disabled", trigger: "prop" }],
     anatomy: [{ name: "container" }],
-    accessibility: { role: "button" },
+    accessibility: {
+      role: "button",
+      attributes: [{ name: "aria-disabled", value: "true", when: { states: ["disabled"] } }],
+    },
   };
   expect(renderComponent(off, {}, { isDisabled: true }, [])).toBe(
     '<button class="ghost-off" type="button" data-disabled aria-disabled="true"></button>',
@@ -144,4 +147,27 @@ test("says a disabled control is inactive, so it is exempt from contrast checks"
   expect(renderComponent(off, {}, { isDisabled: false }, [])).toBe(
     '<button class="ghost-off" type="button" ></button>',
   );
+});
+
+test("sets the ARIA attributes the spec lists, each only when its condition holds", () => {
+  const busy = {
+    name: "busy",
+    options: { isPending: { type: "boolean" }, variant: { type: "enum", values: ["a", "b"] } },
+    states: [{ name: "pending", trigger: "prop" }],
+    anatomy: [{ name: "container" }],
+    accessibility: {
+      role: "button",
+      attributes: [
+        { name: "aria-busy", value: "true", when: { states: ["pending"] } },
+        { name: "aria-pressed", value: "true", when: { options: { variant: "b" } } },
+        { name: "aria-label", value: 'Say "hi"' },
+      ],
+    },
+  };
+  expect(renderComponent(busy, {}, { isPending: true, variant: "a" }, [])).toContain(
+    'aria-busy="true" aria-label="Say &quot;hi&quot;">',
+  );
+  const idle = renderComponent(busy, {}, { variant: "b" }, []);
+  expect(idle).toContain('aria-pressed="true" aria-label=');
+  expect(idle).not.toContain("aria-busy");
 });

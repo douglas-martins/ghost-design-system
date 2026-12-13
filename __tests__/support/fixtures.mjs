@@ -30,7 +30,11 @@ export const thingSpec = (changes = {}) => ({
     { name: "pressed", trigger: "interaction", precedence: 70 },
     { name: "disabled", trigger: "prop" },
   ],
-  accessibility: { role: "button", keyboard: [{ key: "Enter", action: "Go." }] },
+  accessibility: {
+    role: "button",
+    keyboard: [{ key: "Enter", action: "Go." }],
+    attributes: [{ name: "aria-disabled", value: "true", when: { states: ["disabled"] } }],
+  },
   behavior: {
     events: [{ name: "press" }, { name: "change", payload: { isOn: "boolean" } }],
     rules: [{ id: "THG-01", text: "A rule." }],

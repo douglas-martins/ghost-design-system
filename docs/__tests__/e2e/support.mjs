@@ -10,6 +10,9 @@ const DIST = fileURLToPath(new URL("../../.vitepress/dist/", import.meta.url));
 
 // WCAG 2.0, 2.1 and 2.2, levels A and AA, plus axe's best practices.
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+// Experimental, so the tags leave it out: the accessible name contains the visible text, which is
+// what people using voice control say (WCAG 2.5.3).
+const RULES = { "label-content-name-mismatch": { enabled: true } };
 
 /** Folder of a workspace or installed package, found through its package name. */
 const pkgDir = (name) => dirname(fileURLToPath(import.meta.resolve(`${name}/package.json`)));
@@ -139,7 +142,10 @@ export function collectErrors(page) {
  * rule and elements, and the ids of the rules that passed.
  */
 export async function audit(page, selector) {
-  const axe = new AxeBuilder({ page }).withTags(TAGS);
+  const axe = new AxeBuilder({ page }).options({
+    runOnly: { type: "tag", values: TAGS },
+    rules: RULES,
+  });
   if (selector) axe.include(selector);
   const { violations, passes } = await axe.analyze();
   return {

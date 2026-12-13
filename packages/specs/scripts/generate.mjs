@@ -17,7 +17,7 @@ const cond = (c) =>
     ...(c.states ?? []).map((s) => `${s}`),
   ].join(" and ");
 // A line break would end a table row or a list item.
-const oneLine = (s) => String(s ?? "").replace(/\r?\n/g, " ");
+const oneLine = (s) => String(s ?? "").replace(/\r\n?|\n/g, " ");
 const cell = (s) => oneLine(s).replace(/\|/g, "\\|");
 
 // What no automated check covers, the same for every component.

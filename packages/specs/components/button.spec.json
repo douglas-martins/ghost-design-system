@@ -161,7 +161,7 @@
   ],
   "platformNotes": {
     "web": "Render a native button element. Inside forms, default the type attribute to \"button\" so it does not submit by accident.",
-    "native": "Use a pressable with an accessibility role of button. Give the pressable the hit slop that comes with the generated styles: it makes the touch target at least 44 points high, and as wide as that for any button with an icon or a few characters. A label of one or two narrow characters with no icon can leave it narrower: give such a button a minimum width of 44. A hit slop cannot reach past the parent view, so leave room around the button."
+    "native": "Use a pressable with an accessibility role of button. Give the pressable the hit slop that comes with the generated styles: it makes the touch target at least 44 points high, and as wide as that for any button with an icon or a few characters. A label of one or two narrow characters with no icon can leave it narrower: widen the touch target of such a button. A hit slop cannot reach past the parent view, so leave room around the button."
   },
   "lifecycle": { "introduced": "0.1" }
 }

@@ -11,6 +11,10 @@ for (const colorScheme of ["light", "dark"]) {
     for (const url of sitePages()) {
       test(`${url} has no accessibility violations`, async ({ page }) => {
         await page.goto(url, { waitUntil: "networkidle" });
+        // A docs page that stopped following the system would be checked twice in light. The
+        // gallery's pages show both modes side by side.
+        if (!url.startsWith("/gallery/"))
+          await expect(page.locator("html")).toHaveAttribute("data-mode", colorScheme);
         expect(await accessibilityViolations(page)).toEqual([]);
       });
     }

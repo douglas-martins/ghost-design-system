@@ -26,6 +26,10 @@ const values = {
   "h-small": "23.5px",
   pad: "12px",
   "pad-small": "11.5px",
+  "h-rem": "1.5rem",
+  "h-rem-small": "1.4rem",
+  "pad-rem": "0.75rem",
+  "touch-rem": "2.75rem",
   touch: "44px",
   "touch-small": "43.5px",
   font: { fontSize: "14px" },
@@ -280,8 +284,111 @@ describe("RC-10", () => {
     ]);
   });
 
+  test("the nearest pair wins over a passing one further out", async () => {
+    const result = await check({
+      component: nested,
+      rules: [
+        {
+          parts: {
+            container: { background: t("white"), foreground: t("black") },
+            group: { background: t("white"), foreground: t("white") },
+            title: { text: t("font") },
+          },
+        },
+      ],
+    });
+    expect(problems(result)).toEqual([
+      "RC-10 group: {thing.white} on {thing.white} is 1.00:1 in ghost-light, needs 4.5:1",
+      "RC-10 title: {thing.white} on {thing.white} is 1.00:1 in ghost-light, needs 4.5:1",
+    ]);
+  });
+
+  test("a content slot is text, also with an inherited color", async () => {
+    const component = thingSpec({
+      options: undefined,
+      states: undefined,
+      slots: [{ name: "body", accepts: "content" }],
+      anatomy: [
+        { name: "container", contains: ["body"] },
+        { name: "body", slot: "body" },
+      ],
+      accessibility: {},
+    });
+    const result = await check({
+      component,
+      rules: [
+        {
+          parts: {
+            container: { background: t("white"), foreground: t("black") },
+            body: { background: t("black") },
+          },
+        },
+      ],
+    });
+    expect(problems(result)).toEqual([
+      "RC-10 body: {thing.black} on {thing.black} is 1.00:1 in ghost-light, needs 4.5:1",
+    ]);
+  });
+
+  test.each([
+    ["a recipe rule", { options: { text: "Delete" } }, undefined, "text=Delete"],
+    ["a presence condition", undefined, { options: { text: "Delete" } }, "text=Delete"],
+  ])("tries the string values named by %s", async (_, when, presentWhen, example) => {
+    const component = thingSpec({
+      options: { text: { type: "string", required: true } },
+      states: undefined,
+      slots: [{ name: "title", accepts: "text" }],
+      anatomy: [
+        { name: "container", contains: ["title"] },
+        { name: "title", slot: "title", presentWhen },
+      ],
+      accessibility: {},
+    });
+    const failing = { title: { foreground: t("white") } };
+    const result = await check({
+      component,
+      rules: [
+        { parts: { container: { background: t("white") } } },
+        when ? { when, parts: failing } : { parts: failing },
+      ],
+    });
+    expect(result.code).toBe(1);
+    expect(result.output).toContain(`(first with: ${example})`);
+  });
+
+  test("also tries a string value that no condition names", async () => {
+    const component = thingSpec({
+      options: { text: { type: "string", default: "Delete" } },
+      states: undefined,
+      slots: [{ name: "title", accepts: "text" }],
+      anatomy: [
+        { name: "container", contains: ["title"] },
+        { name: "title", slot: "title" },
+      ],
+      accessibility: {},
+    });
+    // Only the default passes: any other text is white on white.
+    const result = await check({
+      component,
+      rules: [
+        {
+          parts: {
+            container: { background: t("white") },
+            title: { foreground: t("white") },
+          },
+        },
+        { when: { options: { text: "Delete" } }, parts: { title: { foreground: t("black") } } },
+      ],
+    });
+    expect(problems(result)).toEqual([
+      "RC-10 title: {thing.white} on {thing.white} is 1.00:1 in ghost-light, needs 4.5:1",
+    ]);
+    expect(result.output).not.toContain("undefined");
+  });
+
   test.each([
     ["a text slot", "title", {}],
+    ["a content slot", "body", {}],
     ["an icon slot", "mark", {}],
     ["a part with text", "caption", { text: t("font") }],
     ["a spinner", "dot", { size: t("h") }],
@@ -296,7 +403,7 @@ describe("RC-10", () => {
   });
 
   test("a box without a color is fine, and without a background the colors are the app's", async () => {
-    // Only the slotted text and icon parts could fail here.
+    // Only the slotted text, content and icon parts could fail here.
     const painted = await check({
       component: kinds,
       rules: [
@@ -304,6 +411,7 @@ describe("RC-10", () => {
           parts: {
             container: { background: t("white") },
             title: { foreground: t("black") },
+            body: { foreground: t("black") },
             mark: { foreground: t("black") },
           },
         },
@@ -609,6 +717,11 @@ describe("RC-11", () => {
 describe("RC-12 and RC-13", () => {
   const sized = (changes) => withParts({ container: { ...box, ...changes } });
 
+  test("sizes in rem count 16px each", async () => {
+    const rem = { minHeight: t("h-rem"), paddingX: t("pad-rem"), minTouchTarget: t("touch-rem") };
+    expect((await check({ rules: sized(rem) })).code).toBe(0);
+  });
+
   test.each([
     [
       "a height under 24px",
@@ -626,6 +739,11 @@ describe("RC-12 and RC-13", () => {
       "a touch target under 44px",
       { minTouchTarget: t("touch-small") },
       ["RC-13 container: minTouchTarget is 43.5px in ghost-light, needs 44px or more"],
+    ],
+    [
+      "a height under 24px written in rem",
+      { minHeight: t("h-rem-small") },
+      ["RC-12 container: minHeight is 22.4px in ghost-light, needs 24px or more"],
     ],
   ])("fail with %s", async (_, changes, expected) => {
     expect(problems(await check({ rules: sized(changes) }))).toEqual(expected);

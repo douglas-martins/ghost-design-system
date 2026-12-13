@@ -139,24 +139,25 @@ The gap in "Target size" above is closed in the data (decision 2): the recipe se
 
 ## Manual check record
 
-**Status: pending.** None of these has been recorded as run. The pull request for #58 isn't merged until every row is filled in and passing, because the conformance claim in the accessibility statement depends on it.
+**Status: pending.** Only the rows marked Pass have been run. The pull request for #58 isn't merged until every row is filled in and passing, because the conformance claim in the accessibility statement depends on it.
 
 Watch the Button spec's screen reader step: it expects "busy" to be announced for `aria-busy`. Screen reader support for `aria-busy` on a button may be patchy (untested).
 
-| Check                                     | Date | Browser / device | Screen reader | Result  |
-| ----------------------------------------- | ---- | ---------------- | ------------- | ------- |
-| Keyboard                                  |      |                  |               | Pending |
-| 200% zoom (web)                           |      |                  |               | Pending |
-| Forced colors (web)                       |      |                  |               | Pending |
-| Screen reader, web (NVDA or VoiceOver)    |      |                  |               | Pending |
-| Screen reader, iOS (VoiceOver)            |      |                  |               | Pending |
-| Screen reader, Android (TalkBack)         |      |                  |               | Pending |
-| Button, 4.1.2: name, role, disabled, busy |      |                  |               | Pending |
+| Check                                     | Date       | Browser / device   | Screen reader | Result  |
+| ----------------------------------------- | ---------- | ------------------ | ------------- | ------- |
+| Keyboard                                  | 2026-12-13 | Chrome, Windows 11 | —             | Pass    |
+| 200% zoom (web)                           | 2026-12-13 | Chrome, Windows 11 | —             | Pass    |
+| Forced colors (web)                       | 2026-12-13 | Chrome, Windows 11 | —             | Pass    |
+| Screen reader, web (NVDA or VoiceOver)    | 2026-12-13 | Chrome, Windows 11 | NVDA          | Pass    |
+| Screen reader, iOS (VoiceOver)            | 2026-12-13 | iPhone 15, Comet   | VoiceOver     | Pass    |
+| Screen reader, Android (TalkBack)         |            |                    |               | Pending |
+| Button, 4.1.2: name, role, disabled, busy | 2026-12-13 | Chrome, Windows 11 | NVDA          | Pass    |
 
 ## Not checked
 
-- Screen readers and React Native accessibility on devices (pending: Manual check record).
-- Forced colors (Windows high contrast), 200% zoom and reflow by hand (pending: Manual check record).
+- TalkBack on Android (pending: Manual check record).
+- React Native accessibility on devices: the phone check used the web demo in a browser.
+- Reflow on narrow screens by hand.
 - Legal requirements in any country.
 - Whether a later Terrazzo version lints every permutation.
 

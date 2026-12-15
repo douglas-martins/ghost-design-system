@@ -43,6 +43,17 @@ test("a minimal spec is valid", async () => {
   expect((await validateOnly(spec())).code).toBe(0);
 });
 
+test("a full-tier spec with no interaction is validwith an empty keyboard list", async () => {
+  const stat = spec({
+    options: {
+      tone: option("enum", { values: ["quiet", "loud"], default: "quiet" }),
+      isDisabled: option("boolean", { default: false }),
+    },
+    states: [{ name: "disabled", trigger: "prop", description: "Not available." }],
+  });
+  expect((await validateOnly(stat)).code).toBe(0);
+});
+
 test("schema errors stop the other checks", async () => {
   const { code, output } = await validateOnly({ name: "thing" });
   expect(code).toBe(1);

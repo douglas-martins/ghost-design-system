@@ -19,9 +19,10 @@ const read = (path) => readFileSync(join(DOCS, path), "utf8");
 
 const markdown = (title) => `# ${title}\n\n> Generated from x.\n\n## Part\n\nText.\n`;
 
-function sources(specs) {
+function sources(specs, staticSpecs = []) {
   for (const dir of [SPEC_DIR, FIXTURES, GALLERY, SPEC_DOCS, RECIPE_CSS, BEHAVIOR_DOCS, TOKENS_CSS])
     rmSync(dir, { recursive: true, force: true });
+  writeJson(join(BEHAVIOR_DOCS, "static.json"), { static: staticSpecs });
   const svg = (inner) => `<svg viewBox="0 0 24 24">${inner}</svg>`;
   writeJson(ICONS_JSON, {
     lucideVersion: "9.9.9",
@@ -137,6 +138,22 @@ test("falls back when there is no recipe, behavior, brand or gallery", async () 
   expect(page).toMatchSnapshot("page");
   expect(read("components/index.md")).toMatchSnapshot("index");
   expect(existsSync(join(DOCS, "public/gallery"))).toBe(false);
+});
+
+test("says there is no behavior for a static spec, and not yet for another without one", async () => {
+  sources(
+    [thingSpec({ name: "plain" }), thingSpec({ name: "quiet" }), thingSpec({ name: "live" })],
+    ["quiet"],
+  );
+  writeFileSync(join(BEHAVIOR_DOCS, "live.behavior.md"), markdown("b"));
+  await generate();
+  expect(read("components/quiet.md")).toContain("Behavior: none");
+  expect(read("components/plain.md")).toContain("Behavior: not yet");
+  expect(read("components/live.md")).toContain("Behavior: yes");
+  const index = read("components/index.md");
+  expect(index).toContain("(./quiet) | full | draft | not yet | none |");
+  expect(index).toContain("(./plain) | full | draft | not yet | not yet |");
+  expect(index).toContain("(./live) | full | draft | not yet | yes |");
 });
 
 test("shows usage with the default brand and without a behavior", async () => {

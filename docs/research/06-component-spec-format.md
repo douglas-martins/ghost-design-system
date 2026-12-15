@@ -60,6 +60,10 @@ A **condition** (`presentWhen`, `when`) is `{ "options": {…}, "states": […] 
 
 Tested: both sample specs pass. A broken copy with 9 planted errors (one or more per rule, plus a schema error) reported all 9 and no false errors after one fix to the validator.
 
+## Components without behavior
+
+A full-tier component with no interaction (a badge, a divider) has no `<name>.behavior.json`. Its spec sets `accessibility.keyboard` to `[]`, declares no interaction-triggered state, behavior rule or behavior event, and does not say `focusable: true`. The schema and GS-01 to GS-10 are unchanged: a static spec is an ordinary spec that leaves those parts empty. Rule BV-11 (file 09) fails the behaviors build when a spec declares any of them without a behavior file.
+
 ## Samples
 
 - [`button.spec.json`](../../packages/specs/components/button.spec.json): tier `full`. Options variant (primary, secondary, danger, the same names as the Button tokens), size, iconPosition, isDisabled, isPending, isFullWidth. Five parts, five states, rules BTN-01 to 03.

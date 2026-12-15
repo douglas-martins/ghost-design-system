@@ -42,6 +42,10 @@ const recipes = new Set(
 const behaviors = new Set(
   list(join(BEHAVIORS, "dist/docs"), ".behavior.md").map((f) => f.replace(".behavior.md", "")),
 );
+/** Specs with no interaction, so no behavior file is expected for them. */
+const staticSpecs = new Set(JSON.parse(read(join(BEHAVIORS, "dist/docs/static.json"))).static);
+/** What the status line and the index say about a spec's behavior. */
+const behaviorStatus = (n) => (behaviors.has(n) ? "yes" : staticSpecs.has(n) ? "none" : "not yet");
 const { lucideVersion, icons } = JSON.parse(read(join(ICONS, "dist/icons.json")));
 const brands = list(join(TOKENS, "dist/css"), ".css").map((f) => f.replace(".css", ""));
 
@@ -187,7 +191,7 @@ for (const spec of specs) {
     `Tier: **${spec.tier}**`,
     `Spec: ${spec.status}`,
     `Recipe: ${recipes.has(n) ? "yes" : "not yet"}`,
-    `Behavior: ${behaviors.has(n) ? "yes" : "not yet"}`,
+    `Behavior: ${behaviorStatus(n)}`,
   ].join(" · ");
   const page = [
     `---`,
@@ -333,7 +337,7 @@ writeFileSync(join(PAGES, "icons.md"), iconsPage());
 
 const rows = specs.map(
   (s) =>
-    `| [${s.displayName ?? s.name}](./${s.name}) | ${s.tier} | ${s.status} | ${recipes.has(s.name) ? "yes" : "not yet"} | ${behaviors.has(s.name) ? "yes" : "not yet"} |`,
+    `| [${s.displayName ?? s.name}](./${s.name}) | ${s.tier} | ${s.status} | ${recipes.has(s.name) ? "yes" : "not yet"} | ${behaviorStatus(s.name)} |`,
 );
 writeFileSync(
   join(PAGES, "index.md"),

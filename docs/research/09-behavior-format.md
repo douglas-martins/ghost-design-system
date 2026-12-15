@@ -80,18 +80,25 @@ Decided: behavior is **neutral data** (`<component>.behavior.json`), like recipe
 
 ## Validator (BV rules)
 
-| Id    | Rule                                                                                           |
-| ----- | ---------------------------------------------------------------------------------------------- |
-| BV-01 | The behavior belongs to an existing spec and is named after it                                 |
-| BV-02 | Inputs exist in the vocabulary; payload keys and values are allowed; `part` is in the anatomy  |
-| BV-03 | Initial states and targets exist in their region                                               |
-| BV-04 | Conditions use spec options and values and real region states                                  |
-| BV-05 | Emitted events and payload keys are spec events (warning when an emitted event has no guard)   |
-| BV-06 | `exposes` lists exactly the spec's interaction states                                          |
-| BV-07 | Every spec behavior rule and keyboard key is covered by an invariant or listed in `notModeled` |
-| BV-08 | Invariants are well formed                                                                     |
-| BV-09 | Warning: a transition after an unconditional one can never run                                 |
-| BV-10 | A spec that cites the `keyboard-model` check has a behavior with a `keyboard:*` invariant      |
+| Id    | Rule                                                                                                                                         |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| BV-01 | The behavior belongs to an existing spec and is named after it                                                                               |
+| BV-02 | Inputs exist in the vocabulary; payload keys and values are allowed; `part` is in the anatomy                                                |
+| BV-03 | Initial states and targets exist in their region                                                                                             |
+| BV-04 | Conditions use spec options and values and real region states                                                                                |
+| BV-05 | Emitted events and payload keys are spec events (warning when an emitted event has no guard)                                                 |
+| BV-06 | `exposes` lists exactly the spec's interaction states                                                                                        |
+| BV-07 | Every spec behavior rule and keyboard key is covered by an invariant or listed in `notModeled`                                               |
+| BV-08 | Invariants are well formed                                                                                                                   |
+| BV-09 | Warning: a transition after an unconditional one can never run                                                                               |
+| BV-10 | A spec that cites the `keyboard-model` check has a behavior with a `keyboard:*` invariant                                                    |
+| BV-11 | A spec that declares an interaction-triggered state, keyboard key, behavior rule or behavior event has a `<name>.behavior.json` (every tier) |
+
+### Decision: no file for static components
+
+A component with no interaction has no behavior file. The toolchain already copes with a missing file: the runtime, the typed module and the docs page are generated per behavior file, and the component page shows "Behavior: none" (the behaviors build writes `dist/docs/static.json`, `{"static": [names]}`; "not yet" is kept for a required behavior that is missing). BV-11 stops a spec that does declare interaction from going without one.
+
+Rejected: a minimal static behavior file. It would need a schema change (a behavior with no regions), and it would generate a useless runtime and a useless page. Two ways to say "this component has no behavior" (no file, or an empty file) were also rejected: one way is easier to check.
 
 ## Outputs
 

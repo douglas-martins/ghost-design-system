@@ -160,7 +160,7 @@ Deliver in this order, each step with its own build passing:
 1. **Spec** (`packages/specs/components/<name>.spec.json`): decide the tier first (full or spec-only). Skill `component-specs`, agent `spec-author`.
 2. **Component tokens** (`packages/tokens/tokens/component/<name>.tokens.json`), aliasing semantic tokens. Skill `design-tokens`, agent `token-architect`.
 3. **Recipe** (`packages/recipes/recipes/<name>.recipe.json`), full tier only. Skill `component-recipes`, agent `recipe-designer`.
-4. **Behavior** (`packages/behaviors/behaviors/<name>.behavior.json`). Skill `component-behaviors`, agent `behavior-designer`.
+4. **Behavior** (`packages/behaviors/behaviors/<name>.behavior.json`), unless the component has no interaction: its spec has `keyboard: []`, is not focusable, and declares no interaction-triggered state, behavior rule or event (BV-11 requires the file otherwise; see research file 06, "Components without behavior"). Skill `component-behaviors`, agent `behavior-designer`.
 5. **Gallery and docs** need no code: pages appear from the data. Add `tools/gallery/fixtures/<name>.json` only for sample text or layout hints. Review visually (skill `visual-review`), then create its baselines.
 6. Run `vp run --filter @ghost-ds/docs test:e2e`. For a component with a demo, read the ARIA snapshot it writes for the new page and commit it.
 7. `vp check` and `vp run -r test` pass.

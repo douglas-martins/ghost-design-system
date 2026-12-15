@@ -26,7 +26,7 @@
     "@ghost-ds/recipes": "workspace:*",
     "@ghost-ds/specs": "workspace:*",
     "@ghost-ds/tokens": "workspace:*",
-    "@zag-js/checkbox": "^1.49.0",
+    "@zag-js/checkbox": "^1.49.2",
     "@zag-js/core": "^1.49.0",
     "@zag-js/dialog": "^1.49.0",
     "@zag-js/toggle": "^1.49.0",

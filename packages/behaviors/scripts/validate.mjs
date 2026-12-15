@@ -5,7 +5,16 @@ import Ajv from "ajv/dist/2020.js";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { INPUTS } from "./inputs.mjs";
-import { BEHAVIORS, SPECS, behaviorFiles, readJson, valuesOf, coverageTargets } from "./spec.mjs";
+import {
+  BEHAVIORS,
+  SPECS,
+  behaviorFiles,
+  readJson,
+  valuesOf,
+  coverageTargets,
+  interactionStates,
+  interactionsOf,
+} from "./spec.mjs";
 
 const validateSchema = new Ajv({ allErrors: true, strict: false }).compile(schema);
 let problems = 0;
@@ -98,10 +107,7 @@ for (const file of files) {
   }
 
   // BV-06 exposes lists exactly the spec's interaction states.
-  // Stryker disable next-line ArrayDeclaration: a placeholder has no trigger, so it is filtered out.
-  const interaction = (spec.states ?? [])
-    .filter((s) => s.trigger === "interaction")
-    .map((s) => s.name);
+  const interaction = interactionStates(spec);
   for (const s of interaction)
     if (!b.exposes[s]) errs.push(`BV-06 spec interaction state "${s}" is not exposed`);
   for (const [s, where] of Object.entries(b.exposes)) {
@@ -142,12 +148,21 @@ for (const file of files) {
   report(file, errs, warn);
 }
 
-// BV-10 also applies to specs without a behavior, which the loop above never reads.
+// BV-10 and BV-11 also apply to specs without a behavior, which the loop above never reads.
 for (const file of readdirSync(SPECS).filter((f) => f.endsWith(".spec.json"))) {
   const behaviorFile = file.replace(".spec.json", ".behavior.json");
   if (files.includes(behaviorFile)) continue;
-  const claim = keyboardClaim(readJson(join(SPECS, file)));
-  if (claim) report(file, [`${unverified(claim)} there is no ${behaviorFile} to verify it`], []);
+  const spec = readJson(join(SPECS, file));
+  const errs = [];
+  const claim = keyboardClaim(spec);
+  if (claim) errs.push(`${unverified(claim)} there is no ${behaviorFile} to verify it`);
+  // BV-11 a spec that declares any interaction needs a behavior; a static one needs none.
+  const interactions = interactionsOf(spec);
+  if (interactions.length)
+    errs.push(
+      `BV-11 the spec declares ${interactions.join(", ")}, but there is no ${behaviorFile}`,
+    );
+  if (errs.length) report(file, errs, []);
 }
 
 function report(file, errs, warn) {

@@ -4,7 +4,15 @@
 import { writeFileSync, mkdirSync, rmSync, copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { INPUTS } from "./inputs.mjs";
-import { BEHAVIORS, behaviorFiles, readJson, specFor, defaultsOf } from "./spec.mjs";
+import {
+  BEHAVIORS,
+  behaviorFiles,
+  readJson,
+  specFor,
+  defaultsOf,
+  specNames,
+  isStatic,
+} from "./spec.mjs";
 
 const OUT = "build"; // vp pack compiles build/ into dist/
 rmSync(OUT, { recursive: true, force: true });
@@ -151,3 +159,9 @@ export { transition, interactionStates, initialState };
     `Generated ${OUT}/${b.component}.behavior.ts and ${OUT}/docs/${b.component}.behavior.md`,
   );
 }
+
+// Which specs declare no interaction (and so need no behavior), for packages that can't import scripts/.
+writeFileSync(
+  `${OUT}/docs/static.json`,
+  JSON.stringify({ static: specNames().filter((n) => isStatic(specFor(n))) }, null, 2) + "\n",
+);

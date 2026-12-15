@@ -1,4 +1,4 @@
-import { rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SPEC_DIR, thingSpec, writeSpec } from "../../../__tests__/support/fixtures.mjs";
 import { pathFrom, runScript, writeJson } from "../../../__tests__/support/script.mjs";
@@ -281,6 +281,22 @@ const verifiedBy = (verification, changes) =>
     ...changes,
   });
 
+/** Changes that take every interaction out of a thing spec. */
+const noInteraction = {
+  states: [{ name: "disabled", trigger: "prop" }],
+  behavior: undefined,
+};
+const staticVerified = (verification, name) =>
+  thingSpec({
+    ...noInteraction,
+    name,
+    accessibility: {
+      role: "button",
+      keyboard: [],
+      wcag: [{ criterion: "2.1.1", level: "A", title: "Keyboard", ...verification }],
+    },
+  });
+
 const keyboardModel = { checks: ["axe", "keyboard-model"] };
 const keyboardInvariant = { covers: "keyboard:Enter", never: { emit: "press" } };
 const ruleInvariant = { covers: "THG-01", never: { emit: "press" } };
@@ -306,7 +322,7 @@ test("BV-10 rejects keyboard-model on a spec without a behavior", async () => {
   rmSync(SPEC_DIR, { recursive: true, force: true });
   writeJson(join(BEHAVIORS, "thing.behavior.json"), behavior());
   writeSpec(thingSpec());
-  writeSpec(verifiedBy(keyboardModel, { name: "lonely" }));
+  writeSpec(staticVerified(keyboardModel, "lonely"));
   // Only specs are read.
   writeFileSync(join(SPEC_DIR, "notes.md"), "Not a spec.");
   const { code, output } = await validate();
@@ -325,11 +341,118 @@ test("BV-10 asks nothing of specs that don't cite keyboard-model", async () => {
   rmSync(BEHAVIORS, { recursive: true, force: true });
   rmSync(SPEC_DIR, { recursive: true, force: true });
   writeJson(join(BEHAVIORS, "thing.behavior.json"), behavior());
-  writeSpec(verifiedBy({ checks: ["keyboard-flow"] }));
-  writeSpec(verifiedBy({ manual: "Press every key." }, { name: "by-hand" }));
-  writeSpec(thingSpec({ name: "no-wcag" }));
-  writeSpec(thingSpec({ name: "no-accessibility", accessibility: undefined }));
+  writeSpec(thingSpec());
+  writeSpec(staticVerified({ checks: ["keyboard-flow"] }, "by-flow"));
+  writeSpec(staticVerified({ manual: "Press every key." }, "by-hand"));
+  writeSpec(
+    thingSpec({
+      ...noInteraction,
+      name: "no-wcag",
+      accessibility: { role: "button", keyboard: [] },
+    }),
+  );
+  writeSpec(thingSpec({ ...noInteraction, name: "no-accessibility", accessibility: undefined }));
   const { code, output } = await validate();
   expect(output).toBe("ok   thing.behavior.json\n\nAll 1 behavior(s) valid");
   expect(code).toBe(0);
+});
+
+/** Writes only these specs and, when given, the behavior of "thing", then validates. */
+async function validateSpecs(specs, withBehavior = true) {
+  rmSync(BEHAVIORS, { recursive: true, force: true });
+  rmSync(SPEC_DIR, { recursive: true, force: true });
+  if (withBehavior) writeJson(join(BEHAVIORS, "thing.behavior.json"), behavior());
+  else mkdirSync(BEHAVIORS, { recursive: true });
+  for (const s of specs) writeSpec(s);
+  return validate();
+}
+
+/** A spec with nothing a user can trigger. */
+const staticSpec = (changes) =>
+  thingSpec({
+    name: "calm",
+    states: [{ name: "disabled", trigger: "prop" }],
+    accessibility: { role: "none", keyboard: [] },
+    behavior: undefined,
+    ...changes,
+  });
+
+test("BV-11 accepts a static spec without a behavior", async () => {
+  const { code, output } = await validateSpecs([thingSpec(), staticSpec()]);
+  expect(output).toBe("ok   thing.behavior.json\n\nAll 1 behavior(s) valid");
+  expect(code).toBe(0);
+});
+
+test("BV-11 accepts a static spec of any tier", async () => {
+  const { code } = await validateSpecs([staticSpec({ tier: "spec-only" })], false);
+  expect(code).toBe(0);
+});
+
+test("BV-11 asks for a behavior when the spec declares an interaction", async () => {
+  const { code, output } = await validateSpecs([
+    thingSpec(),
+    staticSpec({ name: "hovery", states: [{ name: "hover", trigger: "interaction" }] }),
+  ]);
+  expect(code).toBe(1);
+  expect(output).toBe(
+    [
+      "ok   thing.behavior.json",
+      "FAIL hovery.spec.json",
+      '     BV-11 the spec declares interaction state "hover", but there is no hovery.behavior.json',
+      "\n1 problem(s) in 1 behavior(s)",
+    ].join("\n"),
+  );
+});
+
+test.each([
+  [
+    "a keyboard key",
+    { accessibility: { role: "none", keyboard: [{ key: "Enter", action: "Go." }] } },
+  ],
+  ["a behavior rule", { behavior: { rules: [{ id: "THG-01", text: "A rule." }] } }],
+  ["a behavior event", { behavior: { events: [{ name: "press" }] } }],
+])("BV-11 asks for a behavior when the spec has %s", async (_, changes) => {
+  const { code, output } = await validateSpecs([staticSpec(changes)], false);
+  expect(code).toBe(1);
+  expect(output).toContain("BV-11 the spec declares ");
+  expect(output).toContain("but there is no calm.behavior.json");
+});
+
+test("BV-11 asks for a behavior when the spec is focusable, even with only prop states", async () => {
+  const { code, output } = await validateSpecs(
+    [
+      staticSpec({
+        accessibility: { role: "none", keyboard: [], focus: { focusable: true } },
+      }),
+    ],
+    false,
+  );
+  expect(code).toBe(1);
+  expect(output).toContain(
+    "BV-11 the spec declares focusable component, but there is no calm.behavior.json",
+  );
+});
+
+test("BV-11 accepts a spec that is not focusable", async () => {
+  const { code } = await validateSpecs(
+    [
+      staticSpec({
+        accessibility: { role: "none", keyboard: [], focus: { focusable: false } },
+      }),
+    ],
+    false,
+  );
+  expect(code).toBe(0);
+});
+
+test("BV-11 lists everything the spec declares, next to BV-10", async () => {
+  const { output } = await validateSpecs([verifiedBy(keyboardModel, { name: "lonely" })], false);
+  expect(output).toBe(
+    [
+      "FAIL lonely.spec.json",
+      '     BV-10 WCAG 2.1.1 cites "keyboard-model", but there is no lonely.behavior.json to verify it',
+      '     BV-11 the spec declares interaction state "hover", interaction state "pressed", keyboard key "Enter", behavior rule "THG-01", behavior event "press", behavior event "change", but there is no lonely.behavior.json',
+      "\n2 problem(s) in 0 behavior(s)",
+    ].join("\n"),
+  );
 });

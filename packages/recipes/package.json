@@ -29,7 +29,7 @@
     "@ghost-ds/specs": "workspace:*",
     "@ghost-ds/tokens": "workspace:*",
     "ajv": "^8.20.0",
-    "playwright-core": "^1.65.2",
+    "playwright-core": "^1.66.0",
     "vite-plus": "^1.9.0"
   },
   "peerDependencies": {

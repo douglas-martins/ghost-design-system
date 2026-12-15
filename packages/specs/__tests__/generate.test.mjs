@@ -42,6 +42,18 @@ test("handles a spec with every optional section left out", async () => {
   expect(docs("bare")).not.toContain("## Platform notes");
 });
 
+test("generates types and docs for a full-tier spec with no interaction", async () => {
+  await generateOnly({
+    ...minimal,
+    name: "calm",
+    displayName: "Calm",
+    tier: "full",
+    states: [{ name: "disabled", trigger: "prop", description: "Not available." }],
+  });
+  expect(types("calm")).toContain("export type CalmState = ");
+  expect(docs("calm")).toContain("# Calm");
+});
+
 test("describes the less common shapes of a spec", async () => {
   rmSync(COMPONENTS, { recursive: true, force: true });
   writeJson(join(COMPONENTS, "odd.spec.json"), {

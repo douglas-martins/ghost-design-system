@@ -43,6 +43,16 @@ test("writes the references from the docs pages and token outputs", async () => 
   expect(table).toMatchSnapshot("token variables");
 });
 
+test("writes a reference for a component page without behavior", async () => {
+  sources();
+  writeFileSync(join(DOCS, "components/calm.md"), "# Calm\n\nA static component, no keyboard.\n");
+  const { output } = await build();
+  expect(output).toContain("3 reference page(s)");
+  expect(readFileSync(join(REFS, "components/calm.md"), "utf8")).toBe(
+    "# Calm\n\nA static component, no keyboard.\n",
+  );
+});
+
 test("asks for the docs to be generated first", async () => {
   rmSync(join(DOCS, "components"), { recursive: true, force: true });
   await expect(build()).rejects.toThrow("run the docs generate task first");

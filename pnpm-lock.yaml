@@ -124,8 +124,8 @@ importers:
         specifier: ^8.20.0
         version: 8.20.0
       lucide-static:
-        specifier: 1.89.0
-        version: 1.89.0
+        specifier: 1.91.0
+        version: 1.91.0
       vite-plus:
         specifier: ^1.9.0
         version: 1.9.0(@vitest/coverage-v8@5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.2)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
@@ -2417,8 +2417,8 @@ packages:
   lodash.groupby@4.6.0:
     resolution: {integrity: sha512-5dcWxm23+VAoz+awKmBaiBvzox8+RqMgFhi7UvX9DHZr2HdxHXM/Wrf8cfKpsW37RNrvtPn6hSwNqurSILbmJw==}
 
-  lucide-static@1.89.0:
-    resolution: {integrity: sha512-bYYyGCTr49WMpv920sv8hs1YyQquQBi5gnNMfozJXJaSl4N2K7Qa0VYgOYXgar2rqZuIVy3vwB+JY7hXSOXmqw==}
+  lucide-static@1.91.0:
+    resolution: {integrity: sha512-yAqxh8H5ZiXzJunysLy+DlCrzblmbtZEd/B2dGhgE//LKKpv1DO7FmyOdypiDYoNQjlqao1fY781tFzZsiBIzg==}
 
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
@@ -5124,7 +5124,7 @@ snapshots:
 
   lodash.groupby@4.6.0: {}
 
-  lucide-static@1.89.0: {}
+  lucide-static@1.91.0: {}
 
   lz-string@1.5.0: {}
 

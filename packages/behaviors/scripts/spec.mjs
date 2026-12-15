@@ -17,6 +17,12 @@ export const valuesOf = (opt) =>
 export const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 export const behaviorFiles = () =>
   readdirSync(BEHAVIORS).filter((f) => f.endsWith(".behavior.json"));
+/** Names of every spec in @ghost-ds/specs, sorted. */
+export const specNames = () =>
+  readdirSync(SPECS)
+    .filter((f) => f.endsWith(".spec.json"))
+    .map((f) => f.replace(".spec.json", ""))
+    .sort((a, b) => a.localeCompare(b));
 export const specFor = (component) => readJson(join(SPECS, `${component}.spec.json`));
 
 /** Options with a finite set of values (enum, boolean); text options are left out. */
@@ -47,3 +53,20 @@ export const coverageTargets = (spec) => [
   ...(spec.behavior?.rules ?? []).map((r) => r.id),
   ...(spec.accessibility?.keyboard ?? []).map((k) => `keyboard:${k.key}`),
 ];
+
+/** Names of the spec states a user triggers (hover, focus, pressed). */
+export const interactionStates = (spec) =>
+  // Stryker disable next-line ArrayDeclaration: a placeholder has no trigger, so it is filtered out.
+  (spec.states ?? []).filter((s) => s.trigger === "interaction").map((s) => s.name);
+
+/** What a spec declares that reacts to the user: interaction states, keys, rules, events and focus. */
+export const interactionsOf = (spec) => [
+  ...interactionStates(spec).map((n) => `interaction state "${n}"`),
+  ...(spec.accessibility?.keyboard ?? []).map((k) => `keyboard key "${k.key}"`),
+  ...(spec.behavior?.rules ?? []).map((r) => `behavior rule "${r.id}"`),
+  ...(spec.behavior?.events ?? []).map((e) => `behavior event "${e.name}"`),
+  ...(spec.accessibility?.focus?.focusable === true ? ["focusable component"] : []),
+];
+
+/** A static spec declares no interaction, so it needs no behavior file (BV-11). */
+export const isStatic = (spec) => interactionsOf(spec).length === 0;

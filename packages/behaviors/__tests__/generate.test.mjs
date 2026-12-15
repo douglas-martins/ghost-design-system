@@ -147,3 +147,17 @@ test("removes the earlier build", async () => {
   await runScript(() => import("../scripts/generate.mjs"), { cwd: PACKAGE });
   expect(existsSync(stale)).toBe(false);
 });
+
+test("lists the static specs in docs/static.json", async () => {
+  writeSpec({ name: "plain", states: [{ name: "disabled", trigger: "prop" }] });
+  writeSpec(thingSpec(), "thing");
+  rmSync(BEHAVIORS, { recursive: true, force: true });
+  mkdirSync(BEHAVIORS);
+  await runScript(() => import("../scripts/generate.mjs"), { cwd: PACKAGE });
+  const { static: names } = JSON.parse(read("docs/static.json"));
+  expect(names).toContain("plain");
+  expect(names).not.toContain("thing");
+  expect(names).not.toContain("button");
+  expect(read("docs/static.json")).toMatch(/^\{\n {2}"static": \[/);
+  expect(read("docs/static.json").endsWith("]\n}\n")).toBe(true);
+});

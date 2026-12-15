@@ -80,19 +80,19 @@ Decided: behavior is **neutral data** (`<component>.behavior.json`), like recipe
 
 ## Validator (BV rules)
 
-| Id    | Rule                                                                                                                                         |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| BV-01 | The behavior belongs to an existing spec and is named after it                                                                               |
-| BV-02 | Inputs exist in the vocabulary; payload keys and values are allowed; `part` is in the anatomy                                                |
-| BV-03 | Initial states and targets exist in their region                                                                                             |
-| BV-04 | Conditions use spec options and values and real region states                                                                                |
-| BV-05 | Emitted events and payload keys are spec events (warning when an emitted event has no guard)                                                 |
-| BV-06 | `exposes` lists exactly the spec's interaction states                                                                                        |
-| BV-07 | Every spec behavior rule and keyboard key is covered by an invariant or listed in `notModeled`                                               |
-| BV-08 | Invariants are well formed                                                                                                                   |
-| BV-09 | Warning: a transition after an unconditional one can never run                                                                               |
-| BV-10 | A spec that cites the `keyboard-model` check has a behavior with a `keyboard:*` invariant                                                    |
-| BV-11 | A spec that declares an interaction-triggered state, keyboard key, behavior rule or behavior event has a `<name>.behavior.json` (every tier) |
+| Id    | Rule                                                                                                                                                                                |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BV-01 | The behavior belongs to an existing spec and is named after it                                                                                                                      |
+| BV-02 | Inputs exist in the vocabulary; payload keys and values are allowed; `part` is in the anatomy                                                                                       |
+| BV-03 | Initial states and targets exist in their region                                                                                                                                    |
+| BV-04 | Conditions use spec options and values and real region states                                                                                                                       |
+| BV-05 | Emitted events and payload keys are spec events (warning when an emitted event has no guard)                                                                                        |
+| BV-06 | `exposes` lists exactly the spec's interaction states                                                                                                                               |
+| BV-07 | Every spec behavior rule and keyboard key is covered by an invariant or listed in `notModeled`                                                                                      |
+| BV-08 | Invariants are well formed                                                                                                                                                          |
+| BV-09 | Warning: a transition after an unconditional one can never run                                                                                                                      |
+| BV-10 | A spec that cites the `keyboard-model` check has a behavior with a `keyboard:*` invariant                                                                                           |
+| BV-11 | A spec that declares an interaction-triggered state, keyboard key, behavior rule, behavior event or `accessibility.focus.focusable: true` has a `<name>.behavior.json` (every tier) |
 
 ### Decision: no file for static components
 

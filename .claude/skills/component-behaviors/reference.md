@@ -55,19 +55,19 @@ For every reachable state × option combination × input, an invariant applies w
 
 ## Validator rules
 
-| Id    | Kind            | Rule                                                                                                                     |
-| ----- | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| BV-01 | error           | Existing spec; file named after it                                                                                       |
-| BV-02 | error           | Inputs in the vocabulary; payload keys and values allowed; `part` in the anatomy                                         |
-| BV-03 | error           | Initial states and targets exist in their region                                                                         |
-| BV-04 | error           | Conditions use spec options and values, and real region states                                                           |
-| BV-05 | error / warning | Emitted events and payload keys are spec events; warning if an emitted event has no guard                                |
-| BV-06 | error           | `exposes` equals the spec's interaction states                                                                           |
-| BV-07 | error           | Every spec rule and keyboard key is covered or in `notModeled`; no unknown `covers`                                      |
-| BV-08 | error           | Invariants reference real inputs, events and states                                                                      |
-| BV-09 | warning         | Transition after an unconditional one is unreachable                                                                     |
-| BV-10 | error           | A spec citing the `keyboard-model` check has a behavior with a `keyboard:*` invariant                                    |
-| BV-11 | error           | A spec declaring an interaction state, keyboard key, behavior rule or event has a behavior file (a static spec has none) |
+| Id    | Kind            | Rule                                                                                                                                        |
+| ----- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| BV-01 | error           | Existing spec; file named after it                                                                                                          |
+| BV-02 | error           | Inputs in the vocabulary; payload keys and values allowed; `part` in the anatomy                                                            |
+| BV-03 | error           | Initial states and targets exist in their region                                                                                            |
+| BV-04 | error           | Conditions use spec options and values, and real region states                                                                              |
+| BV-05 | error / warning | Emitted events and payload keys are spec events; warning if an emitted event has no guard                                                   |
+| BV-06 | error           | `exposes` equals the spec's interaction states                                                                                              |
+| BV-07 | error           | Every spec rule and keyboard key is covered or in `notModeled`; no unknown `covers`                                                         |
+| BV-08 | error           | Invariants reference real inputs, events and states                                                                                         |
+| BV-09 | warning         | Transition after an unconditional one is unreachable                                                                                        |
+| BV-10 | error           | A spec citing the `keyboard-model` check has a behavior with a `keyboard:*` invariant                                                       |
+| BV-11 | error           | A spec declaring an interaction state, keyboard key, behavior rule, event or `focusable: true` has a behavior file (a static spec has none) |
 
 ## Tests
 

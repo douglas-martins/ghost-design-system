@@ -13,7 +13,7 @@
     "@ghost-ds/specs": "workspace:*",
     "@ghost-ds/tokens": "workspace:*",
     "@playwright/test": "1.65.2",
-    "vite-plus": "^1.9.0",
+    "vite-plus": "^1.10.0",
     "vitepress": "2.0.0-alpha.21"
   }
 }

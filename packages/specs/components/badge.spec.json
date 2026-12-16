@@ -60,7 +60,7 @@
     "role": "generic",
     "accessibleName": {
       "required": false,
-      "from": ["the label text itself"]
+      "from": ["none: the role generic takes no name, and the label text is its content"]
     },
     "keyboard": [],
     "attributes": [],

@@ -260,3 +260,17 @@ test("creates the output folders from nothing, even without specs", async () => 
   expect(existsSync(join(PACKAGE, "dist/types"))).toBe(true);
   expect(existsSync(join(PACKAGE, "dist/docs"))).toBe(true);
 });
+
+test("a focusable component with no keys is not described as static", async () => {
+  await generateOnly({
+    ...minimal,
+    name: "quiet",
+    displayName: "Quiet",
+    accessibility: { ...minimal.accessibility, focus: { focusable: true } },
+  });
+  const page = docs("quiet");
+  expect(page).toContain("No keys: it is focusable, but no key does anything of its own.");
+  expect(page).not.toContain("never takes focus");
+  expect(page).toContain("reach and use every control");
+  expect(page).not.toContain("| Key | Action |");
+});

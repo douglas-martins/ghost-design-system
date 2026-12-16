@@ -91,8 +91,8 @@
     "color.status.danger.solid-disabled": "Disabled danger fill: used only by disabled controls, and WCAG 1.4.3 and 1.4.11 exempt inactive components.",
     "color.border.default": "Decorative: dividers and outlines that carry no information, so WCAG 1.4.11 does not apply. Kept light on purpose.",
     "color.border.strong": "Decorative outline of the secondary Button, which its label identifies (WCAG 1.4.11 does not require a button boundary). Form controls get their own border token with Text field (#16).",
-    "color.status.success.solid": "No Ghost component uses this fill yet, and color.fg.on-accent on it fails 4.5:1 in nova dark. Deferred to the first component that does (Badge #5, Alert #12).",
-    "color.status.warning.solid": "No Ghost component uses this fill yet, and color.fg.on-accent on it fails 4.5:1 in light. Deferred to the first component that does (Badge #5, Alert #12).",
-    "color.status.info.solid": "No Ghost component uses this fill yet. Its pairs are decided by the first component that does (Badge #5, Alert #12)."
+    "color.status.success.solid": "No Ghost component uses this fill yet, and color.fg.on-accent on it fails 4.5:1 in nova dark. Deferred to the first component that does (Alert #12).",
+    "color.status.warning.solid": "No Ghost component uses this fill yet, and color.fg.on-accent on it fails 4.5:1 in light. Deferred to the first component that does (Alert #12).",
+    "color.status.info.solid": "No Ghost component uses this fill yet. Its pairs are decided by the first component that does (Alert #12)."
   }
 }

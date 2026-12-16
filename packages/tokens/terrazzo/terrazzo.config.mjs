@@ -17,7 +17,7 @@ const brandCss = (brand) =>
       },
       {
         input: { brand, mode: "dark" },
-        include: ["color.**", "button.**"],
+        include: ["color.**", "button.**", "badge.**"],
         prepare: (contents) =>
           `@media (prefers-color-scheme: dark) {\n  :root:not([data-mode="light"]) {\n    color-scheme: dark;\n    ${contents}\n  }\n}\n\n` +
           `[data-mode="dark"] {\n  color-scheme: dark;\n  ${contents}\n}`,

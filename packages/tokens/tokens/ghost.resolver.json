@@ -16,7 +16,10 @@
       "sources": [{ "$ref": "semantic/base.tokens.json" }]
     },
     "component": {
-      "sources": [{ "$ref": "component/button.tokens.json" }]
+      "sources": [
+        { "$ref": "component/button.tokens.json" },
+        { "$ref": "component/badge.tokens.json" }
+      ]
     }
   },
   "modifiers": {

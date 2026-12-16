@@ -1,0 +1,6 @@
+{
+  "$comment": "Optional gallery hints for Badge. Everything else is derived from the spec and recipe.",
+  "element": "span",
+  "slots": { "label": "New" },
+  "matrix": { "rows": "tone" }
+}

@@ -123,12 +123,14 @@ test("lists only behavior files", () => {
 });
 
 test("lists the names of the specs, sorted, and only specs", () => {
-  writeSpec({ name: "zeta" });
-  writeSpec({ name: "alpha" });
+  // The real specs are in the list too, so the made-up names must sort before and after all of them.
+  writeSpec({ name: "zzz-last" });
+  writeSpec({ name: "aaa-first" });
   writeFileSync(join(SPEC_DIR, "notes.json"), "{}");
   const names = specNames();
-  expect(names.slice(0, 2)).toEqual(["alpha", "button"]);
-  expect(names.at(-1)).toBe("zeta");
+  expect(names[0]).toBe("aaa-first");
+  expect(names).toContain("button");
+  expect(names.at(-1)).toBe("zzz-last");
   expect(names).not.toContain("notes");
   expect(names).not.toContain("notes.json");
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));

@@ -57,13 +57,16 @@ function wcagTable(wcag) {
   ];
 }
 
-function manualChecks(wcag, keyboard) {
+// Static: no keys and not focusable, so the keyboard has nothing to do with it.
+const isStatic = (a) => !a.keyboard.length && a.focus?.focusable !== true;
+
+function manualChecks(wcag, a11y) {
   return [
     "## Manual checks",
     "",
     "Automated checks can't cover everything. Do these by hand on every implementation.",
     "",
-    ...[keyboard.length ? KEYBOARD_CHECK : KEYBOARD_CHECK_STATIC, ...MANUAL_CHECKS].map(
+    ...[isStatic(a11y) ? KEYBOARD_CHECK_STATIC : KEYBOARD_CHECK, ...MANUAL_CHECKS].map(
       ([name, step]) => `- **${name}**: ${step}`,
     ),
     ...(wcag
@@ -198,9 +201,14 @@ function docs(spec) {
           ),
           "",
         ]
-      : ["No keys: it is not interactive and never takes focus.", ""]),
+      : [
+          isStatic(a)
+            ? "No keys: it is not interactive and never takes focus."
+            : "No keys: it is focusable, but no key does anything of its own.",
+          "",
+        ]),
     ...(a.wcag?.length ? wcagTable(a.wcag) : []),
-    ...manualChecks(a.wcag, a.keyboard),
+    ...manualChecks(a.wcag, a),
     ...(behaviorLines.length ? ["## Behavior", "", ...behaviorLines, ""] : []),
     "## Guidelines",
     "",

@@ -78,6 +78,20 @@ test("hides conditional parts and uses the fixture's content and element", () =>
   expect(renderComponent(spec, { element: "a" }, {}, [])).toContain('<a class="ghost-thing" role=');
 });
 
+test("writes no role attribute for generic, which a bare element already has", () => {
+  const plain = { ...spec, accessibility: { role: "generic" } };
+  expect(renderComponent(plain, {}, {}, [])).toMatch(/^<div class="ghost-thing" >/);
+  expect(renderComponent(plain, { element: "span" }, {}, [])).toMatch(
+    /^<span class="ghost-thing" ><span/,
+  );
+  expect(renderComponent(plain, {}, {}, [])).not.toContain("role=");
+  const listed = { ...spec, accessibility: { role: [{ role: "generic" }] } };
+  expect(renderComponent(listed, {}, {}, [])).not.toContain("role=");
+  expect(renderComponent({ ...spec, accessibility: { role: "status" } }, {}, {}, [])).toContain(
+    ' role="status" ',
+  );
+});
+
 test("works without options, states, slots or a container", () => {
   const bare = {
     name: "bare",

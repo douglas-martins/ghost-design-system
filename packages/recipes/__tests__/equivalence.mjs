@@ -339,6 +339,14 @@ for (const file of readdirSync("dist/native").filter(
     })),
   );
 
+  // Written apart from the generator: what makes a component react to the user.
+  const interactive =
+    spec.states?.some((s) => s.trigger === "interaction") ||
+    spec.accessibility?.keyboard?.length > 0 ||
+    spec.accessibility?.focus?.focusable === true;
+  const hasDisabled = spec.states?.some((s) => s.name === "disabled");
+  // A static component isn't a control, and a button carries the browser's own border.
+  const tag = interactive ? "button" : "span";
   // `text` fills the text parts; `glyph` the others.
   const element = (c, { empty = false, text = "Save", glyph = "" } = {}) => {
     const content = empty
@@ -355,7 +363,7 @@ for (const file of readdirSync("dist/native").filter(
       )
       .map(([k, v]) => (options[k].type === "boolean" ? attrFor(k) : `${attrFor(k)}="${v}"`))
       .join(" ");
-    return `<button class="ghost-${name}" ${attrs}>${content}</button>`;
+    return `<${tag} class="ghost-${name}" ${attrs}>${content}</${tag}>`;
   };
   const markup = (c, content) => `<div class="cell">${element(c, content)}</div>`;
   const hasTouchTarget = compiled.rules.some((r) => r.parts.container?.minTouchTarget);
@@ -420,6 +428,7 @@ for (const file of readdirSync("dist/native").filter(
                   "outlineStyle",
                   "outlineOffset",
                   "transitionDuration",
+                  "cursor",
                   "flexShrink",
                   "flexDirection",
                   "alignItems",
@@ -582,6 +591,18 @@ for (const file of readdirSync("dist/native").filter(
                 near(ms(got.transitionDuration), ms(v("transitionDuration"))),
                 `transition ${got.transitionDuration}`,
               );
+            // The base rule gives a component only what its recipe and spec use: no border from
+            // the default width, no transition and no pointer cursor for a static one.
+            else check(ms(got.transitionDuration) === 0, `transition ${got.transitionDuration}`);
+            if (!want.borderWidth && !want.borderColor)
+              check(got.borderTopWidth === "0px", `unexpected border ${got.borderTopWidth}`);
+            const disabledNow = hasDisabled && c.opts.isDisabled;
+            check(
+              disabledNow
+                ? got.cursor === "not-allowed"
+                : interactive === (got.cursor === "pointer"),
+              `cursor ${got.cursor}`,
+            );
             if (want.direction)
               check(got.flexDirection === want.direction, `direction ${got.flexDirection}`);
             if (want.width)

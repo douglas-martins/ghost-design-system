@@ -1,0 +1,68 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "component": "badge",
+  "recipeVersion": "0.1",
+  "rules": [
+    {
+      "description": "Layout and shape shared by every badge.",
+      "parts": {
+        "container": {
+          "direction": "row",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "radius": "{badge.radius}",
+          "width": "auto"
+        }
+      }
+    },
+    {
+      "when": { "options": { "size": "sm" } },
+      "parts": {
+        "container": { "minHeight": "{badge.min-height.sm}", "paddingX": "{badge.padding-x.sm}" },
+        "label": { "text": "{badge.text.sm}" }
+      }
+    },
+    {
+      "when": { "options": { "size": "md" } },
+      "parts": {
+        "container": { "minHeight": "{badge.min-height.md}", "paddingX": "{badge.padding-x.md}" },
+        "label": { "text": "{badge.text.md}" }
+      }
+    },
+    {
+      "when": { "options": { "tone": "neutral" } },
+      "parts": {
+        "container": { "background": "{badge.neutral.bg}" },
+        "label": { "foreground": "{badge.neutral.fg}" }
+      }
+    },
+    {
+      "when": { "options": { "tone": "primary" } },
+      "parts": {
+        "container": { "background": "{badge.primary.bg}" },
+        "label": { "foreground": "{badge.primary.fg}" }
+      }
+    },
+    {
+      "when": { "options": { "tone": "danger" } },
+      "parts": {
+        "container": { "background": "{badge.danger.bg}" },
+        "label": { "foreground": "{badge.danger.fg}" }
+      }
+    },
+    {
+      "when": { "options": { "tone": "warning" } },
+      "parts": {
+        "container": { "background": "{badge.warning.bg}" },
+        "label": { "foreground": "{badge.warning.fg}" }
+      }
+    },
+    {
+      "when": { "options": { "tone": "info" } },
+      "parts": {
+        "container": { "background": "{badge.info.bg}" },
+        "label": { "foreground": "{badge.info.fg}" }
+      }
+    }
+  ]
+}

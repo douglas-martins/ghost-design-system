@@ -57,8 +57,11 @@ export function renderComponent(spec, fixture, opts, interaction) {
       ? spec.accessibility.role
       : spec.accessibility.role[0].role;
   const tag = fixture.element ?? (role === "button" ? "button" : "div");
+  // A button carries its role natively, and `generic` is what a bare element already is: authors may not write it.
+  const roleAttr =
+    tag === "button" ? ' type="button"' : role === "generic" ? "" : ` role="${role}"`;
   const roots = spec.anatomy.filter((p) => p.name !== "container" && !children.has(p.name));
   const content =
     (container?.contains ?? []).map((c) => part(parts.get(c))).join("") + roots.map(part).join("");
-  return `<${tag} class="ghost-${spec.name}"${tag === "button" ? ' type="button"' : ` role="${role}"`} ${attrs.join(" ")}>${content}</${tag}>`;
+  return `<${tag} class="ghost-${spec.name}"${roleAttr} ${attrs.join(" ")}>${content}</${tag}>`;
 }

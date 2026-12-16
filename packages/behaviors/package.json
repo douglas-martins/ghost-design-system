@@ -33,6 +33,6 @@
     "@zag-js/vanilla": "^1.49.3",
     "ajv": "^8.20.0",
     "playwright-core": "1.66.0",
-    "vite-plus": "^1.9.0"
+    "vite-plus": "^1.10.0"
   }
 }

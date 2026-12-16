@@ -21,6 +21,7 @@ exports[`reads the resolver, writes to build/ and prepares each permutation 1`] 
             "include": [
               "color.**",
               "button.**",
+              "badge.**",
             ],
             "input": {
               "brand": "ghost",
@@ -48,6 +49,7 @@ exports[`reads the resolver, writes to build/ and prepares each permutation 1`] 
             "include": [
               "color.**",
               "button.**",
+              "badge.**",
             ],
             "input": {
               "brand": "nova",

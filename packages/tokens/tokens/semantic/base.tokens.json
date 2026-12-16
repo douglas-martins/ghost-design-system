@@ -26,6 +26,15 @@
         "lineHeight": "{font.line-height.tight}"
       }
     },
+    "label-sm": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.xs}",
+        "fontWeight": "{font.weight.semibold}",
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": "{font.line-height.tight}"
+      }
+    },
     "heading": {
       "$value": {
         "fontFamily": "{font.family.display}",

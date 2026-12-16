@@ -1,0 +1,46 @@
+{
+  "$description": "Badge: static soft pill, no border. Only references semantic and foundation paths.",
+  "badge": {
+    "radius": { "$type": "dimension", "$value": "{radius.pill}" },
+    "min-height": {
+      "$type": "dimension",
+      "sm": { "$value": "{space.5}" },
+      "md": { "$value": "{space.6}" }
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "sm": { "$value": "{space.2}" },
+      "md": { "$value": "{space.2}" }
+    },
+    "text": {
+      "$type": "typography",
+      "sm": { "$value": "{text.label-sm}" },
+      "md": { "$value": "{text.label}" }
+    },
+    "neutral": {
+      "$type": "color",
+      "bg": { "$value": "{color.bg.subtle}" },
+      "fg": { "$value": "{color.fg.default}" }
+    },
+    "primary": {
+      "$type": "color",
+      "bg": { "$value": "{color.accent.subtle}" },
+      "fg": { "$value": "{color.accent.fg}" }
+    },
+    "danger": {
+      "$type": "color",
+      "bg": { "$value": "{color.status.danger.bg}" },
+      "fg": { "$value": "{color.status.danger.fg}" }
+    },
+    "warning": {
+      "$type": "color",
+      "bg": { "$value": "{color.status.warning.bg}" },
+      "fg": { "$value": "{color.status.warning.fg}" }
+    },
+    "info": {
+      "$type": "color",
+      "bg": { "$value": "{color.status.info.bg}" },
+      "fg": { "$value": "{color.status.info.fg}" }
+    }
+  }
+}

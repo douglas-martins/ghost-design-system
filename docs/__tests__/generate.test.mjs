@@ -156,6 +156,18 @@ test("says there is no behavior for a static spec, and not yet for another witho
   expect(index).toContain("(./live) | full | draft | not yet | yes |");
 });
 
+test("leaves the hover, focus and pressed clause out of the usage of a static spec only", async () => {
+  sources([thingSpec({ name: "quiet" }), thingSpec({ name: "live" })], ["quiet"]);
+  for (const n of ["quiet", "live"]) writeFileSync(join(RECIPE_CSS, `${n}.css`), "");
+  await generate();
+  const clause = "hover, focus and pressed come from the CSS";
+  const sentence = (n) => read(`components/${n}.md`).match(/^Render this markup.*$/m)[0];
+  expect(sentence("quiet")).toBe(
+    "Render this markup with your framework or plain HTML. Options are data attributes. Light and dark follow the OS, or set `data-mode` on an ancestor.",
+  );
+  expect(sentence("live")).toContain(`Options are data attributes; ${clause}. Light and dark`);
+});
+
 test("shows usage with the default brand and without a behavior", async () => {
   sources([thingSpec({ options: undefined })]);
   writeFileSync(join(RECIPE_CSS, "thing.css"), "");

@@ -52,9 +52,10 @@ vp add -D @ghost-ds/skill
 
   A brand's CSS defines its variables on `:root`, so a page uses one brand at a time. The brands of this version are the columns of [`references/token-variables.md`](references/token-variables.md).
 
-- Render the exact markup from the component's page: the root class `ghost-<component>`, one element per anatomy part with class `ghost-<component>__<part>`, and options as data attributes (`variant` → `data-variant="secondary"`, `iconPosition` → `data-icon-position="end"`, a boolean `isDisabled` → the bare attribute `data-disabled`). Use the element and role the page's accessibility section names (a real `<button type="button">` for Button).
+- Render the exact markup from the component's page: the root class `ghost-<component>`, one element per anatomy part with class `ghost-<component>__<part>`, and options as data attributes (`variant` → `data-variant="secondary"`, `iconPosition` → `data-icon-position="end"`, a boolean `isDisabled` → the bare attribute `data-disabled`). Use the element and role the page's accessibility section names (a real `<button type="button">` for Button). The role `generic` (Badge) is never written as an attribute, because `role="generic"` is invalid ARIA: render a plain `span` (or `div`) with the page's markup and no `role`.
 - In a framework, write a thin component that outputs that markup and maps its props to the data attributes. Keep option names and values as the spec defines them.
 - Style Ghost components only through their options. Never add classes, inline styles or CSS rules that target `ghost-*` classes or their parts, and never set colors on them: a brand restyles every component through tokens, and overrides break that.
+- A static component (its page says "Behavior: none", for example Badge) is never focusable, never takes `data-disabled` or `aria-disabled`, has no touch-target area and needs no behavior: its page's markup is all there is. The next rules about disabled, touch and behavior are for interactive components.
 - A disabled component takes `data-disabled` and `aria-disabled="true"`, never the native `disabled` attribute: it stays in the Tab order and shows the focus ring. The browser still fires `click` on it, so don't act on it: let the component's behavior decide, or ignore the click while `aria-disabled="true"` or `aria-busy="true"`. On a `type="submit"` button, call `preventDefault()` on that click in either case: the behavior doesn't stop the form from being sent.
 - On touch screens (`pointer: coarse`) the CSS extends a component's clickable area to at least 44 by 44 pixels with a transparent `::after`. Don't use that pseudo-element or force `position: static` on the component. An ancestor with `overflow: hidden` clips the area, and components placed very close together have overlapping areas.
 - If the app overrides Button color tokens (such as `--button-primary-bg`), it must override the matching `-disabled` ones too (`--button-primary-bg-disabled`, `--button-primary-fg-disabled`). The same applies if it relied on `--button-disabled-opacity`, which no longer has any effect.
@@ -198,7 +199,7 @@ A component that is not in the index does not exist in this version. Don't inven
 
 ## Color
 
-Ghost has no green, teal or cyan anywhere, including status colors: success uses the brand's primary color. Don't add green to Ghost components or recreate a green success palette on top of them; use the primary variant, or the app's own tokens outside Ghost components if the app really needs one.
+Ghost has no green, teal or cyan anywhere, including status colors: success uses the brand's primary color. Don't add green to Ghost components or recreate a green success palette on top of them; use the `primary` value of the component's color option (`variant` on Button, `tone` on Badge; there is no green or success value), or the app's own tokens outside Ghost components if the app really needs one.
 
 ## Entry points
 

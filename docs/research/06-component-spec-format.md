@@ -64,6 +64,15 @@ Tested: both sample specs pass. A broken copy with 9 planted errors (one or more
 
 A full-tier component with no interaction (a badge, a divider) has no `<name>.behavior.json`. Its spec sets `accessibility.keyboard` to `[]`, declares no interaction-triggered state, behavior rule or behavior event, and does not say `focusable: true`. The schema and GS-01 to GS-10 are unchanged: a static spec is an ordinary spec that leaves those parts empty. Rule BV-11 (file 09) fails the behaviors build when a spec declares any of them without a behavior file.
 
+### Badge, the first static component (#5)
+
+[`badge.spec.json`](../../packages/specs/components/badge.spec.json) is the first static full-tier component, with no behavior file.
+
+- **`tone`** is the name of the color-intent option, to be reused by Tag, Avatar and Alert. Values: `neutral` (default), `primary`, `danger`, `warning`, `info`. `primary` doubles as success; there is no `success` tone (color policy: no green). Sizes are `sm` and `md`.
+- **Role** is `generic`, with the accessible name from its visible text. It is never focusable and has no live region: the app puts the meaning in nearby text or in the host's accessible name (file 13). Count overflow ("99+") belongs to the app.
+- **Look** is soft only: tinted background, strong text, no border. A strong or solid emphasis can be added later as a new option value without breaking anything.
+- **Open points.** In `ghost`, `accent` and `status.info` are nearly the same blue, so the tones `primary` and `info` look alike (GitHub issue #79). The specs package's generated docs print empty `States` and `Behavior` headings and an empty keyboard table for a static component (not yet filed).
+
 ## Samples
 
 - [`button.spec.json`](../../packages/specs/components/button.spec.json): tier `full`. Options variant (primary, secondary, danger, the same names as the Button tokens), size, iconPosition, isDisabled, isPending, isFullWidth. Five parts, five states, rules BTN-01 to 03.

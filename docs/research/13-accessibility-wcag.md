@@ -137,6 +137,10 @@ Disabled buttons stay focusable (`aria-disabled`, not the native `disabled` attr
 
 The gap in "Target size" above is closed in the data (decision 2): the recipe sets `minTouchTarget`, React Native styles return `hitSlop`, and web CSS extends the clickable area on coarse pointers. Nothing more needs adding for `hitSlop`: the app passes it to its pressable. It can't reach past the parent view.
 
+### Static components (Badge, #5)
+
+A spec role `generic` is never written as a `role` attribute: a bare element already has it, and axe's `aria-roles` rejects it. The gallery and docs renderer follow that. For assistive technology, a badge with a bare count needs context in nearby text or in the host's accessible name, and the exact number belongs in that name even when the display is capped ("99+").
+
 ## Manual check record
 
 **Status: complete.** Every row passed on 2026-12-13. The conformance claim in the accessibility statement depends on these checks, so run them again when a change could affect them.

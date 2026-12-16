@@ -23,28 +23,22 @@ Nothing optional.
 |---|---|---|
 | \`container\` | optional | Surface. |
 
-## States
-
-
 ## Accessibility
 
 - Role: \`none\`
 - Accessible name: optional, from x
 
-| Key | Action |
-|---|---|
+
+No keys: it is not interactive and never takes focus.
 
 ## Manual checks
 
 Automated checks can't cover everything. Do these by hand on every implementation.
 
-- **Keyboard**: Without a mouse, reach and use every control. The focused one must always be visible, and you must always be able to move on or close what you opened.
+- **Keyboard**: Press Tab through the page. The component must never take focus, and it must not stop the focus from reaching what comes before or after it.
 - **200% zoom**: On web, zoom the browser to 200%. All text and controls must stay visible and usable, with nothing cut off or overlapping.
 - **Forced colors**: On web, turn on a Windows contrast theme, or emulate forced colors in the browser's developer tools. Text, icons, control boundaries and the focus indicator must stay visible.
 - **Screen reader**: On web (NVDA or VoiceOver) and on mobile (VoiceOver and TalkBack), move through the component. Each part must be announced with its name, role and state.
-
-## Behavior
-
 
 ## Guidelines
 
@@ -107,6 +101,7 @@ Every section.
 - \`aria-busy="true"\` when pending
 - \`aria-live="polite"\`
 - Focus is trapped inside. Initial focus: The first field. On close: The trigger.
+
 
 | Key | Action |
 |---|---|

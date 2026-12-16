@@ -21,11 +21,16 @@ const oneLine = (s) => String(s ?? "").replace(/\r\n?|\n/g, " ");
 const cell = (s) => oneLine(s).replace(/\|/g, "\\|");
 
 // What no automated check covers, the same for every component.
+const KEYBOARD_CHECK = [
+  "Keyboard",
+  "Without a mouse, reach and use every control. The focused one must always be visible, and you must always be able to move on or close what you opened.",
+];
+// A component with no keys is not interactive: the check is that the keyboard skips it.
+const KEYBOARD_CHECK_STATIC = [
+  "Keyboard",
+  "Press Tab through the page. The component must never take focus, and it must not stop the focus from reaching what comes before or after it.",
+];
 const MANUAL_CHECKS = [
-  [
-    "Keyboard",
-    "Without a mouse, reach and use every control. The focused one must always be visible, and you must always be able to move on or close what you opened.",
-  ],
   [
     "200% zoom",
     "On web, zoom the browser to 200%. All text and controls must stay visible and usable, with nothing cut off or overlapping.",
@@ -52,13 +57,15 @@ function wcagTable(wcag) {
   ];
 }
 
-function manualChecks(wcag) {
+function manualChecks(wcag, keyboard) {
   return [
     "## Manual checks",
     "",
     "Automated checks can't cover everything. Do these by hand on every implementation.",
     "",
-    ...MANUAL_CHECKS.map(([name, step]) => `- **${name}**: ${step}`),
+    ...[keyboard.length ? KEYBOARD_CHECK : KEYBOARD_CHECK_STATIC, ...MANUAL_CHECKS].map(
+      ([name, step]) => `- **${name}**: ${step}`,
+    ),
     ...(wcag
       ?.filter((w) => w.manual)
       .map((w) => `- **${w.criterion} ${w.title}**: ${oneLine(w.manual)}`) ?? []),
@@ -114,6 +121,10 @@ function docs(spec) {
   const roles = Array.isArray(a.role)
     ? a.role.map((r) => `\`${r.role}\`${r.when ? ` when ${cond(r.when)}` : ""}`).join(", ")
     : `\`${a.role}\``;
+  const behaviorLines = [
+    ...(spec.behavior?.events ?? []).map((e) => `- Event \`${e.name}\`: ${e.description}`),
+    ...(spec.behavior?.rules ?? []).map((r) => `- **${r.id}** ${r.text}`),
+  ];
   const md = [
     `# ${spec.displayName}`,
     "",
@@ -153,13 +164,17 @@ function docs(spec) {
         `| \`${p.name}\` | ${p.required ? "always" : p.presentWhen ? `when ${cond(p.presentWhen)}` : "optional"} | ${cell(p.description)} |`,
     ),
     "",
-    "## States",
-    "",
-    ...(spec.states ?? []).map(
-      (s) =>
-        `- \`${s.name}\`: ${s.trigger === "prop" ? "set by an option" : `user interaction, precedence ${s.precedence}`}${s.description ? `. ${s.description}` : ""}`,
-    ),
-    "",
+    ...(spec.states?.length
+      ? [
+          "## States",
+          "",
+          ...spec.states.map(
+            (s) =>
+              `- \`${s.name}\`: ${s.trigger === "prop" ? "set by an option" : `user interaction, precedence ${s.precedence}`}${s.description ? `. ${s.description}` : ""}`,
+          ),
+          "",
+        ]
+      : []),
     "## Accessibility",
     "",
     `- Role: ${roles}`,
@@ -173,19 +188,20 @@ function docs(spec) {
         ]
       : []),
     "",
-    "| Key | Action |",
-    "|---|---|",
-    ...a.keyboard.map(
-      (k) => `| ${k.key} | ${cell(k.action)}${k.when ? ` Only when ${cond(k.when)}.` : ""} |`,
-    ),
     "",
+    ...(a.keyboard.length
+      ? [
+          "| Key | Action |",
+          "|---|---|",
+          ...a.keyboard.map(
+            (k) => `| ${k.key} | ${cell(k.action)}${k.when ? ` Only when ${cond(k.when)}.` : ""} |`,
+          ),
+          "",
+        ]
+      : ["No keys: it is not interactive and never takes focus.", ""]),
     ...(a.wcag?.length ? wcagTable(a.wcag) : []),
-    ...manualChecks(a.wcag),
-    "## Behavior",
-    "",
-    ...(spec.behavior?.events ?? []).map((e) => `- Event \`${e.name}\`: ${e.description}`),
-    ...(spec.behavior?.rules ?? []).map((r) => `- **${r.id}** ${r.text}`),
-    "",
+    ...manualChecks(a.wcag, a.keyboard),
+    ...(behaviorLines.length ? ["## Behavior", "", ...behaviorLines, ""] : []),
     "## Guidelines",
     "",
     ...(spec.guidelines ?? []).map((g) => {

@@ -39,6 +39,10 @@ test("handles a spec with every optional section left out", async () => {
   expect(docs("bare")).toContain("| `container` | optional |");
   expect(docs("bare")).not.toContain("WCAG");
   expect(docs("bare")).toContain("## Manual checks");
+  for (const heading of ["## States", "## Behavior", "| Key | Action |"]) {
+    expect(docs("bare")).not.toContain(heading);
+  }
+  expect(docs("bare")).toContain("No keys: it is not interactive and never takes focus.");
   expect(docs("bare")).not.toContain("## Platform notes");
 });
 
@@ -205,14 +209,19 @@ const minimal = {
 test("every page has the same manual checks, followed by the spec's own", async () => {
   await generateOnly(everything, minimal);
   const section = (name) => docs(name).split("## Manual checks\n")[1].split("\n## ")[0].trim();
-  const fixed = section("bare");
+  const lines = (name) =>
+    section(name)
+      .split("\n")
+      .filter((l) => l.startsWith("- "));
+  const fixed = lines("bare").slice(1).join("\n");
+  expect(lines("bare")[0]).toContain("must never take focus");
+  expect(lines("date-field")[0]).toContain("reach and use every control");
   expect(fixed.match(/^- \*\*[^*]+\*\*/gm)).toEqual([
-    "- **Keyboard**",
     "- **200% zoom**",
     "- **Forced colors**",
     "- **Screen reader**",
   ]);
-  expect(section("date-field")).toBe(
+  expect(lines("date-field").slice(1).join("\n")).toBe(
     `${fixed}\n- **2.4.3 Focus | Order**: Tab | through.\n- **4.1.2 Name, Role, Value**: Listen.`,
   );
 });

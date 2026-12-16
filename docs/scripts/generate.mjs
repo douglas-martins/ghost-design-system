@@ -149,7 +149,7 @@ function usage(spec) {
     "",
   ];
   lines.push(
-    "Render this markup with your framework or plain HTML. Options are data attributes; hover, focus and pressed come from the CSS. Light and dark follow the OS, or set `data-mode` on an ancestor.",
+    `Render this markup with your framework or plain HTML. Options are data attributes${staticSpecs.has(n) ? "." : "; hover, focus and pressed come from the CSS."} Light and dark follow the OS, or set \`data-mode\` on an ancestor.`,
     "",
     "```html",
     markup(spec),

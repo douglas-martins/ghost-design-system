@@ -1,0 +1,107 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "badge",
+  "displayName": "Badge",
+  "description": "A small, non-interactive label that shows a status or a count next to another element, such as \"New\" or \"3\".",
+  "category": "status",
+  "tier": "full",
+  "specVersion": "0.2",
+  "status": "draft",
+  "options": {
+    "tone": {
+      "type": "enum",
+      "values": [
+        { "value": "neutral", "description": "No particular meaning. The default." },
+        {
+          "value": "primary",
+          "description": "The brand's main color. Also used for success: there is no green or success tone."
+        },
+        { "value": "danger", "description": "Errors, failures and destructive states." },
+        {
+          "value": "warning",
+          "description": "Something that needs attention but is not yet an error."
+        },
+        { "value": "info", "description": "Neutral information, such as a note or a new feature." }
+      ],
+      "default": "neutral",
+      "description": "Meaning of the status the badge shows."
+    },
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md"],
+      "default": "md",
+      "description": "Height, padding and text size."
+    }
+  },
+  "slots": [
+    {
+      "name": "label",
+      "accepts": "text",
+      "required": true,
+      "description": "Short text or a number, such as \"New\" or \"3\"."
+    }
+  ],
+  "anatomy": [
+    {
+      "name": "container",
+      "required": true,
+      "description": "The tinted surface that holds the label.",
+      "contains": ["label"]
+    },
+    {
+      "name": "label",
+      "slot": "label",
+      "required": true,
+      "description": "The status text or count."
+    }
+  ],
+  "states": [],
+  "accessibility": {
+    "role": "generic",
+    "accessibleName": {
+      "required": false,
+      "from": ["the label text itself"]
+    },
+    "keyboard": [],
+    "attributes": [],
+    "focus": { "focusable": false },
+    "wcag": [
+      {
+        "criterion": "1.4.3",
+        "level": "AA",
+        "title": "Contrast (Minimum)",
+        "checks": ["contrast"]
+      },
+      {
+        "criterion": "1.4.1",
+        "level": "A",
+        "title": "Use of Color",
+        "manual": "The text of the label carries the meaning, not only the tone."
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value",
+        "checks": ["axe"]
+      }
+    ]
+  },
+  "guidelines": [
+    { "kind": "do", "text": "Keep the label to a word or a short number." },
+    {
+      "kind": "do",
+      "text": "Say what the badge counts in nearby text or in the accessible name of the thing it decorates, for example \"Inbox, 3 unread\"."
+    },
+    { "kind": "do", "text": "Use the primary tone for success." },
+    {
+      "kind": "dont",
+      "text": "Do not rely on tone as the only way to tell statuses apart; the text must say it."
+    },
+    { "kind": "dont", "text": "Do not use a badge as a button." }
+  ],
+  "platformNotes": {
+    "web": "Render a non-interactive inline element, such as a span.",
+    "native": "Render a view that holds a text. Do not make it pressable and give it no hit slop. Count overflow, such as \"99+\", is up to the app: the spec and the recipe do not shorten the label."
+  },
+  "lifecycle": { "introduced": "0.1" }
+}

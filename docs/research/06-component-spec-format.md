@@ -69,7 +69,7 @@ A full-tier component with no interaction (a badge, a divider) has no `<name>.be
 [`badge.spec.json`](../../packages/specs/components/badge.spec.json) is the first static full-tier component, with no behavior file.
 
 - **`tone`** is the name of the color-intent option, to be reused by Tag, Avatar and Alert. Values: `neutral` (default), `primary`, `danger`, `warning`, `info`. `primary` doubles as success; there is no `success` tone (color policy: no green). Sizes are `sm` and `md`.
-- **Role** is `generic`, with the accessible name from its visible text. It is never focusable and has no live region: the app puts the meaning in nearby text or in the host's accessible name (file 13). Count overflow ("99+") belongs to the app.
+- **Role** is `generic`. That role takes no accessible name: the label text is the element's content, read as text, and the spec says so. It is never focusable and has no live region: the app puts the meaning in nearby text or in the host's accessible name (file 13). Count overflow ("99+") belongs to the app.
 - **Look** is soft only: tinted background, strong text, no border. A strong or solid emphasis can be added later as a new option value without breaking anything.
 - **Open points.** In `ghost`, `accent` and `status.info` are nearly the same blue, so the tones `primary` and `info` look alike (GitHub issue #79). The specs package's generated docs print empty `States` and `Behavior` headings and an empty keyboard table for a static component (not yet filed).
 

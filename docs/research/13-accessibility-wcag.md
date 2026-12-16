@@ -143,19 +143,23 @@ A spec role `generic` is never written as a `role` attribute: a bare element alr
 
 ## Manual check record
 
-**Status: complete.** Every row passed on 2026-12-13. The conformance claim in the accessibility statement depends on these checks, so run them again when a change could affect them.
+**Status: complete for Button, pending for Badge.** Every row below passed on 2026-12-13, on Button. The conformance claim in the accessibility statement depends on these checks, so run them again when a change could affect them.
 
 The Button spec's screen reader step expects "busy" to be announced for `aria-busy`. NVDA, VoiceOver and TalkBack all passed it.
 
-| Check                                     | Date       | Browser / device   | Screen reader | Result |
-| ----------------------------------------- | ---------- | ------------------ | ------------- | ------ |
-| Keyboard                                  | 2026-12-13 | Chrome, Windows 11 | —             | Pass   |
-| 200% zoom (web)                           | 2026-12-13 | Chrome, Windows 11 | —             | Pass   |
-| Forced colors (web)                       | 2026-12-13 | Chrome, Windows 11 | —             | Pass   |
-| Screen reader, web (NVDA or VoiceOver)    | 2026-12-13 | Chrome, Windows 11 | NVDA          | Pass   |
-| Screen reader, iOS (VoiceOver)            | 2026-12-13 | iPhone 15, Comet   | VoiceOver     | Pass   |
-| Screen reader, Android (TalkBack)         | 2026-12-13 | Galaxy S26 Ultra   | TalkBack      | Pass   |
-| Button, 4.1.2: name, role, disabled, busy | 2026-12-13 | Chrome, Windows 11 | NVDA          | Pass   |
+| Check                                     | Date       | Browser / device   | Screen reader             | Result  |
+| ----------------------------------------- | ---------- | ------------------ | ------------------------- | ------- |
+| Keyboard                                  | 2026-12-13 | Chrome, Windows 11 | —                         | Pass    |
+| 200% zoom (web)                           | 2026-12-13 | Chrome, Windows 11 | —                         | Pass    |
+| Forced colors (web)                       | 2026-12-13 | Chrome, Windows 11 | —                         | Pass    |
+| Screen reader, web (NVDA or VoiceOver)    | 2026-12-13 | Chrome, Windows 11 | NVDA                      | Pass    |
+| Screen reader, iOS (VoiceOver)            | 2026-12-13 | iPhone 15, Comet   | VoiceOver                 | Pass    |
+| Screen reader, Android (TalkBack)         | 2026-12-13 | Galaxy S26 Ultra   | TalkBack                  | Pass    |
+| Button, 4.1.2: name, role, disabled, busy | 2026-12-13 | Chrome, Windows 11 | NVDA                      | Pass    |
+| Badge, keyboard (Tab skips it)            | —          | —                  | —                         | Pending |
+| Badge, 200% zoom (web)                    | —          | —                  | —                         | Pending |
+| Badge, forced colors (web)                | —          | —                  | —                         | Pending |
+| Badge, screen reader (web, iOS, Android)  | —          | —                  | NVDA, VoiceOver, TalkBack | Pending |
 
 ## Not checked
 

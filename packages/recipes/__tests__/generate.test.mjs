@@ -277,3 +277,120 @@ test.each([
   expect(css).toContain(".ghost-thing__label {\n  flex-shrink: 0;\n}");
   expect(read("native/thing.ts")).not.toContain("letShrink");
 });
+
+// The base rule only has what the recipe uses.
+const staticSpec = (changes) =>
+  thingSpec({
+    states: [{ name: "disabled", trigger: "prop" }],
+    accessibility: { role: "status" },
+    behavior: undefined,
+    ...changes,
+  });
+const baseRule = () => /^\.ghost-thing \{\n[^}]*/m.exec(read("css/thing.css"))[0].trimEnd();
+// A first rule without the style, so one rule is enough to turn it on.
+const inContainer = (style) => [
+  { parts: { container: { gap: "{thing.gap}" } } },
+  {
+    when: { options: { variant: "loud" } },
+    parts: { container: { gap: "{thing.gap}", ...style } },
+  },
+];
+
+test("a static component with no border, no transition and nothing to click has a bare base rule", async () => {
+  await generate(inContainer({}), staticSpec());
+  expect(baseRule()).toBe(
+    ".ghost-thing {\n  box-sizing: border-box;\n  margin: 0;\n  outline: none;\n  appearance: none;",
+  );
+  expect(baseRule()).not.toMatch(/border-style|cursor|transition/);
+});
+
+test.each([
+  [
+    "an interaction state next to a prop state",
+    {
+      states: [
+        { name: "disabled", trigger: "prop" },
+        { name: "hover", trigger: "interaction", precedence: 50 },
+      ],
+    },
+  ],
+  [
+    "a keyboard key",
+    { accessibility: { role: "button", keyboard: [{ key: "Enter", action: "Go." }] } },
+  ],
+  ["a focusable component", { accessibility: { role: "button", focus: { focusable: true } } }],
+])("%s makes the pointer a hand", async (_, changes) => {
+  await generate(inContainer({}), staticSpec(changes));
+  expect(baseRule()).toContain("\n  cursor: pointer;");
+});
+
+test.each([
+  ["no keys", { accessibility: { role: "status", keyboard: [] } }],
+  [
+    "focus that isn't focusable",
+    { accessibility: { role: "status", focus: { focusable: false } } },
+  ],
+  ["only prop states", { states: [{ name: "disabled", trigger: "prop" }] }],
+])("with %s the pointer stays an arrow", async (_, changes) => {
+  await generate(inContainer({}), staticSpec(changes));
+  expect(baseRule()).not.toContain("cursor");
+});
+
+test.each(["borderWidth", "borderColor"])(
+  "a container %s turns the border style on",
+  async (prop) => {
+    await generate(inContainer({ [prop]: "{thing.border}" }), staticSpec());
+    expect(baseRule()).toContain("\n  border-style: solid;");
+  },
+);
+
+test("a container border set only in a state rule still turns the border style on", async () => {
+  await generate(
+    [
+      { parts: { container: { gap: "{thing.gap}" } } },
+      { when: { states: ["disabled"] }, parts: { container: { borderColor: "{thing.border}" } } },
+    ],
+    staticSpec(),
+  );
+  expect(baseRule()).toContain("\n  border-style: solid;");
+});
+
+test("a behavior rule and an event without an interaction state, key or focus leave the pointer an arrow (unlike interactionsOf)", async () => {
+  await generate(
+    inContainer({}),
+    staticSpec({
+      behavior: {
+        events: [{ name: "change", payload: { isOn: "boolean" } }],
+        rules: [{ id: "THG-01", text: "A rule." }],
+      },
+    }),
+  );
+  expect(baseRule()).not.toContain("cursor");
+});
+
+test("a border set on a part, not the container, leaves the container without a border style", async () => {
+  await generate(
+    [{ parts: { container: { gap: "{thing.gap}" }, label: { borderWidth: "{thing.border}" } } }],
+    staticSpec(),
+  );
+  expect(baseRule()).not.toContain("border-style");
+});
+
+test("a container transition turns the transition property on", async () => {
+  await generate(inContainer({ transitionDuration: "{thing.motion}" }), staticSpec());
+  expect(baseRule()).toContain(
+    "\n  transition-property: background-color, border-color, color, outline-color, opacity;",
+  );
+  await generate(
+    [
+      {
+        parts: {
+          container: { gap: "{thing.gap}" },
+          label: { transitionDuration: "{thing.motion}" },
+        },
+      },
+    ],
+    staticSpec(),
+  );
+  expect(baseRule()).not.toContain("transition");
+});

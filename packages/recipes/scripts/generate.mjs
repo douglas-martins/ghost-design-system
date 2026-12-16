@@ -119,12 +119,34 @@ for (const file of readdirSync("recipes").filter((f) => f.endsWith(".recipe.json
       ]
     : [];
 
+  // The base rule gives only what the recipe uses: a border style would draw a default 3px border
+  // on a container with no border width, and a static component has no pointer or transition to hint.
+  const containerSets = (...props) =>
+    sorted.some((r) => props.some((p) => r.parts.container && p in r.parts.container));
+  // Mirrors `interactionsOf` in behaviors/scripts/spec.mjs without its behavior rules and events (recipes can't import behaviors).
+  const interactive =
+    states.values().some((s) => s.trigger === "interaction") ||
+    spec.accessibility.keyboard?.length > 0 ||
+    spec.accessibility.focus?.focusable === true;
+  const baseDecls = [
+    "box-sizing: border-box;",
+    "margin: 0;",
+    ...(textParts.length ? ["max-width: 100%;"] : []),
+    ...(containerSets("borderWidth", "borderColor") ? ["border-style: solid;"] : []),
+    "outline: none;",
+    "appearance: none;",
+    ...(interactive ? ["cursor: pointer;"] : []),
+    ...(containerSets("transitionDuration")
+      ? ["transition-property: background-color, border-color, color, outline-color, opacity;"]
+      : []),
+  ];
+
   const buildCss = (preview) =>
     [
       `/* Generated from ${file} and ${recipe.component}.spec.json. Do not edit.${preview ? " Preview build: also matches data-preview states. Not for apps." : ""} */`,
       `/* Options are data attributes on .${cls}: ${Object.keys(options).map(attrFor).join(", ")}. */`,
       "",
-      `.${cls} {\n  box-sizing: border-box;\n  margin: 0;\n${textParts.length ? "  max-width: 100%;\n" : ""}  border-style: solid;\n  outline: none;\n  appearance: none;\n  cursor: pointer;\n  transition-property: background-color, border-color, color, outline-color, opacity;\n}`,
+      `.${cls} {\n${baseDecls.map((d) => `  ${d}\n`).join("")}}`,
       ...(hasDisabled ? [`.${cls}:where([data-disabled]) {\n  cursor: not-allowed;\n}`] : []),
       ...ownParts.map((p) =>
         textParts.includes(p.name)

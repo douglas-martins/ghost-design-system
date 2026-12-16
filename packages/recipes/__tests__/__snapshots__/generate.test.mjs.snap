@@ -16,11 +16,9 @@ exports[`generates app CSS, preview CSS and the React Native sources > css 1`] =
 .ghost-thing {
   box-sizing: border-box;
   margin: 0;
-  border-style: solid;
   outline: none;
   appearance: none;
   cursor: pointer;
-  transition-property: background-color, border-color, color, outline-color, opacity;
 }
 .ghost-thing:where([data-disabled]) {
   cursor: not-allowed;
@@ -308,11 +306,9 @@ exports[`generates app CSS, preview CSS and the React Native sources > preview c
 .ghost-thing {
   box-sizing: border-box;
   margin: 0;
-  border-style: solid;
   outline: none;
   appearance: none;
   cursor: pointer;
-  transition-property: background-color, border-color, color, outline-color, opacity;
 }
 .ghost-thing:where([data-disabled]) {
   cursor: not-allowed;
@@ -365,11 +361,9 @@ exports[`handles a spec without options or states > css 1`] = `
 .ghost-thing {
   box-sizing: border-box;
   margin: 0;
-  border-style: solid;
   outline: none;
   appearance: none;
   cursor: pointer;
-  transition-property: background-color, border-color, color, outline-color, opacity;
 }
 .ghost-thing__label {
   flex-shrink: 0;

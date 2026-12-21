@@ -30,7 +30,7 @@
     "@ghost-ds/tokens": "workspace:*",
     "ajv": "^8.20.0",
     "playwright-core": "^1.66.0",
-    "vite-plus": "^1.10.0"
+    "vite-plus": "^1.11.1"
   },
   "peerDependencies": {
     "@ghost-ds/tokens": "workspace:^"

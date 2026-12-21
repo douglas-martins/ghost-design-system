@@ -8,6 +8,8 @@ updates:
       prefix: chore
       include: scope
     groups:
+      # Dependabot can't move the `vite` alias and the `vite@*` override with vite-plus,
+      # so redo these pull requests by hand ("Updating Vite+" in AGENTS.md).
       vite-plus:
         patterns: ["vite-plus", "vitepress", "vite", "@vitest/coverage-v8"]
       # Every package must run the same Playwright, so they bump in one pull request.

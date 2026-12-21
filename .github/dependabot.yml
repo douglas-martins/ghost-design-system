@@ -10,6 +10,9 @@ updates:
     groups:
       vite-plus:
         patterns: ["vite-plus", "vitepress", "vite", "@vitest/coverage-v8"]
+      # Every package must run the same Playwright, so they bump in one pull request.
+      playwright:
+        patterns: ["playwright-core", "@playwright/test"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

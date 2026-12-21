@@ -14,7 +14,7 @@
     "@ghost-ds/specs": "workspace:*",
     "@ghost-ds/tokens": "workspace:*",
     "pixelmatch": "^8.0.0",
-    "playwright-core": "^1.66.0",
+    "playwright-core": "^1.66.1",
     "pngjs": "^7.0.0",
     "vite-plus": "^1.11.1"
   }

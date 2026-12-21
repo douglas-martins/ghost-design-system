@@ -77,9 +77,32 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       # Last, because it takes minutes: every mutant of the hand-written code must be caught.
+      #
+      # Incremental mode reuses the result of every mutant that neither its source nor its tests
+      # changed (https://stryker-mutator.io/docs/stryker-js/incremental/). It does not see what it
+      # doesn't track: the data the tests read, snapshots, the test configuration and the
+      # dependencies. So the cache key holds a hash of all of them, with no fallback to an older
+      # key: a change to any of them starts from a full run.
+      - name: Restore the mutation results
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: reports/stryker-incremental.json
+          key: stryker-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'stryker.config.json', 'vite.config.ts', 'package-graph.json', 'packages/*/vite.config.ts', 'packages/specs/components/*.json', 'packages/recipes/recipes/*.json', 'packages/behaviors/behaviors/*.json', 'packages/tokens/tokens/**/*.json', 'tools/gallery/fixtures/*.json', '**/__tests__/__snapshots__/**') }}-${{ github.sha }}
+          restore-keys: |
+            stryker-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'stryker.config.json', 'vite.config.ts', 'package-graph.json', 'packages/*/vite.config.ts', 'packages/specs/components/*.json', 'packages/recipes/recipes/*.json', 'packages/behaviors/behaviors/*.json', 'packages/tokens/tokens/**/*.json', 'tools/gallery/fixtures/*.json', '**/__tests__/__snapshots__/**') }}-
+
       - name: Mutation tests
         id: mutation
-        run: vp run test:mutations
+        run: |
+          start=$(date +%s)
+          vp run test:mutations --incremental 2>&1 | tee "$RUNNER_TEMP/mutation.log"
+          status=${PIPESTATUS[0]}
+          {
+            echo "### Mutation tests"
+            echo "- wall time: $(( $(date +%s) - start )) s"
+            echo "- $(grep -aE 'mutant result\(s\) are reused' "$RUNNER_TEMP/mutation.log" | sed 's/^[[:space:]]*Result:[[:space:]]*//' || true)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
       - name: Upload mutation report
         if: ${{ failure() && steps.mutation.outcome == 'failure' }}

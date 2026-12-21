@@ -100,8 +100,8 @@ importers:
         specifier: ^1.49.0
         version: 1.49.0
       '@zag-js/toggle':
-        specifier: ^1.49.0
-        version: 1.49.0
+        specifier: ^1.49.4
+        version: 1.49.4
       '@zag-js/vanilla':
         specifier: ^1.49.4
         version: 1.49.4
@@ -1707,8 +1707,8 @@ packages:
   '@zag-js/store@1.49.4':
     resolution: {integrity: sha512-aghMPru3Ps6DeKgFb5RSdD3ecT2XNcvoUmu3AUbZeNhN4teCl58svb4jGRU9y0BymSCMBdIjf3TZFEYzyvb9MA==}
 
-  '@zag-js/toggle@1.49.0':
-    resolution: {integrity: sha512-NCNWK8YbbXfdbYMjXx2Uk/Vbh/8vf9X7FVmC1CxdUCbXqLSSGDgWFuYbUyAzApEJf0MB6qjdbeyhOYh9MJeF4A==}
+  '@zag-js/toggle@1.49.4':
+    resolution: {integrity: sha512-4jql43h8LnLBchcCEbC8yo5+M9M14t9P07kQfiVWMp80djqNONzF17bJhkt1USDq+3iRLzPFZX7XC090FtgFMw==}
 
   '@zag-js/types@1.49.0':
     resolution: {integrity: sha512-u8L8Y71dUbOpWiFJj2nIpt5AQqHERioOSK574nOX35YaLSVMwg77za2DmdNso0CHIAcCq91+4gGLlQRzz9TeLg==}
@@ -4512,13 +4512,13 @@ snapshots:
     dependencies:
       proxy-compare: 3.0.1
 
-  '@zag-js/toggle@1.49.0':
+  '@zag-js/toggle@1.49.4':
     dependencies:
-      '@zag-js/anatomy': 1.49.0
-      '@zag-js/core': 1.49.0
-      '@zag-js/dom-query': 1.49.0
-      '@zag-js/types': 1.49.0
-      '@zag-js/utils': 1.49.0
+      '@zag-js/anatomy': 1.49.4
+      '@zag-js/core': 1.49.4
+      '@zag-js/dom-query': 1.49.4
+      '@zag-js/types': 1.49.4
+      '@zag-js/utils': 1.49.4
 
   '@zag-js/types@1.49.0':
     dependencies:

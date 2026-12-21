@@ -29,7 +29,7 @@
     "@zag-js/checkbox": "^1.49.4",
     "@zag-js/core": "^1.49.0",
     "@zag-js/dialog": "^1.49.0",
-    "@zag-js/toggle": "^1.49.0",
+    "@zag-js/toggle": "^1.49.4",
     "@zag-js/vanilla": "^1.49.4",
     "ajv": "^8.20.0",
     "playwright-core": "1.66.0",

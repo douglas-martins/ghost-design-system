@@ -50,6 +50,18 @@ Each package writes generated sources to `build/`, then `vp pack` compiles TypeS
 
 Setup on a new machine: install Vite+ (`curl -fsSL https://vite.plus | bash`), then `vp install`. Or open the repo in its devcontainer.
 
+### Updating Vite+
+
+A `vite-plus` bump touches more than its version, and Dependabot only changes the version and re-resolves the lockfile. Its pull request then has two `@voidzero-dev/vite-plus-core` versions and two `vitest` instances, and the Stryker dry run can fail in CI with "The snapshot state ... is not found". Do the bump by hand on `main`'s lockfile:
+
+1. Find the `@voidzero-dev/vite-plus-core` version the new `vite-plus` depends on, and the Vitest it bundles.
+2. Move together: `vite-plus` in every `package.json`, the root `vite` alias, the `vite@*` override in `pnpm-workspace.yaml` (and `vitest@*` and the root `@vitest/coverage-v8` if the Vitest version changed).
+3. Run `vp install --lockfile-only`, then check that `grep -cE "^  '?vitest@5\.1\.2\(" pnpm-lock.yaml` prints 1 (use the pinned Vitest version) and that `grep -oE "vite-plus-core@[0-9.]+" pnpm-lock.yaml | sort -u` prints one version.
+4. Run `vp install --frozen-lockfile`, then the checks in the `verify` skill, with `full` for the mutation tests.
+5. Close Dependabot's own pull request as superseded.
+
+`dependency-updater` follows the same steps.
+
 ## Commands
 
 From the root:

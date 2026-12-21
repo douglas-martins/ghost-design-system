@@ -17,8 +17,8 @@
     "dependency-cruiser": "^18.9.0",
     "playwright-core": "^1.66.0",
     "typescript": "^6.0.3",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
-    "vite-plus": "^1.10.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vite-plus": "^1.11.1"
   },
   "release": {
     "branches": [

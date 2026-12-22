@@ -4,6 +4,9 @@ name: Mutation baseline
 # restore in CI ("Mutation tests" in ci.yml), so a pull request re-runs only the mutants its change
 # affects. A pull request can read the caches of main, not those of other pull requests.
 # The full run is also the source of truth: incremental mode can't see every change.
+# It also sends its report to the Stryker Dashboard (https://dashboard.stryker-mutator.io), which
+# keeps the score of main and serves the README badge. Pull requests don't report: the dashboard
+# would take each merge ref as a version, and fork pull requests have no secret.
 on:
   push:
     branches:
@@ -42,11 +45,16 @@ jobs:
         run: vp run -r build
 
       # --force runs every mutant and ignores any earlier result; --incremental writes the file.
+      # --reporters replaces the list in stryker.config.json, so it repeats those and adds the
+      # dashboard. Stryker takes the project and version (the branch) from the GitHub Actions
+      # environment.
       - name: Mutation tests (full)
         id: mutation
+        env:
+          STRYKER_DASHBOARD_API_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY }}
         run: |
           start=$(date +%s)
-          vp run test:mutations --incremental --force 2>&1 | tee "$RUNNER_TEMP/mutation.log"
+          vp run test:mutations --incremental --force --reporters clear-text,progress,html,dashboard 2>&1 | tee "$RUNNER_TEMP/mutation.log"
           status=${PIPESTATUS[0]}
           {
             echo "### Mutation tests (full run)"

@@ -2,7 +2,7 @@
 
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=douglas-martins_ghost-design-system&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=douglas-martins_ghost-design-system)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=douglas-martins_ghost-design-system&metric=coverage)](https://sonarcloud.io/summary/new_code?id=douglas-martins_ghost-design-system)
-[![Mutation score](https://badge.stryker-mutator.io/github.com/douglas-martins/ghost-design-system/main)](https://dashboard.stryker-mutator.io/reports/github.com/douglas-martins/ghost-design-system/main)
+[![Mutation score](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Fdouglas-martins%2Fghost-design-system%2Fmain)](https://dashboard.stryker-mutator.io/reports/github.com/douglas-martins/ghost-design-system/main)
 
 [![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=douglas-martins_ghost-design-system&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=douglas-martins_ghost-design-system)
 [![Reliability](https://sonarcloud.io/api/project_badges/measure?project=douglas-martins_ghost-design-system&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=douglas-martins_ghost-design-system)

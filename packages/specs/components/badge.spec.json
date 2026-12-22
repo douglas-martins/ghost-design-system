@@ -2,7 +2,7 @@
   "$schema": "../schema/component.schema.json",
   "name": "badge",
   "displayName": "Badge",
-  "description": "A small, non-interactive label that shows a status or a count next to another element, such as \"New\" or \"3\".",
+  "description": "A small, quiet label that shows a status or a count next to another element, such as \"New\" or \"3\".",
   "category": "status",
   "tier": "full",
   "specVersion": "0.2",

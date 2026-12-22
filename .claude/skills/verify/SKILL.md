@@ -16,6 +16,7 @@ allowed-tools:
   - Bash(vp run --filter @ghost-ds/docs test:e2e)
   - Bash(vp test run *)
   - Bash(vp run test:mutations)
+  - Bash(vp run test:mutations *)
   - Bash(vpx commitlint *)
   - Bash(git merge-base *)
   - Bash(git fetch origin *)
@@ -52,7 +53,7 @@ Arguments: `$ARGUMENTS` (mode, empty means `quick`, then an optional target bran
 10. `vp run --filter @ghost-ds/docs test:e2e`: the built docs site in Chrome, with the accessibility scan. It writes a missing ARIA snapshot instead of failing, as CI would: report ❌ if `git status` shows a new one that isn't committed.
 11. `vp run --filter @ghost-ds/gallery test`: CI skips it, because the baselines only match on the machine that made them. When every screenshot differs in size on another machine, report ⚠ with the sizes. When the branch changes tokens, recipes, specs, fixtures or the gallery, report ❌ and look at `tools/gallery/dist/diffs/` (skill `visual-review`). Never update baselines.
 12. `vpx commitlint --from <base> --to HEAD --verbose`. Skip it when there are no commits since `<base>`.
-13. `vp run test:mutations`: last, because it takes minutes. It mutates the sources in place: don't edit files while it runs, and first save uncommitted work outside the repo (`git diff` to the scratchpad). If it is interrupted, follow "Mutation tests" in `AGENTS.md` before restoring anything. Report each surviving mutant with `file:line` and its replacement.
+13. `vp run test:mutations --incremental`, with `--force` added when the branch changed (`git diff --name-only <base>`) the lockfile, `stryker.config.json`, a `vite.config.ts`, a snapshot under `__snapshots__/`, or data the tests read (specs, recipes, behaviors, tokens, fixtures, `package-graph.json`): incremental mode doesn't see those, and CI starts from a full run for them too. `full` with no earlier `reports/stryker-incremental.json` is a full run anyway. Last, because it can take minutes. It mutates the sources in place: don't edit files while it runs, and first save uncommitted work outside the repo (`git diff` to the scratchpad). If it is interrupted, follow "Mutation tests" in `AGENTS.md` before restoring anything. Report each surviving mutant with `file:line` and its replacement.
 
 Run the long steps with `timeout: 600000`. Don't stop at the first failure: run every step and report all of them, saying when one failed only because an earlier one did. A failed task stops the other tasks of the same command, so run each command above on its own.
 

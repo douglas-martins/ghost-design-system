@@ -42,6 +42,10 @@ vp run -r test
 
 See [AGENTS.md](AGENTS.md) for layout, commands and conventions, and [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow.
 
+## Security
+
+Report vulnerabilities privately, as [SECURITY.md](SECURITY.md) describes.
+
 ## License
 
 [MIT](LICENSE)

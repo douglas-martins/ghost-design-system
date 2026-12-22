@@ -29,3 +29,7 @@
 Merges to `main` release automatically with semantic-release. `feat` bumps the minor version, `fix` the patch, and `!` or `BREAKING CHANGE:` the major. Commits with the `root` scope (repository tooling, CI, devcontainer) never release. All `@ghost-ds/*` packages share one version. `beta` and `alpha` branches publish pre-releases.
 
 Publishing needs the `@ghost-ds` npm organization and an `NPM_TOKEN` secret in the repository.
+
+## Security
+
+Report vulnerabilities privately, never in a public issue or pull request: see [SECURITY.md](SECURITY.md).

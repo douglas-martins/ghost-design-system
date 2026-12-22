@@ -4,7 +4,7 @@
 //
 // Status is one of STATUSES. Moving to "In progress" assigns the logged-in GitHub user; moving back
 // to "Ready" or "Backlog" removes only that user; "In review" and "Done" keep the assignees.
-// A forward move never goes backwards: "In progress" does nothing to an issue already in review.
+// A forward move never goes backwards: "In progress" leaves the board status of an issue already in review as it is, but still assigns the user.
 // Moves made by hand in the board UI are not seen here. The skills `resolve-issue` and `open-pr`
 // call this script instead of carrying their own `gh` commands.
 import { execFileSync } from "node:child_process";

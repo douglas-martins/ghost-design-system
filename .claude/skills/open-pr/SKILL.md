@@ -16,6 +16,7 @@ allowed-tools:
   - Bash(gh project view *)
   - Bash(gh project field-list *)
   - Bash(gh project item-list *)
+  - Bash(node scripts/issue-status.mjs *)
 ---
 
 `AGENTS.md` is already in your context and is the source of truth for commits, branches and pull requests ("Git workflow"); read `CONTRIBUTING.md` before branching or opening a pull request.
@@ -69,24 +70,14 @@ Show everything in one message: the branch, each commit with its files and messa
 
    Add `--draft`, `--reviewer` or `--label` only when the user asks for them.
 
-4. Move each issue the pull request resolves (the `Closes #<number>` ones) to **In review** on the project board (project 1, field `Status`), skipping one that is already In review or Done. This is a GitHub write, covered by the "yes" to the preview.
+4. Move each issue the pull request resolves (the `Closes #<number>` ones) to **In review** on the project board (project 1), keeping its assignee. This is a GitHub write, covered by the "yes" to the preview.
 
    ```sh
-   issue=<number>; status="In review"
-   owner=douglas-martins; repo=ghost-design-system
-   project=$(gh project view 1 --owner $owner --format json --jq .id)
-   field=$(gh project field-list 1 --owner $owner --format json --jq '.fields[] | select(.name == "Status") | .id')
-   option=$(gh project field-list 1 --owner $owner --format json --jq ".fields[] | select(.name == \"Status\") | .options[] | select(.name == \"$status\") | .id")
-   lookup=$(gh api graphql -f query='query($owner: String!, $repo: String!, $issue: Int!) { repository(owner: $owner, name: $repo) { issue(number: $issue) { projectItems(first: 20) { nodes { id project { number } fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } } } }' -f owner=$owner -f repo=$repo -F issue=$issue --jq '.data.repository.issue.projectItems.nodes[] | select(.project.number == 1) | "\(.id) \(.fieldValueByName.name // "none")"')
-   read -r item current <<< "$lookup"
+   node scripts/issue-status.mjs <number> "In review"
    ```
 
-   Run the commands one at a time. If any exits non-zero (for example the token lacks the `project` scope: `gh auth refresh -s project`), report it and stop the board step: a failed command says nothing about whether the issue is on the board. The lookup goes through the issue itself, so it matches this repository and needs no paging. After a successful lookup, an empty `item` means the issue isn't on the board: report it. Otherwise skip it when `current` is already `In review` or `Done`; else run:
-
-   ```sh
-   gh project item-edit --id "$item" --project-id "$project" --field-id "$field" --single-select-option-id "$option"
-   ```
+   It skips an issue that is already In review or Done. If it exits non-zero (for example the token lacks the `project` scope: `gh auth refresh -s project`, or the issue isn't on the board), report its message.
 
    The pull request is already open, so a board failure never undoes it.
 
-5. Run `gh pr view <branch>` and return the URL. Offer to watch the checks (`gh pr checks <branch> --watch`): the "Check and test" job includes the SonarQube Cloud quality gate, and the pull request can't be merged until it passes. CodeRabbit also reviews it, and its threads must be resolved before merging: offer to read and handle them as in step 7 of the `resolve-issue` skill.
+5. Run `gh pr view <branch>` and return the URL. Offer to watch the checks (`gh pr checks <branch> --watch`): the "Check and test" job includes the SonarQube Cloud quality gate, and the pull request can't be merged until it passes. CodeRabbit also reviews it, and its threads must be resolved before merging: offer to read and handle them as in step 8 of the `resolve-issue` skill.

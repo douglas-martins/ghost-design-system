@@ -40,7 +40,7 @@ Present the final proposal with the answers applied: tier, spec contract (option
 Before delegating the first layer, move the issue to **In progress** on the project board (project 1, field `Status`). Look up the board item by issue number and set the option by name, so no id is hard-coded:
 
 ```sh
-issue=<number>; status="<In progress|In review>"
+issue=<number>; status="In progress"
 owner=douglas-martins
 project=$(gh project view 1 --owner $owner --format json --jq .id)
 field=$(gh project field-list 1 --owner $owner --format json --jq '.fields[] | select(.name == "Status") | .id')

@@ -124,7 +124,9 @@ In CI a failure uploads the HTML report with a trace of the retry (`reports/e2e/
 
 ### Mutation tests
 
-Stryker changes the code in small ways ("mutants") and expects a unit test to fail for each. `stryker.config.json` lists what it mutates (the same files as coverage) and sets every threshold to 100. CI runs it as the last step of "Check and test".
+Stryker changes the code in small ways ("mutants") and expects a unit test to fail for each. `stryker.config.json` lists what it mutates (the same files as coverage) and sets every threshold to 100. CI runs it as the last step of "Check and test", in [incremental mode](https://stryker-mutator.io/docs/stryker-js/incremental/): it restores the results of the last full run and re-runs only the mutants whose source or tests changed. Incremental mode doesn't see changes to what it doesn't track (the data the tests read, snapshots, the Vite and Stryker configs, the lockfile), so the cache key hashes those files and any change to them starts from a full run. `.github/workflows/mutation-baseline.yml` does the full run on `main` (every push and weekly) and saves the results that pull requests restore.
+
+Locally, `vp run test:mutations --incremental` reuses `reports/stryker-incremental.json` (seconds when little changed; a full run takes about 6 minutes). Add `--force` to re-run every mutant: do it when you changed the lockfile, a config, data the tests read or a snapshot since the last run, and before opening a pull request when unsure.
 
 When a mutant survives, in this order:
 

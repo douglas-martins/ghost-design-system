@@ -18,44 +18,40 @@ Talk to the requester in their language. Mention only what affects the task.
 - Check that `vp --version` works, `gh auth status` shows a logged-in account, and `git status` is clean. If one fails, tell the requester and ask how to go on.
 - Create a short-lived branch from the base, named after the intention (`add-badge`, `fix-button-focus-ring`).
 
-## 1. Plan
+## 1. Explore
 
-Delegate to `issue-planner` with the issue number and any decisions the requester already gave.
+Every issue is explored before it goes **In progress**. Read the issue's comments (`gh issue view <number> --json comments`): if one starts with `## Exploration`, use it, tell the requester, and skip to step 2. Otherwise follow the steps of `.claude/skills/explore-issue/SKILL.md` for this issue (planner for component issues, then `issue-explorer`, questions, approval, posting). If its comment says research is needed, offer `research-issue` and wait for the answer. Pass the exploration to the later subagents verbatim.
+
+For a component issue the planner already ran in that step: reuse its output in step 2 instead of running it again, unless the requester's answers changed the scope.
+
+## 2. Plan
+
+Delegate to `issue-planner` with the issue number, the exploration comment and any decisions the requester already gave.
 
 If the planner says the issue doesn't belong in Ghost (framework code, green, out of tier), tell the requester and stop unless they decide otherwise.
 
-## 2. Settle open questions
+## 3. Settle open questions
 
 Ask the planner's open questions with `AskUserQuestion`, the recommendation first and marked "(Recommended)", up to four per call.
 
-## 3. Approve the contract (mandatory)
+## 4. Approve the contract (mandatory)
 
 Present the final proposal with the answers applied: tier, spec contract (options, parts, states, events, keyboard), tokens, recipe rules, behavior, and files. Split it into what the issue asks for and what goes beyond it, so each addition is approved knowingly. Ask for explicit approval even when there were no questions: once published, option names, CSS classes, data attributes and token names are hard to change.
 
 - If the requester asks for changes, apply them (re-run `issue-planner` with the feedback when the change is substantial) and ask again.
 - Once approved, offer to post the proposal as a comment on the issue (`gh issue comment`). Only with a yes.
 
-## 4. Implement
+## 5. Implement
 
-Before delegating the first layer, move the issue to **In progress** on the project board (project 1, field `Status`). Look up the board item by issue number and set the option by name, so no id is hard-coded:
-
-```sh
-issue=<number>; status="In progress"
-owner=douglas-martins; repo=ghost-design-system
-project=$(gh project view 1 --owner $owner --format json --jq .id)
-field=$(gh project field-list 1 --owner $owner --format json --jq '.fields[] | select(.name == "Status") | .id')
-option=$(gh project field-list 1 --owner $owner --format json --jq ".fields[] | select(.name == \"Status\") | .options[] | select(.name == \"$status\") | .id")
-lookup=$(gh api graphql -f query='query($owner: String!, $repo: String!, $issue: Int!) { repository(owner: $owner, name: $repo) { issue(number: $issue) { projectItems(first: 20) { nodes { id project { number } fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } } } }' -f owner=$owner -f repo=$repo -F issue=$issue --jq '.data.repository.issue.projectItems.nodes[] | select(.project.number == 1) | "\(.id) \(.fieldValueByName.name // "none")"')
-read -r item current <<< "$lookup"
-```
-
-Run the commands one at a time. If any exits non-zero (for example the token lacks the `project` scope: `gh auth refresh -s project`), report it and stop the board step: a failed command says nothing about whether the issue is on the board. The lookup goes through the issue itself, so it matches this repository and needs no paging. After a successful lookup, an empty `item` means the issue isn't on the board: say so and offer `gh project item-add 1 --owner douglas-martins --url <issue url>`, then repeat the lookup. Otherwise skip it when `current` is already `In progress`, `In review` or `Done`; else run:
+Before delegating the first layer, move the issue to **In progress** on the project board and assign it to the logged-in user, with one command:
 
 ```sh
-gh project item-edit --id "$item" --project-id "$project" --field-id "$field" --single-select-option-id "$option"
+node scripts/issue-status.mjs <number> "In progress"
 ```
 
-The board never blocks the work.
+It sets the board status (project 1) and the assignee together (the user comes from `gh api user`, never the token), and leaves an issue already in progress, in review or done where it is. If it exits non-zero (for example the token lacks the `project` scope: `gh auth refresh -s project`, or the issue isn't on the board: `gh project item-add 1 --owner douglas-martins --url <issue url>`), report its message and go on. The board never blocks the work.
+
+If the requester sends the issue back to **Ready** or **Backlog**, run the same command with that status: it removes only the logged-in user from the assignees.
 
 Delegate layer by layer, in the order of `AGENTS.md`, skipping layers the proposal doesn't touch. Each step must pass its own build before the next starts:
 
@@ -73,13 +69,13 @@ Then run the full checks yourself and keep the output: `vp check`, `vp run -r te
 
 If gallery screenshots changed, show the requester the new ones (`tools/gallery/dist/screens/`, sent with `SendUserFile`) and ask before running `vp run test:update` in `tools/gallery`. Never update baselines to silence a difference nobody looked at.
 
-## 5. Review
+## 6. Review
 
 Delegate to `code-reviewer` with: the issue number, the approved proposal verbatim, the base branch (review `git diff <base>` plus untracked files), and the check results, so it doesn't re-run them.
 
 For blocking or important findings, delegate the fix to the owning layer agent (`docs-writer` for guide and README findings) with the findings verbatim, run the checks again, then ask the reviewer to review only what changed. Stop after two fix rounds and hand what's left to the requester.
 
-## 6. Report
+## 7. Report
 
 1. **Summary**: what was built, in two or three sentences.
 2. **Decisions**: the approved contract and any decision made during implementation.
@@ -88,7 +84,7 @@ For blocking or important findings, delegate the fix to the owning layer agent (
 5. **Friction**: everything the subagents found missing, wrong or confusing in `AGENTS.md`, the rules, the skills or the tooling, deduplicated. These are the inputs to improve the guidance.
 6. **Next**: ask whether to commit (Conventional Commits, scope per layer) and open a pull request with `.github/PULL_REQUEST_TEMPLATE.md` filled in. Do neither without a yes.
 
-## 7. CodeRabbit review (after the pull request is open)
+## 8. CodeRabbit review (after the pull request is open)
 
 CodeRabbit's review is the one kept on the pull request. Once it is open, read the threads:
 

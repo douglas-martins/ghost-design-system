@@ -1,0 +1,71 @@
+name: Mutation baseline
+
+# A full Stryker run on main, every week and on demand. Its result is the cache that pull requests
+# restore in CI ("Mutation tests" in ci.yml), so a pull request re-runs only the mutants its change
+# affects. A pull request can read the caches of main, not those of other pull requests.
+# The full run is also the source of truth: incremental mode can't see every change.
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-baseline
+  cancel-in-progress: true
+
+jobs:
+  mutation-baseline:
+    name: Full mutation run
+    runs-on: ubuntu-latest
+    env:
+      # The runner image ships Google Chrome here; the browser tests use it.
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - name: Setup repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          node-version: "24"
+          cache: true
+          run-install: true
+
+      # The tests read the built packages, as in ci.yml.
+      - name: Build packages
+        run: vp run -r build
+
+      # --force runs every mutant and ignores any earlier result; --incremental writes the file.
+      - name: Mutation tests (full)
+        id: mutation
+        run: |
+          start=$(date +%s)
+          vp run test:mutations --incremental --force 2>&1 | tee "$RUNNER_TEMP/mutation.log"
+          status=${PIPESTATUS[0]}
+          {
+            echo "### Mutation tests (full run)"
+            echo "- wall time: $(( $(date +%s) - start )) s"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Upload mutation report
+        if: ${{ failure() && steps.mutation.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report
+          path: reports/mutation/
+
+      # Saved only when every mutant was caught (a failed step stops the job here). The key must be
+      # the one of "Restore the mutation results" in ci.yml: keep the file list in step with it.
+      # A difference makes pull requests miss this cache and run in full, never reuse a wrong one.
+      - name: Save the mutation results
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: reports/stryker-incremental.json
+          key: stryker-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'stryker.config.json', 'vite.config.ts', 'package-graph.json', 'packages/*/vite.config.ts', 'packages/specs/components/*.json', 'packages/recipes/recipes/*.json', 'packages/behaviors/behaviors/*.json', 'packages/tokens/tokens/**/*.json', 'tools/gallery/fixtures/*.json', '**/__tests__/__snapshots__/**') }}-${{ github.sha }}

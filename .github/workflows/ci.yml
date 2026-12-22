@@ -82,7 +82,8 @@ jobs:
       # changed (https://stryker-mutator.io/docs/stryker-js/incremental/). It does not see what it
       # doesn't track: the data the tests read, snapshots, the test configuration and the
       # dependencies. So the cache key holds a hash of all of them, with no fallback to an older
-      # key: a change to any of them starts from a full run.
+      # key: a change to any of them starts from a full run. `mutation-baseline.yml` saves the cache
+      # on main with the same key: keep the file list in step with it.
       - name: Restore the mutation results
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

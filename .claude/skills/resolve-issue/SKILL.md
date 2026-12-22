@@ -37,6 +37,20 @@ Present the final proposal with the answers applied: tier, spec contract (option
 
 ## 4. Implement
 
+Before delegating the first layer, move the issue to **In progress** on the project board (project 1, field `Status`). Look up the board item by issue number and set the option by name, so no id is hard-coded:
+
+```sh
+issue=<number>; status="<In progress|In review>"
+owner=douglas-martins
+project=$(gh project view 1 --owner $owner --format json --jq .id)
+field=$(gh project field-list 1 --owner $owner --format json --jq '.fields[] | select(.name == "Status") | .id')
+option=$(gh project field-list 1 --owner $owner --format json --jq ".fields[] | select(.name == \"Status\") | .options[] | select(.name == \"$status\") | .id")
+item=$(gh project item-list 1 --owner $owner --limit 500 --format json --jq ".items[] | select(.content.type == \"Issue\" and .content.number == $issue) | .id")
+gh project item-edit --id "$item" --project-id "$project" --field-id "$field" --single-select-option-id "$option"
+```
+
+If `item` is empty, the issue isn't on the board: say so and offer `gh project item-add 1 --owner douglas-martins --url <issue url>` (then repeat the lookup). If a command fails (for example the token lacks the `project` scope: tell the requester to run `gh auth refresh -s project`), report it and go on: the board never blocks the work. Skip it when the issue is already In progress.
+
 Delegate layer by layer, in the order of `AGENTS.md`, skipping layers the proposal doesn't touch. Each step must pass its own build before the next starts:
 
 1. `spec-author`: the spec.

@@ -13,6 +13,9 @@ allowed-tools:
   - Bash(gh pr view *)
   - Bash(gh pr checks *)
   - Bash(gh issue view *)
+  - Bash(gh project view *)
+  - Bash(gh project field-list *)
+  - Bash(gh project item-list *)
 ---
 
 `AGENTS.md` is already in your context and is the source of truth for commits, branches and pull requests ("Git workflow"); read `CONTRIBUTING.md` before branching or opening a pull request.
@@ -44,7 +47,7 @@ Never use `--no-verify`, `--amend` after a failed hook, `--force` pushes, `git a
 
 ## 3. Preview
 
-Show everything in one message: the branch, each commit with its files and message, the push command, the title and description, and the exact `gh` command. Wait for an explicit "yes". If the user asks for changes, show a new full preview.
+Show everything in one message: the branch, each commit with its files and message, the push command, the title and description, the exact `gh` command, and the board change (each resolved issue moves to **In review** on project 1, with its current status). Wait for an explicit "yes". If the user asks for changes, show a new full preview.
 
 ## 4. Execute
 
@@ -66,4 +69,18 @@ Show everything in one message: the branch, each commit with its files and messa
 
    Add `--draft`, `--reviewer` or `--label` only when the user asks for them.
 
-4. Run `gh pr view <branch>` and return the URL. Offer to watch the checks (`gh pr checks <branch> --watch`): the "Check and test" job includes the SonarQube Cloud quality gate, and the pull request can't be merged until it passes. CodeRabbit also reviews it, and its threads must be resolved before merging: offer to read and handle them as in step 7 of the `resolve-issue` skill.
+4. Move each issue the pull request resolves (the `Closes #<number>` ones) to **In review** on the project board (project 1, field `Status`), skipping one that is already In review or Done. This is a GitHub write, covered by the "yes" to the preview.
+
+   ```sh
+   issue=<number>; status="In review"
+   owner=douglas-martins
+   project=$(gh project view 1 --owner $owner --format json --jq .id)
+   field=$(gh project field-list 1 --owner $owner --format json --jq '.fields[] | select(.name == "Status") | .id')
+   option=$(gh project field-list 1 --owner $owner --format json --jq ".fields[] | select(.name == \"Status\") | .options[] | select(.name == \"$status\") | .id")
+   item=$(gh project item-list 1 --owner $owner --limit 500 --format json --jq ".items[] | select(.content.type == \"Issue\" and .content.number == $issue) | .id")
+   gh project item-edit --id "$item" --project-id "$project" --field-id "$field" --single-select-option-id "$option"
+   ```
+
+   If `item` is empty the issue isn't on the board, and if a command fails (for example the token lacks the `project` scope: `gh auth refresh -s project`) report it and go on: the pull request is already open.
+
+5. Run `gh pr view <branch>` and return the URL. Offer to watch the checks (`gh pr checks <branch> --watch`): the "Check and test" job includes the SonarQube Cloud quality gate, and the pull request can't be merged until it passes. CodeRabbit also reviews it, and its threads must be resolved before merging: offer to read and handle them as in step 7 of the `resolve-issue` skill.

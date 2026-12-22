@@ -14,7 +14,7 @@ This skill changes no file. Its only write is one comment on the issue, after a 
 - Take the issue number from the arguments. If there is none, ask for it.
 - Check that `gh auth status` shows a logged-in account.
 - Read the issue with its comments: `gh issue view <number> --json title,body,comments,labels,state`. If it is closed, say so and ask whether to go on.
-- If a comment already starts with `## Exploration`, show it and stop, unless the requester asks for a new one.
+- If a comment by the repository owner or the logged-in user already starts with `## Exploration`, show it and stop, unless the requester asks for a new one.
 
 ## 2. Plan (component issues only)
 

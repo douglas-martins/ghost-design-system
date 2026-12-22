@@ -41,15 +41,21 @@ Before delegating the first layer, move the issue to **In progress** on the proj
 
 ```sh
 issue=<number>; status="In progress"
-owner=douglas-martins
+owner=douglas-martins; repo=ghost-design-system
 project=$(gh project view 1 --owner $owner --format json --jq .id)
 field=$(gh project field-list 1 --owner $owner --format json --jq '.fields[] | select(.name == "Status") | .id')
 option=$(gh project field-list 1 --owner $owner --format json --jq ".fields[] | select(.name == \"Status\") | .options[] | select(.name == \"$status\") | .id")
-item=$(gh project item-list 1 --owner $owner --limit 500 --format json --jq ".items[] | select(.content.type == \"Issue\" and .content.number == $issue) | .id")
+lookup=$(gh api graphql -f query='query($owner: String!, $repo: String!, $issue: Int!) { repository(owner: $owner, name: $repo) { issue(number: $issue) { projectItems(first: 20) { nodes { id project { number } fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } } } }' -f owner=$owner -f repo=$repo -F issue=$issue --jq '.data.repository.issue.projectItems.nodes[] | select(.project.number == 1) | "\(.id) \(.fieldValueByName.name // "none")"')
+read -r item current <<< "$lookup"
+```
+
+Run the commands one at a time. If any exits non-zero (for example the token lacks the `project` scope: `gh auth refresh -s project`), report it and stop the board step: a failed command says nothing about whether the issue is on the board. The lookup goes through the issue itself, so it matches this repository and needs no paging. After a successful lookup, an empty `item` means the issue isn't on the board: say so and offer `gh project item-add 1 --owner douglas-martins --url <issue url>`, then repeat the lookup. Otherwise skip it when `current` is already `In progress`, `In review` or `Done`; else run:
+
+```sh
 gh project item-edit --id "$item" --project-id "$project" --field-id "$field" --single-select-option-id "$option"
 ```
 
-If `item` is empty, the issue isn't on the board: say so and offer `gh project item-add 1 --owner douglas-martins --url <issue url>` (then repeat the lookup). If a command fails (for example the token lacks the `project` scope: tell the requester to run `gh auth refresh -s project`), report it and go on: the board never blocks the work. Skip it when the issue is already In progress.
+The board never blocks the work.
 
 Delegate layer by layer, in the order of `AGENTS.md`, skipping layers the proposal doesn't touch. Each step must pass its own build before the next starts:
 

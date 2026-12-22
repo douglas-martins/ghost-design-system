@@ -16,7 +16,9 @@ const [issueArg, status] = process.argv.slice(2);
 const issue = Number(issueArg);
 
 /** Runs `gh` and returns what it printed, without the final newline. */
-const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" }).trim();
+// NOSONAR (S4036): a developer tool run from a trusted shell; gh lives in a different place on each
+// machine and in the devcontainer, so a fixed path would break it. Same as scripts/consumer-test.mjs.
+const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" }).trim(); // NOSONAR
 const ghJson = (...args) => JSON.parse(gh(...args));
 
 const LOOKUP = `query($owner: String!, $repo: String!, $issue: Int!) {

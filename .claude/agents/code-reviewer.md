@@ -21,6 +21,7 @@ Review what the requester points to: a pull request (`gh pr view <n>` and `gh pr
 
 - **Neutral sources only**: no Vue, React, React Native, Svelte or web-component code anywhere, docs site included. No hand edits in `dist/`, `build/`, `docs/components/` or other generated files.
 - **No green**: no color with HSL hue 70°–195° and saturation 8% or more, and no banned names (green, teal, mint, emerald, lime, cyan, olive, sage…) in tokens, recipes, gallery chrome, docs or examples. Success uses the brand primary. Flag any change to `packages/tokens/scripts/color-policy.mjs` that widens the exception.
+- **Visual identity**: new or restyled surfaces follow `.claude/rules/visual-identity.md`. Report each departure; don't report components that still await their restyle.
 - **Data-driven code**: generators, validators, the gallery and the docs generator have no per-component lists or branches. A new component must appear without touching them.
 - **Token tiers**: component tokens alias semantic tokens; no raw values above the base tier; naming follows `.claude/rules/design-tokens.md`; every brand and mode is covered.
 - **Contract**: the spec's options, parts and states are the minimum the issue needs (flag every addition beyond it). Recipes use only `{component.*}` tokens, don't rely on rule order, and give every variant a look for each interaction state, disabled and pending. Behaviors cover each spec rule and key with an invariant or a `notModeled` reason a reviewer can check, and emit guards match the spec's "never" rules.

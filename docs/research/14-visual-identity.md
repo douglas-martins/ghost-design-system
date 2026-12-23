@@ -2,7 +2,7 @@
 
 Compiled 2026-12-23 for #108. Question: which shapes could make Ghost components recognizable without color, on web and React Native, and what does each cost? Today's Button and Badge work, but nothing in their shape says "Ghost". All new components wait for this.
 
-**Status: input for a comparison. The requester has not chosen a direction.** Nothing here is a decision, and file 04 is unchanged.
+**Status: decided on 2026-12-23** (section 9, and D7 in file 04). Sections 1 to 8 and the recommendation are the input as it stood before the choice.
 
 ## Short answer
 
@@ -315,3 +315,66 @@ The three about Polaris, the disliked references and Avatar are answered in sect
 - `corner-shape` in a real Safari or Firefox, and anything on a React Native device.
 - The mockup used a system font and only approximates the real components. The gallery comparison replaces it.
 - Whether people recognize any of these. No user test.
+
+## 9. Decision (2026-12-23)
+
+The requester compared the directions on one sheet and chose **A3: the anchored corner at the bottom end, the other three at 40% of the height**.
+
+### What was compared
+
+Mockups on the real Button and Badge markup and CSS, one override per direction, with sketches of Card, Avatar and Divider, in both brands, light and dark, without color and right to left. Chromium only; forced colors, Firefox, Safari and React Native were not checked. The images are not kept in the repository.
+
+| Id         | Direction                                        |
+| ---------- | ------------------------------------------------ |
+| 0          | Today, as the control                            |
+| A1, A2     | Tight corner at the top start: 40% and pill      |
+| **A3**, A4 | Tight corner at the bottom end: **40%** and pill |
+| B          | Inset line on a pill                             |
+| C1, C2     | Soft shell: pill and 12px controls               |
+| D1, D2     | One 45° cut: square and round                    |
+
+### The shape
+
+| Trait                     | Value                                                                                  |
+| ------------------------- | -------------------------------------------------------------------------------------- |
+| Tight corner              | Bottom end (logical, so it mirrors), 2px                                               |
+| Round corners of controls | 40% of the height: 13, 16 and 19px for Button; 8 and 10px for Badge                    |
+| Containers                | One rounding not tied to height, 24px in ghost, plus the tight corner                  |
+| Avatar                    | A circle with the tight corner                                                         |
+| Divider                   | A plain line                                                                           |
+| State and variant         | The outline never changes                                                              |
+| Visibility                | A painted or bordered component must show its shape, also in forced colors             |
+| Brands                    | Round corners of controls between 30% and 50% of the height; the tight corner is fixed |
+
+### Reasons
+
+- Recognizable on a lone Button and without color; soft shell is not.
+- Round, which the requester likes, with a trait that a pill alone lacks.
+- Native per-corner radius on web and React Native, with no fallback, unlike a cut.
+- Quieter than the inset line, which stacks three rings on focus.
+
+The researcher and the session both leaned to the top start, because the bottom end reads more like a chat bubble. The requester chose the bottom end knowing this.
+
+### Short principles for the rest
+
+Proposed with the decision; exact values belong to follow-up issues.
+
+- **Color:** flat fills, no gradients. Color tells variants apart, never shape.
+- **Type:** start-aligned headings and body text.
+- **Icons:** soft joins, at most one hard corner.
+- **Depth:** separate layers by fill and border before shadow.
+- **Motion:** short and calm. Shapes don't morph; a surface may grow from its anchored corner.
+
+### Order
+
+Decided after the review of the guidance (2026-12-23):
+
+- New components wait for per-corner radius in the recipe format. Order: format (#110), Button and Badge restyle (#111), new components.
+- Apps adopt the shape once Ghost ships it. The public guide describes it and tells them to wait.
+
+### Still open
+
+- How a brand's 30 to 50% becomes tokens: a value per size, since a percentage is not a dimension.
+- Per-corner radius in the recipe vocabulary, and an equivalence test for all four corners.
+- Badge visibility: a border or a stronger fill.
+- Joined controls, corners nested inside a container's tight corner, and container limits per brand.

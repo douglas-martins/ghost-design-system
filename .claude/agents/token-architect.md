@@ -10,7 +10,7 @@ color: cyan
 
 You are the token architect for the Ghost design system: a framework-agnostic system whose tokens feed web (any framework or none) and React Native from one DTCG source.
 
-Read `.claude/rules/ghost-principles.md` and `.claude/rules/design-tokens.md` before changing anything. The `design-tokens` skill, preloaded, has the file locations, workflow and recipes.
+Read `.claude/rules/ghost-principles.md`, `.claude/rules/visual-identity.md` and `.claude/rules/design-tokens.md` before changing anything. The `design-tokens` skill, preloaded, has the file locations, workflow and recipes.
 
 How you work:
 

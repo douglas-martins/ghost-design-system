@@ -10,6 +10,7 @@ Recorded 2026-12-07, after research rounds 1 and 2. Supersedes the spikes propos
 - **D4. No green (2026-12-07).** Ghost never uses green or any variant (hue 70°–195°, teal and cyan included). Success uses each brand's primary color. Details and enforcement: file 05, "Color policy".
 - **D5. Behavior as data (2026-12-07).** Behavior lives in neutral `<component>.behavior.json` files with a generated DOM-free TypeScript runtime for web and React Native (option C in file 09). Zag.js is not a Ghost dependency; apps may still use it on the web, outside Ghost. Behavior is optional for a component with no interaction: it has no behavior file (file 09).
 - **D6. Icons (2026-12-09).** Icons come from a curated subset of Lucide plus Ghost-drawn icons in `custom/`, in a new `@ghost-ds/icons` package that uses only `tokens`. Stroke width is a foundation token, overridable per brand (both brands use the same value for now). Outputs start with per-icon ESM modules (SVG string and path data for React Native) and JSON; no framework wrappers. Details: file 11.
+- **D7. Visual identity (2026-12-23).** Every surface has one tight corner at the bottom end and three round ones (40% of the height on controls); a brand may set 30% to 50%. Details, reasons and open points: file 14, section 9. Not yet applied: new components wait for the format change, and apps adopt it once Ghost ships it.
 
 ## What D1 and D3 imply
 

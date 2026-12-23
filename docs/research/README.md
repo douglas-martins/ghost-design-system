@@ -25,7 +25,7 @@ Context documents saved from the first desk-research rounds (compiled 2026-10-24
 | [11-icons.md](11-icons.md)                                           | Icon sets compared (license, count, grid, weights), sourcing options, web and React Native outputs, fit in the layers, recommendation, open questions |
 | [12-e2e-testing.md](12-e2e-testing.md)                               | E2E quality gate: gaps, accessibility and install measurements, pattern to adopt, docs site e2e and package consumer test, rollout, open questions    |
 | [13-accessibility-wcag.md](13-accessibility-wcag.md)                 | WCAG 2.2 AA gate: token contrast measured per brand and mode, checks at data, page and manual level, open questions                                   |
-| [14-visual-identity.md](14-visual-identity.md)                       | Visual identity: shape references, generic traits today, `corner-shape` and React Native costs, four candidate directions, open questions             |
+| [14-visual-identity.md](14-visual-identity.md)                       | Visual identity: shape references, generic traits today, `corner-shape` and React Native costs, four candidate directions, decision (anchored corner) |
 
 ## Claude Code setup for this project
 

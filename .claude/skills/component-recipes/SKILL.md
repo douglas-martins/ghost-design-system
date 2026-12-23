@@ -52,7 +52,8 @@ Reference tables (vocabulary, rule strength, CSS contract, native API, RC rules)
 5. Then one rule per option value, then state rules.
 6. If the spec has `focus-visible`, add a focus-visible rule that sets `ringColor` and `ringWidth` (RC-07).
 7. If the spec says the component is focusable, the container also needs, in every combination: `minHeight` of 24px or more and `paddingX` of 12px or more (RC-12), and `minTouchTarget` with a `<c>.touch-target` token of 44px or more (RC-13). The ring goes on the container (RC-11).
-8. Build. The gallery picks the component up automatically; add `tools/gallery/fixtures/<c>.json` only for slot text or the matrix row axis.
+8. Shape the container as `.claude/rules/visual-identity.md` says. While the vocabulary has no per-corner radius, stop: new components wait for that change.
+9. Build. The gallery picks the component up automatically; add `tools/gallery/fixtures/<c>.json` only for slot text or the matrix row axis.
 
 ### Add a variant (option value)
 

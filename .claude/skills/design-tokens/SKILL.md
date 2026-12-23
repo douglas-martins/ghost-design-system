@@ -30,6 +30,10 @@ Tier rules are in `.claude/rules/design-tokens.md` and load when token files are
 4. **Spot-check output** for the token you changed in `dist/json/<brand>-<mode>.json` and, for native, `dist/native/<brand>.js`.
 5. **Report** what changed, which tiers, and the build result. If something was skipped, say so.
 
+## Shape
+
+Radius tokens follow `.claude/rules/visual-identity.md`: on controls, round corners are tied to the height of each size and a brand stays inside the allowed range; containers aren't tied to height; the tight corner is fixed for every brand.
+
 ## Recipes
 
 ### Add a semantic color

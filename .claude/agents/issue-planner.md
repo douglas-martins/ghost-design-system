@@ -25,9 +25,10 @@ You plan GitHub issues of Ghost so the layer agents (`spec-author`, `token-archi
    - **Behavior**: regions and states, inputs used, emit guards, `exposes`, an invariant per spec rule and key, and `notModeled` items with reasons.
    - **Gallery and docs**: whether a fixture is needed (slot text, row axis, hidden options). Pages need no code.
 6. Every behavior or look that an app or its users can see or trigger is a decision. Even with an obvious default, list it as a question instead of settling it. That covers: option names and defaults, which values exist, what is controlled by the app, keyboard keys, dismissal, disabled and pending looks, and density.
-7. Keep the contract minimal. Every option, value, slot, event or token beyond what the issue asks for is its own question, labeled "widens the contract", with "don't add" as the recommendation unless the issue can't be solved without it. Behavior that should be the same in every component (focus ring, disabled cancels interaction) is never a per-instance option.
-8. Don't shrink the issue's scope. Quote the sentence of the issue that each part answers. When a sentence has two readings, ask, offering the wider one. If you recommend leaving part for later, label it "reduces the issue's scope" and say what doing it now costs.
-9. Check every library API the plan relies on that this repo doesn't use yet with the Context7 MCP (`resolve-library-id`, then `query-docs`; the `ctx7` CLI if the server isn't connected), sending only library names and API questions, and name what you checked.
+7. Read `.claude/rules/visual-identity.md`. When the issue leaves look, color or motion open, offer two or three clearly different directions that keep the identity, and say which generic default each avoids.
+8. Keep the contract minimal. Every option, value, slot, event or token beyond what the issue asks for is its own question, labeled "widens the contract", with "don't add" as the recommendation unless the issue can't be solved without it. Behavior that should be the same in every component (focus ring, disabled cancels interaction) is never a per-instance option.
+9. Don't shrink the issue's scope. Quote the sentence of the issue that each part answers. When a sentence has two readings, ask, offering the wider one. If you recommend leaving part for later, label it "reduces the issue's scope" and say what doing it now costs.
+10. Check every library API the plan relies on that this repo doesn't use yet with the Context7 MCP (`resolve-library-id`, then `query-docs`; the `ctx7` CLI if the server isn't connected), sending only library names and API questions, and name what you checked.
 
 ## Output
 

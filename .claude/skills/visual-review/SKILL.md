@@ -62,6 +62,7 @@ For each brand, mode and variant:
 - **Sizes:** heights grow sm < md < lg; icon and label stay centered.
 - **Alignment:** icon and label share a center line; `iconPosition=end` mirrors start.
 - **Brands:** every brand renders every case; nothing falls back to another brand's color.
+- **Identity** (`.claude/rules/visual-identity.md`, once the component has the shape): one tight corner at the bottom end, mirrored in right to left; the other three as the size requires; the outline is the same in every variant and state; the shape shows without color. Then ask: with the text and color removed, could this belong to any library?
 
 Report findings as: case id, what is wrong, measured values, and the likely source (spec, token or recipe).
 

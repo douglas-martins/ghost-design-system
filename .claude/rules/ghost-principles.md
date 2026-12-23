@@ -24,3 +24,7 @@ Ghost is a design system for the owner's own apps, and later possibly their own 
 - Research, decisions and their reasons: `docs/research/` (start at `README.md`; decisions in 04, token architecture in 05).
 - Token work: use the `design-tokens` skill. Token rules load automatically when token files are touched.
 - Prefer the docs over memory: if a decision in `docs/research/` and these rules disagree, flag it to the user instead of choosing silently.
+
+## Visual identity: the anchored corner
+
+Every surface has one tight corner at the bottom end and three round ones. Not yet applied to components or the recipe format. Rules in `.claude/rules/visual-identity.md`; decision in `docs/research/14-visual-identity.md`. When look, color or motion is open, propose several distinct directions before settling.

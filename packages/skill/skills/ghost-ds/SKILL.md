@@ -13,6 +13,7 @@ References for this version, generated from the docs:
 
 - [`references/guide/getting-started.md`](references/guide/getting-started.md): packages, install, web and React Native setup.
 - [`references/guide/tokens.md`](references/guide/tokens.md): token tiers, brands, modes and outputs.
+- [`references/guide/identity.md`](references/guide/identity.md): the visual identity (the anchored corner, not shipped yet) and the principles for the app's own UI.
 - [`references/guide/architecture.md`](references/guide/architecture.md): how the layers fit.
 - [`references/guide/icons.md`](references/guide/icons.md): installing and rendering icons.
 - [`references/guide/accessibility.md`](references/guide/accessibility.md): the accessibility statement, the color pairs with a contrast guarantee, and what the app is responsible for.
@@ -63,6 +64,7 @@ vp add -D @ghost-ds/skill
 - Hover, focus-visible and pressed come from the CSS. Do not add them as attributes on the web (`data-preview` exists only for the gallery).
 - Light and dark follow the operating system. To force one, set `data-mode="light"` or `data-mode="dark"` on an ancestor, usually `<html>`.
 - For the app's own UI, use the semantic variables from [`references/token-variables.md`](references/token-variables.md) (`var(--color-bg-canvas)`, `var(--color-fg-default)`, `var(--space-4)`, `var(--radius-control)`…) instead of raw values. Component variables (`--button-*`) belong to that component; don't reuse them for other elements. Check the variable exists in the reference before using it.
+- Ghost's visual identity, the anchored corner (one tight corner at the bottom end, three round ones), is decided but not shipped: don't apply it, neither to the app's own UI nor to Ghost components. Apps adopt it once Ghost ships it. The principles for color, type, icons, depth and motion in [`references/guide/identity.md`](references/guide/identity.md) can be followed today.
 - Accessibility is part of the contract: give every component the accessible name, ARIA attributes and keyboard handling its page lists (for example `aria-busy="true"` while pending). See [Accessibility](#accessibility).
 
 ## React Native: rules

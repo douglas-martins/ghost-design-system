@@ -1,6 +1,6 @@
 # Getting started
 
-Ghost ships four packages. Use what your platform needs; none of them depends on a framework.
+Ghost ships six packages. Use what your platform needs; none of them depends on a framework.
 
 | Package               | What it gives you                                                                                                                             |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -8,6 +8,8 @@ Ghost ships four packages. Use what your platform needs; none of them depends on
 | `@ghost-ds/specs`     | Component contracts (`components/<name>.spec.json`), TypeScript types (`types/<name>`) and docs                                               |
 | `@ghost-ds/recipes`   | CSS classes per component (`css/<name>.css`) and React Native style resolvers (`native/<name>`)                                               |
 | `@ghost-ds/behaviors` | A DOM-free runtime per component (`<name>`) that turns input into states and events                                                           |
+| `@ghost-ds/icons`     | Monochrome SVG icons as one module each (`icons/<name>`) and JSON; see [Icons](/guide/icons)                                                  |
+| `@ghost-ds/skill`     | A usage skill for your app's AI coding agents; see [AI coding agents](#ai-coding-agents)                                                      |
 
 ## Install
 

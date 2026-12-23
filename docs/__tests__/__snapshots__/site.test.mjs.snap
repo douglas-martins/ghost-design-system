@@ -125,6 +125,10 @@ exports[`works before the pages are generated 1`] = `
               "text": "Tokens",
             },
             {
+              "link": "/guide/identity",
+              "text": "Visual identity",
+            },
+            {
               "link": "/guide/icons",
               "text": "Icons",
             },

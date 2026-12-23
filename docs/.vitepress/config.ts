@@ -104,6 +104,7 @@ export default defineConfig({
             { text: "Getting started", link: "/guide/getting-started" },
             { text: "Architecture", link: "/guide/architecture" },
             { text: "Tokens", link: "/guide/tokens" },
+            { text: "Visual identity", link: "/guide/identity" },
             { text: "Icons", link: "/guide/icons" },
             { text: "Accessibility", link: "/guide/accessibility" },
           ],

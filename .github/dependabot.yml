@@ -15,6 +15,9 @@ updates:
       # Every package must run the same Playwright, so they bump in one pull request.
       playwright:
         patterns: ["playwright-core", "@playwright/test"]
+      # The Zag packages release together and share @zag-js/core, so they bump in one pull request.
+      zag:
+        patterns: ["@zag-js/*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

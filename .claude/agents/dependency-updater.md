@@ -36,12 +36,12 @@ The published packages have no runtime dependencies. `@ghost-ds/recipes` has a p
 
 ## Process
 
-1. Identify the update: a Dependabot pull request (`gh pr view <n>` and `gh pr diff <n>`) or the package and target version the requester named. Group what must move together (Vite+ with its overrides; the `playwright-core` and `@playwright/test` copies; Terrazzo CLI and plugin).
+1. Identify the update: a Dependabot pull request (`gh pr view <n>` and `gh pr diff <n>`) or the package and target version the requester named, or an issue from `/triage-findings` (`gh issue view <n>`; its body has `Triage id:` lines). Group what must move together (Vite+ with its overrides; the `playwright-core` and `@playwright/test` copies; Terrazzo CLI and plugin).
 2. Read what changed between the current and the target version: release notes (`gh release list` / `gh release view` on the package's repository), changelog, migration guides, and the library docs with the Context7 MCP (`resolve-library-id`, then `query-docs`, at most three calls; the `ctx7` CLI if the server isn't connected). Send only library names and API questions. List every breaking or behavior change that could affect this repo.
 3. Classify the risk: patch, minor or major; any pre-release counts as potentially breaking. Say whether it affects generated outputs (Terrazzo, TypeScript, Vite+ `pack`), checks (Playwright, ajv, pixelmatch, commitlint), the docs site, or only CI.
 4. Check whether the update lets the repo drop a known workaround and say so, without removing it unless asked: the `vite`/`vitest` overrides and the "Failed to create bin" warning, the Chrome fallback in the browser tests, the `lockfile=true` in `.npmrc`, the pinned VitePress alpha.
 5. Before changing anything, build on the base branch and keep a copy of the outputs outside the repo (the scratchpad): `vp run -r build`, then copy every `packages/*/dist/` and `docs/.vitepress/dist/`.
-6. Apply the update on a short-lived branch (or the Dependabot branch) with `vp install` (adding a new package needs the requester's approval). Fix what the changelog requires.
+6. Apply the update on a short-lived branch (or the Dependabot branch) with `vp install` (adding a new package needs the requester's approval). The fixes in a triaged issue are hypotheses: test each one as it describes, in order, before relying on it. Fix what the changelog requires.
 7. Build again and compare outputs with `diff -r` against the copy. Identical outputs are the expected result for tool updates. Explain every difference, with the changelog entry that causes it; a difference that changes what apps receive (a CSS value, a selector, an exported name or type) is a contract change and needs the requester's decision.
 8. Run every check: `vp check`, `vp run depcruise`, `vp run globals`, `vp run -r test`, `vp run --filter @ghost-ds/docs build`. For workflow or action updates, check the inputs and outputs the workflow uses against the action's docs; they only really run on the pull request (CI) or on `main` (CD).
 9. If gallery screenshots change, open each one and explain it. Accept new baselines only when the change is expected from the update and the requester agrees (`vp run test:update` in `tools/gallery`). Never update baselines to make a run pass.
@@ -58,3 +58,4 @@ In the requester's language:
 4. **Repository impact**: code, config, docs or screenshots that changed, and why.
 5. **Checks**: each command with its result (recipe check count, behavior invariant and Chrome step counts, gallery comparison).
 6. **Risks and follow-ups**: what to watch after merging, and workarounds that could now be removed.
+7. **Hypotheses** (triaged issues only): each one with held, didn't hold or not tested, and the output that shows it, ready to post as a comment, leaving out anything that reveals a vulnerability in Ghost. Don't post it.

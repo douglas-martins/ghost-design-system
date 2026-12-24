@@ -53,6 +53,8 @@ It sets the board status (project 1) and the assignee together (the user comes f
 
 If the requester sends the issue back to **Ready** or **Backlog**, run the same command with that status: it removes only the logged-in user from the assignees.
 
+If the issue has `Triage id:` lines (it came from `/triage-findings`), its fixes are hypotheses: test them as it describes before building on one. If the one the proposal relies on fails, go back to step 4. Delegate dependency updates to `dependency-updater`.
+
 Delegate layer by layer, in the order of `AGENTS.md`, skipping layers the proposal doesn't touch. Each step must pass its own build before the next starts:
 
 1. `spec-author`: the spec.
@@ -82,7 +84,8 @@ For blocking or important findings, delegate the fix to the owning layer agent (
 3. **Checks**: each command with its result (recipe check count, behavior invariant and Chrome step counts, gallery comparison).
 4. **Review**: the verdict and any finding left open.
 5. **Friction**: everything the subagents found missing, wrong or confusing in `AGENTS.md`, the rules, the skills or the tooling, deduplicated. These are the inputs to improve the guidance.
-6. **Next**: ask whether to commit (Conventional Commits, scope per layer) and open a pull request with `.github/PULL_REQUEST_TEMPLATE.md` filled in. Do neither without a yes.
+6. **Hypotheses** (triaged issues only): which held, which didn't and which weren't tested, with the output that shows it. Offer to post this on the issue with `gh issue comment`, from a quoted heredoc, leaving out anything that reveals a vulnerability in Ghost (the issue is public). Only with a yes.
+7. **Next**: ask whether to commit (Conventional Commits, scope per layer) and open a pull request with `.github/PULL_REQUEST_TEMPLATE.md` filled in. Do neither without a yes.
 
 ## 8. CodeRabbit review (after the pull request is open)
 

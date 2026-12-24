@@ -12,5 +12,6 @@
   "sonarlint.connectedMode.project": {
     "connectionId": "douglas-martins",
     "projectKey": "douglas-martins_ghost-design-system"
-  }
+  },
+  "js/ts.tsdk.path": "node_modules/typescript"
 }
